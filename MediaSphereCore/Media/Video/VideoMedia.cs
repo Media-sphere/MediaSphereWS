@@ -8,11 +8,6 @@ public abstract class VideoMedia : MediaBase {
    public List<Language> AudioLanguages { get; set; } = [];
 
    /// <summary>
-   /// Langues de sous-titres (utile surtout pour animés).
-   /// </summary>
-   public List<SubtitleLanguage> Subtitles { get; set; } = [];
-
-   /// <summary>
    /// Qualité vidéo (obligatoire).
    /// </summary>
    public required QualityLevel Quality { get; set; }

@@ -1,14 +1,19 @@
-﻿namespace MediaSphereCore.Media.Video; 
+﻿using MediaSphereCore.Links;
+
+namespace MediaSphereCore.Media.Video; 
 /// <summary>
 /// Représente une série complète (avec saisons/épisodes).
 /// </summary>
 public class SeriesMedia : MediaBase {
    public override MediaType Type => MediaType.Series;
-
-   public List<SeasonMedia> Seasons { get; set; } = [];
+   public List<SeasonInfo> Seasons { get; set; } = [];
 }
 
-public class SeasonMedia {
+public class SeasonInfo {
    public int SeasonNumber { get; set; }
-   public List<EpisodeMedia> Episodes { get; set; } = new();
+   public List<EpisodeInfo> Episodes { get; set; } = [];
+}
+
+public class EpisodeInfo {
+   public List<MediaLink> Links { get; set; } = [];
 }

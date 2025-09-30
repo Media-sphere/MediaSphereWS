@@ -1,5 +1,5 @@
 ﻿namespace MediaSphereCore.Media; 
-public enum ContentType {
+public enum MediaType {
    Movie,
    Series,
    Anime,
