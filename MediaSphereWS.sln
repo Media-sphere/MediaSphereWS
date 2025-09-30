@@ -5,7 +5,7 @@ VisualStudioVersion = 17.14.36511.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaSphereWS", "MediaSphereWS\MediaSphereWS.csproj", "{F0CD01F1-353E-4386-833C-248373FF0C1F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaSpherePlugins", "MediaSpherePlugins\MediaSpherePlugins.csproj", "{61ADAC1C-BE52-40F1-9F70-5C4271CEEA5E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaSphereCore", "MediaSphereCore\MediaSphereCore.csproj", "{61ADAC1C-BE52-40F1-9F70-5C4271CEEA5E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

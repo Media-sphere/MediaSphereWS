@@ -1,0 +1,24 @@
+﻿using MediaSphereCore.Links;
+
+namespace MediaSphereCore.Media.Video; 
+public abstract class VideoMedia : MediaBase {
+   /// <summary>
+   /// Langues audio présentes (peut être Multi).
+   /// </summary>
+   public List<Language> AudioLanguages { get; set; } = [];
+
+   /// <summary>
+   /// Langues de sous-titres (utile surtout pour animés).
+   /// </summary>
+   public List<SubtitleLanguage> Subtitles { get; set; } = [];
+
+   /// <summary>
+   /// Qualité vidéo (obligatoire).
+   /// </summary>
+   public required QualityLevel Quality { get; set; }
+
+   /// <summary>
+   /// Indique si la release est Multi (plus d’une langue audio).
+   /// </summary>
+   public bool IsMulti => AudioLanguages.Count > 1;
+}
