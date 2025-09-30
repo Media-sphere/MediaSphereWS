@@ -32,7 +32,7 @@ public abstract class MediaBase {
 
    /// <summary>
    /// Métadonnées supplémentaires propres à la source.
-   /// Exemple : uploader, date, langue...
+   /// Au cas où, je ne sais pas encore comment ça va être utilisé
    /// </summary>
    public Dictionary<string, string> Metadata { get; set; } = [];
 }
