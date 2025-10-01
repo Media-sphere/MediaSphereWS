@@ -22,8 +22,10 @@ public abstract class MediaBase {
 
    /// <summary>
    /// Titre brut tel que fourni par la source.
+   /// 
+   /// Propriété obligatoire
    /// </summary>
-   public string Title { get; set; } = string.Empty;
+   public required string Title { get; set; };
 
    /// <summary>
    /// Liens associés au média (directs, torrents...).

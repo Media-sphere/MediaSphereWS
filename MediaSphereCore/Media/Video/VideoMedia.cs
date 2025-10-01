@@ -6,11 +6,15 @@ public abstract class VideoMedia : MediaBase {
    /// Langues audio présentes (peut être Multi).
    /// </summary>
    public List<Language> AudioLanguages { get; set; } = [];
+   /// <summary>
+   /// Langues de sous-titres (utile surtout pour animés).
+   /// </summary>
+   public List<SubtitleLanguage> Subtitles { get; set; } = [];
 
    /// <summary>
-   /// Qualité vidéo (obligatoire).
+   /// Qualité vidéo.
    /// </summary>
-   public required QualityLevel Quality { get; set; }
+   public QualityLevel Quality { get; set; } = QualityLevel.Unknown;
 
    /// <summary>
    /// Indique si la release est Multi (plus d’une langue audio).
