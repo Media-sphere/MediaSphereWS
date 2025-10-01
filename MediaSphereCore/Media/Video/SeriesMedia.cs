@@ -4,7 +4,7 @@ namespace MediaSphereCore.Media.Video;
 /// <summary>
 /// Représente une série complète (avec saisons/épisodes).
 /// </summary>
-public class SeriesMedia : MediaBase {
+public class SeriesMedia : VideoMedia {
    public override MediaType Type => MediaType.Series;
    public List<SeasonInfo> Seasons { get; set; } = [];
 }
