@@ -1,4 +1,5 @@
-﻿using MediaSphereCore.Helpers;
+﻿using HtmlAgilityPack;
+using MediaSphereCore.Helpers;
 using MediaSphereCore.Links;
 using MediaSphereCore.Media;
 using MediaSphereCore.Media.Video;
@@ -6,7 +7,7 @@ using MediaSphereCore.Plugins.Sources;
 using MediaSphereCore.Services;
 
 namespace NyaaSourcePlugin;
-public class NyaaSourcePlugin(IHttpService http) : ISourcePlugin {
+public class NyaaSource(IHttpService http) : ISourcePlugin {
 
    private readonly IHttpService _http = http;
 
@@ -17,11 +18,11 @@ public class NyaaSourcePlugin(IHttpService http) : ISourcePlugin {
    }
 
    public async Task<IEnumerable<MediaBase>> SearchAsync(string query, MediaType type, int limit = 20) {
-      var url = $"https://nyaa.si/?f=0&c=1_3&q={Uri.EscapeDataString(query)}";
-      var html = await _http.GetStringAsync(url);
+      string url = $"https://nyaa.si/?f=0&c=1_3&q={Uri.EscapeDataString(query)}";
+      string html = await _http.GetStringAsync(url);
 
-      var doc = HtmlHelper.LoadDocument(html);
-      var rows = doc.DocumentNode.SelectNodes("//table[contains(@class,'torrent-list')]/tbody/tr");
+      HtmlDocument doc = HtmlHelper.LoadDocument(html);
+      HtmlNodeCollection rows = doc.DocumentNode.SelectNodes("//table[contains(@class,'torrent-list')]/tbody/tr");
 
       if (rows == null)
          return [];
@@ -29,11 +30,17 @@ public class NyaaSourcePlugin(IHttpService http) : ISourcePlugin {
       var results = new List<MediaBase>();
 
       foreach (var row in rows.Take(limit)) {
-         var titleNode = row.SelectSingleNode(".//a[@class='torrent-name']");
-         var magnetNode = row.SelectSingleNode(".//a[contains(@href,'magnet')]");
-         var torrentNode = row.SelectSingleNode(".//a[contains(@href,'.torrent')]");
+         // Title is in the 2nd td, in an 'a' tag that is not for comments
+         HtmlNode titleNode = row.SelectSingleNode(".//td[2]/a[not(contains(@class, 'comments'))]");
+         
+         // Links for magnet and torrent file
+         HtmlNode magnetNode = row.SelectSingleNode(".//a[contains(@href,'magnet')]");
+         HtmlNode torrentNode = row.SelectSingleNode(".//a[contains(@href,'.torrent')]");
 
-         if (titleNode == null || magnetNode == null)
+         // Size is in the 4th td
+         HtmlNode sizeNode = row.SelectSingleNode(".//td[4]");
+
+         if (titleNode == null || magnetNode == null || torrentNode == null || sizeNode == null)
             continue;
 
          var media = new EpisodeMedia {
@@ -47,11 +54,15 @@ public class NyaaSourcePlugin(IHttpService http) : ISourcePlugin {
                new MediaLink { 
                   Url = magnetNode.GetAttributeValue("href", ""), 
                   Protocol = LinkProtocol.Torrent,
-                  TorrentType = TorrentLinkType.Magnet },
+                  TorrentType = TorrentLinkType.Magnet,
+                  Size = sizeNode.InnerText.Trim()
+               },
                new MediaLink { 
                   Url = torrentNode.GetAttributeValue("href", ""), 
                   Protocol = LinkProtocol.Torrent, 
-                  TorrentType = TorrentLinkType.TorrentFile }
+                  TorrentType = TorrentLinkType.TorrentFile,
+                  Size = sizeNode.InnerText.Trim()
+               }
             ]
          };
 

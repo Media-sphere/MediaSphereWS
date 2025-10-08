@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MediaSphereCore\MediaSphereCore.csproj" />
+    <ProjectReference Include="..\NyaaSourcePlugin\NyaaSourcePlugin.csproj" />
   </ItemGroup>
 
 </Project>
