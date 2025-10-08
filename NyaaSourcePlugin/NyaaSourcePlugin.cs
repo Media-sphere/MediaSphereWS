@@ -36,7 +36,7 @@ public class NyaaSourcePlugin(IHttpService http) : ISourcePlugin {
          if (titleNode == null || magnetNode == null)
             continue;
 
-         var media = new AnimeMedia {
+         var media = new EpisodeMedia {
             SourceId = titleNode.GetAttributeValue("href", "").Replace("/view/", ""),
             SourceName = Name,
             Title = titleNode.InnerText.Trim(),
