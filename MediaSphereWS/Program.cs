@@ -14,7 +14,10 @@ builder.Services.AddControllers();
 
 // --- Infrastructure ---
 builder.Services.AddSingleton<DownloadChannel>();
+builder.Services.AddSingleton<DebridingChannel>();
 builder.Services.AddHostedService<DownloadWorker>();
+builder.Services.AddHostedService<DebridingWorker>();
+builder.Services.AddHostedService<PluginInitializationService>();
 
 // --- Services ---
 builder.Services.AddScoped<IHttpService, DefaultHttpService>();
@@ -22,10 +25,10 @@ builder.Services.AddTransient<IDownloadService, DownloadService>();
 
 // --- Plugins ---
 // Register source plugins
-builder.Services.AddScoped<ISourcePlugin, NyaaSource>();
+builder.Services.AddSingleton<ISourcePlugin, NyaaSource>();
 
 // Register debrider plugins
-builder.Services.AddScoped<IDebriderPlugin, AllDebrid>();
+builder.Services.AddSingleton<IDebriderPlugin, AllDebrid>();
 
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

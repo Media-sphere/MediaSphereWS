@@ -1,11 +1,11 @@
 using System.ComponentModel.DataAnnotations;
-using MediaSphereCore.Links;
+using MediaSphereCore.Media;
 
 namespace MediaSphereWS.Models;
 
 public class DownloadRequest {
    [Required]
-   public required MediaLink Link { get; set; }
+   public required MediaBase Media { get; set; }
 
    [Required]
    public required string TargetPath { get; set; }
