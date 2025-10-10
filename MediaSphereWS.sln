@@ -13,6 +13,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Sources", "Sources", "{C09D
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NyaaSourcePlugin", "NyaaSourcePlugin\NyaaSourcePlugin.csproj", "{EC3BCCB0-CCD0-4FD6-A127-D5DDF07A20AB}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Debriders", "Debriders", "{A54C4BD8-F1DC-4677-8690-5CE2D5C2377F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AllDebridPlugin", "AllDebridPlugin\AllDebridPlugin.csproj", "{253941AC-34AD-40F7-9FA4-C4986B40F006}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -31,6 +35,10 @@ Global
 		{EC3BCCB0-CCD0-4FD6-A127-D5DDF07A20AB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{EC3BCCB0-CCD0-4FD6-A127-D5DDF07A20AB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{EC3BCCB0-CCD0-4FD6-A127-D5DDF07A20AB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{253941AC-34AD-40F7-9FA4-C4986B40F006}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{253941AC-34AD-40F7-9FA4-C4986B40F006}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{253941AC-34AD-40F7-9FA4-C4986B40F006}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{253941AC-34AD-40F7-9FA4-C4986B40F006}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -38,6 +46,8 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{C09DF90C-6B73-4EF4-99B8-C248CAB108EE} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{EC3BCCB0-CCD0-4FD6-A127-D5DDF07A20AB} = {C09DF90C-6B73-4EF4-99B8-C248CAB108EE}
+		{A54C4BD8-F1DC-4677-8690-5CE2D5C2377F} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{253941AC-34AD-40F7-9FA4-C4986B40F006} = {A54C4BD8-F1DC-4677-8690-5CE2D5C2377F}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {95E75C2F-7D0A-463E-976A-5DACFFBC0EFB}
