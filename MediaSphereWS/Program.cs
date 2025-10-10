@@ -1,3 +1,4 @@
+using AllDebridPlugin;
 using MediaSphereCore.Plugins.Debriders;
 using MediaSphereCore.Plugins.Sources;
 using MediaSphereCore.Services;
@@ -24,8 +25,7 @@ builder.Services.AddTransient<IDownloadService, DownloadService>();
 builder.Services.AddScoped<ISourcePlugin, NyaaSource>();
 
 // Register debrider plugins
-// We add an empty list for now so the controller can be injected.
-builder.Services.AddTransient<IEnumerable<IDebriderPlugin>>(sp => []);
+builder.Services.AddScoped<IDebriderPlugin, AllDebrid>();
 
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

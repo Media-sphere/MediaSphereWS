@@ -24,7 +24,7 @@ public class DownloadController : ControllerBase {
         }
 
         // Find a debrider that can handle this link (now mandatory for all links)
-        var debrider = _debriderPlugins.FirstOrDefault(p => p.CanDebride(request.Link));
+        IDebriderPlugin? debrider = _debriderPlugins.FirstOrDefault(p => p.CanDebride(request.Link));
         
         if (debrider is null) {
             return NotFound($"No debrider found that supports the provided link for '{request.Link.Url}'.");

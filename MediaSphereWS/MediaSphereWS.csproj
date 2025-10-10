@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\MediaSphereCore\MediaSphereCore.csproj" />
     <ProjectReference Include="..\NyaaSourcePlugin\NyaaSourcePlugin.csproj" />
+    <ProjectReference Include="..\AllDebridPlugin\AllDebridPlugin.csproj" />
   </ItemGroup>
 
 </Project>
