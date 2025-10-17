@@ -12,6 +12,7 @@ public class NyaaSource(IHttpService http) : ISourcePlugin {
    private readonly IHttpService _http = http;
 
    public string Name => "Nyaa.si";
+   public bool IsReady => true;
 
    public IEnumerable<MediaType> GetSupportedMediaTypes() {
       yield return MediaType.Anime;

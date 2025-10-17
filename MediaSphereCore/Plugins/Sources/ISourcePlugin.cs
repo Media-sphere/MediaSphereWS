@@ -4,12 +4,7 @@
 /// Interface de base pour un plugin de source (torrent, direct download...).
 /// </summary>
 namespace MediaSphereCore.Plugins.Sources; 
-public interface ISourcePlugin {
-   /// <summary>
-   /// Nom unique du plugin
-   /// </summary>
-   string Name { get; }
-
+public interface ISourcePlugin : IPlugin {
    /// <summary>
    /// Retourne les types de contenu supportés par la source.
    /// Exemple: Movies, Series, Anime...

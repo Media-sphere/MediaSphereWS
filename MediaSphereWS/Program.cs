@@ -20,14 +20,13 @@ builder.Services.AddHostedService<DebridingWorker>();
 builder.Services.AddHostedService<PluginInitializationService>();
 
 // --- Services ---
-builder.Services.AddScoped<IHttpService, DefaultHttpService>();
+builder.Services.AddSingleton<IHttpService, DefaultHttpService>();
+builder.Services.AddSingleton<IPluginService, PluginService>();
 builder.Services.AddTransient<IDownloadService, DownloadService>();
 
 // --- Plugins ---
-// Register source plugins
+// L'enregistrement sera dynamique à l'avenir, mais pour l'instant, on le fait manuellement.
 builder.Services.AddSingleton<ISourcePlugin, NyaaSource>();
-
-// Register debrider plugins
 builder.Services.AddSingleton<IDebriderPlugin, AllDebrid>();
 
 

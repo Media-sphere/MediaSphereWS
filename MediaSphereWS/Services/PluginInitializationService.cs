@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.Json;
 using MediaSphereCore.Plugins;
 using MediaSphereCore.Plugins.Debriders;
@@ -6,12 +7,17 @@ using MediaSphereCore.Plugins.Sources;
 namespace MediaSphereWS.Services;
 
 public class PluginInitializationService : IHostedService {
-   private readonly IServiceProvider _serviceProvider;
+   private readonly IEnumerable<ISourcePlugin> _sourcePlugins;
+   private readonly IEnumerable<IDebriderPlugin> _debriderPlugins;
    private readonly ILogger<PluginInitializationService> _logger;
    private readonly string _configsPath;
 
-   public PluginInitializationService(IServiceProvider serviceProvider, ILogger<PluginInitializationService> logger) {
-      _serviceProvider = serviceProvider;
+   public PluginInitializationService(
+       IEnumerable<ISourcePlugin> sourcePlugins,
+       IEnumerable<IDebriderPlugin> debriderPlugins,
+       ILogger<PluginInitializationService> logger) {
+      _sourcePlugins = sourcePlugins;
+      _debriderPlugins = debriderPlugins;
       _logger = logger;
       _configsPath = Path.Combine(AppContext.BaseDirectory, "configs");
    }
@@ -20,53 +26,40 @@ public class PluginInitializationService : IHostedService {
       _logger.LogInformation("Plugin Initialization Service is starting.");
       Directory.CreateDirectory(_configsPath);
 
-      using IServiceScope scope = _serviceProvider.CreateScope();
+      IEnumerable<IPlugin> allPlugins = _debriderPlugins.Cast<IPlugin>().Concat(_sourcePlugins.Cast<IPlugin>());
 
-      IEnumerable<object> allPlugins = scope.ServiceProvider.GetRequiredService<IEnumerable<IDebriderPlugin>>().Cast<object>()
-          .Concat(scope.ServiceProvider.GetRequiredService<IEnumerable<ISourcePlugin>>().Cast<object>());
-
-      foreach (object plugin in allPlugins) {
-         // Trouver l'interface IConfigurablePlugin<T> pour ce plugin
-         Type? configurableInterface = plugin.GetType().GetInterfaces()
-             .FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IConfigurablePlugin<>));
+      foreach (IPlugin plugin in allPlugins) {
+         Type pluginType = plugin.GetType();
+         Type? configurableInterface = pluginType.GetInterfaces().FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IConfigurablePlugin<>));
 
          if (configurableInterface != null) {
-            HandleConfiguration(plugin, configurableInterface);
+            string configPath = Path.Combine(_configsPath, $"{plugin.Name}.json");
+            Type configType = configurableInterface.GetGenericArguments()[0];
+            PropertyInfo? configProperty = pluginType.GetProperty("Config");
+
+            if (!File.Exists(configPath)) {
+               _logger.LogInformation("Configuration file not found for {PluginName}. Using default.", plugin.Name);
+            } else {
+               try {
+                  string json = File.ReadAllText(configPath);
+                  object? configObject = JsonSerializer.Deserialize(json, configType);
+                  if (configObject != null) {
+                     configProperty?.SetValue(plugin, configObject);
+                  }
+               } catch (Exception ex) {
+                  _logger.LogError(ex, "Failed to load and set config for {PluginName}", plugin.Name);
+               }
+            }
          }
 
          if (plugin is IAsyncInitializable initializablePlugin) {
             try {
-               _logger.LogInformation("Initializing plugin: {PluginName}", plugin.GetType().Name);
+               _logger.LogInformation("Initializing plugin: {PluginName}", plugin.Name);
                await initializablePlugin.InitializeAsync();
             } catch (Exception ex) {
-               _logger.LogError(ex, "Failed to initialize plugin {PluginName}", plugin.GetType().Name);
+               _logger.LogError(ex, "Failed to initialize plugin {PluginName}", plugin.Name);
             }
          }
-      }
-   }
-
-   private void HandleConfiguration(object plugin, Type configurableInterface) {
-      Type pluginType = plugin.GetType();
-      System.Reflection.PropertyInfo? nameProperty = pluginType.GetProperty("Name");
-      string pluginName = nameProperty?.GetValue(plugin) as string ?? pluginType.Name;
-      string configPath = Path.Combine(_configsPath, $"{pluginName}.json");
-
-      Type configType = configurableInterface.GetGenericArguments()[0];
-      object? configObject;
-
-      if (!File.Exists(configPath)) {
-         _logger.LogInformation("Configuration file not found for {PluginName}. Creating default.", pluginName);
-         configObject = Activator.CreateInstance(configType);
-         string json = JsonSerializer.Serialize(configObject, configType, new JsonSerializerOptions { WriteIndented = true });
-         File.WriteAllText(configPath, json);
-      } else {
-         string json = File.ReadAllText(configPath);
-         configObject = JsonSerializer.Deserialize(json, configType);
-      }
-
-      if (configObject != null) {
-         System.Reflection.MethodInfo? updateMethod = pluginType.GetMethod("UpdateConfig");
-         updateMethod?.Invoke(plugin, [configObject]);
       }
    }
 

@@ -3,9 +3,7 @@ using MediaSphereCore.Media;
 
 namespace MediaSphereCore.Plugins.Debriders;
 
-public interface IDebriderPlugin {
-   string Name { get; }
-
+public interface IDebriderPlugin : IPlugin {
    bool CanDebride(MediaLink link);
 
    /// <summary>
