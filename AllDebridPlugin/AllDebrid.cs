@@ -28,12 +28,13 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
       _client = new AllDebridNETClient(Config.Agent, Config.ApiKey);
       // TODO à tester
       _retryPolicy = Policy.Handle<AllDebridException>(ex => ex.Message.Contains("REDIRECTOR_ERROR"))
-         .WaitAndRetryAsync(10, _ => TimeSpan.FromSeconds(5))
+         .WaitAndRetryAsync(10, _ => TimeSpan.FromSeconds(5));
    }
 
    public async Task InitializeAsync() {
+      _pluginService.SaveConfig(this);
       _logger.LogInformation("Initializing AllDebrid plugin...");
-      if (!string.IsNullOrWhiteSpace(Config.ApiKey)) {
+      if (string.IsNullOrWhiteSpace(Config.ApiKey)) {
          _logger.LogWarning("AllDebrid plugin is not configured. Please provide an API key.");
          return;
       }

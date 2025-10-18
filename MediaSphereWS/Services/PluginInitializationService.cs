@@ -6,21 +6,14 @@ using MediaSphereCore.Plugins.Sources;
 
 namespace MediaSphereWS.Services;
 
-public class PluginInitializationService : IHostedService {
-   private readonly IEnumerable<ISourcePlugin> _sourcePlugins;
-   private readonly IEnumerable<IDebriderPlugin> _debriderPlugins;
-   private readonly ILogger<PluginInitializationService> _logger;
-   private readonly string _configsPath;
-
-   public PluginInitializationService(
-       IEnumerable<ISourcePlugin> sourcePlugins,
-       IEnumerable<IDebriderPlugin> debriderPlugins,
-       ILogger<PluginInitializationService> logger) {
-      _sourcePlugins = sourcePlugins;
-      _debriderPlugins = debriderPlugins;
-      _logger = logger;
-      _configsPath = Path.Combine(AppContext.BaseDirectory, "configs");
-   }
+public class PluginInitializationService(
+    IEnumerable<ISourcePlugin> sourcePlugins,
+    IEnumerable<IDebriderPlugin> debriderPlugins,
+    ILogger<PluginInitializationService> logger) : IHostedService {
+   private readonly IEnumerable<ISourcePlugin> _sourcePlugins = sourcePlugins;
+   private readonly IEnumerable<IDebriderPlugin> _debriderPlugins = debriderPlugins;
+   private readonly ILogger<PluginInitializationService> _logger = logger;
+   private readonly string _configsPath = Path.Combine(AppContext.BaseDirectory, "Configs");
 
    public async Task StartAsync(CancellationToken cancellationToken) {
       _logger.LogInformation("Plugin Initialization Service is starting.");

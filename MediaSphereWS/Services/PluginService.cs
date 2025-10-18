@@ -9,7 +9,7 @@ public class PluginService : IPluginService {
    private readonly ILogger<PluginService> _logger;
 
    public PluginService(ILogger<PluginService> logger) {
-      _configsPath = Path.Combine(AppContext.BaseDirectory, "configs");
+      _configsPath = Path.Combine(AppContext.BaseDirectory, "Configs");
       _logger = logger;
       Directory.CreateDirectory(_configsPath);
    }
