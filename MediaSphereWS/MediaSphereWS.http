@@ -1,7 +1,0 @@
-@MediaSphereWS_HostAddress = http://localhost:5029
-
-### Search for an anime
-GET {{MediaSphereWS_HostAddress}}/api/search?query=Jujutsu+Kaisen&type=Anime
-Accept: application/json
-
-###
