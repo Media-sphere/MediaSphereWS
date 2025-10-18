@@ -1,4 +1,4 @@
-﻿namespace MediaSphereCore.Media; 
+﻿namespace MediaSphereCore.Media;
 public enum MediaType {
    Movie,
    Series,

@@ -1,4 +1,3 @@
-﻿namespace MediaSphereCore.Media {
-   internal class SoftwareMedia {
-   }
+﻿namespace MediaSphereCore.Media; 
+public class SoftwareMedia {
 }

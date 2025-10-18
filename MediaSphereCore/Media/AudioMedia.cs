@@ -1,10 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace MediaSphereCore.Media {
-   internal class AudioMedia {
-   }
+﻿namespace MediaSphereCore.Media; 
+public class AudioMedia {
 }

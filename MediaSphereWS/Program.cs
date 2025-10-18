@@ -6,11 +6,15 @@ using MediaSphereWS.Infrastructure.Messaging;
 using MediaSphereWS.Infrastructure.Workers;
 using MediaSphereWS.Services;
 using NyaaSourcePlugin;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(options => {
+    options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
 
 // --- Infrastructure ---
 builder.Services.AddSingleton<DownloadChannel>();

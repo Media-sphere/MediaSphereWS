@@ -1,9 +1,15 @@
-﻿using MediaSphereCore.Links;
+﻿using System.Text.Json.Serialization;
+using MediaSphereCore.Links;
+using MediaSphereCore.Media.Video;
 
-namespace MediaSphereCore.Media; 
+namespace MediaSphereCore.Media;
+
 /// <summary>
 /// Classe de base pour tous les médias (film, série, anime, musique...).
 /// </summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
+[JsonDerivedType(typeof(MovieMedia), typeDiscriminator: "Movie")]
+[JsonDerivedType(typeof(SeriesMedia), typeDiscriminator: "Series")]
 public abstract class MediaBase {
    /// <summary>
    /// Identifiant unique donné par la source.
