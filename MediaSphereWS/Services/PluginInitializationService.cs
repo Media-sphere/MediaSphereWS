@@ -39,6 +39,7 @@ public class PluginInitializationService : IHostedService {
 
             if (!File.Exists(configPath)) {
                _logger.LogInformation("Configuration file not found for {PluginName}. Using default.", plugin.Name);
+               // TODO : Sauvegarder la configuration par défaut
             } else {
                try {
                   string json = File.ReadAllText(configPath);
