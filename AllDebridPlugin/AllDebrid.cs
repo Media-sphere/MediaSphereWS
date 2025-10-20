@@ -18,13 +18,15 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
 
    private readonly ILogger<AllDebrid> _logger;
    private readonly IPluginService _pluginService;
+   private readonly IHttpService _httpService;
    private AllDebridNETClient _client;
    private readonly AsyncRetryPolicy _retryPolicy;
    private Hosts _supportedHosts = new();
 
-   public AllDebrid(ILogger<AllDebrid> logger, IPluginService pluginService) {
+   public AllDebrid(ILogger<AllDebrid> logger, IPluginService pluginService, IHttpService httpService) {
       _logger = logger;
       _pluginService = pluginService;
+      _httpService = httpService;
       _client = new AllDebridNETClient(Config.Agent, Config.ApiKey);
       // TODO à tester
       _retryPolicy = Policy.Handle<AllDebridException>(ex => ex.Message.Contains("REDIRECTOR_ERROR"))
@@ -73,8 +75,9 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
 
          string targetLink = link.Url;
          string? unlockedLink = null;
-
+         
          // 1 - Detect if the link is protected
+
          // TODO
          if (true) {
             _logger.LogInformation("Unlocking protected link: {Url}", link.Url);
@@ -94,17 +97,33 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
             _logger.LogInformation("Redirected to: {Url}", targetLink);
          }
 
-         // 2 - Check if the file is present in AllDebrid cache
-         //List<LinkInfo>? infoResult = await _client.Links.InformationsAsync([targetLink]);
-         //if (infoResult is null || infoResult is not null && infoResult.First().Error is not null) {
-         //   _logger.LogWarning("Error code : {Code} | Link is not valid or dead: {Url}", targetLink, infoResult!.First().Error!.Code);
-         //   return null; // Indique de passer au miroir suivant
-         //   // TODO : Lancer une exception
-         //} else {
+         if (link.Protocol is LinkProtocol.Torrent) {
+            MagnetAddResult? magnetAddResult;
+            if (link.TorrentType is TorrentLinkType.TorrentFile) {
+               byte[] torrentFile = await _httpService.GetBytesAsync(link.Url);
+               magnetAddResult = await _client.Magnet.UploadFileAsync(torrentFile);
+            } else {
+               magnetAddResult = await _client.Magnet.UploadMagnetAsync(link.Url);
+            }
+            // TODO : A tester
+            if (magnetAddResult is null)
+               throw new InvalidOperationException($"Failed to upload magnet or torrent");
 
-         //}
-         //   unlockedLink = infoResult!.First().Link;
-         //break;
+            Magnet? magnet = await _client.Magnet.StatusAsync(magnetAddResult.Id.ToString()!);
+            while (magnet is null || magnet.StatusCode < 4) { // 4 is ready and above is error
+               magnet = await _client.Magnet.StatusAsync(magnetAddResult.Id.ToString()!);
+               await Task.Delay(5000);
+            }
+
+            if (magnet.Files!.Count == 0)
+               throw new InvalidOperationException("No files present in the torrent");
+
+            var realFile = magnet.Files[0];
+
+            DownloadLink downloadLink = await _client.Links.DownloadLinkAsync(realFile.DownloadLink!);
+            unlockedLink = downloadLink.Link;
+         }
+
          try {
             DownloadLink downloadLink = await _client.Links.DownloadLinkAsync(targetLink);
             if (downloadLink.Delayed is not null) {
@@ -114,9 +133,6 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
          } catch (Exception ex) {
             _logger.LogError("Error occured : {Message}", ex.Message);
          }
-
-
-         // 3 - 
 
          //try {
             
