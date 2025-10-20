@@ -33,7 +33,7 @@ public class NyaaSource(IHttpService http) : ISourcePlugin {
       foreach (var row in rows.Take(limit)) {
          // Title is in the 2nd td, in an 'a' tag that is not for comments
          HtmlNode titleNode = row.SelectSingleNode(".//td[2]/a[not(contains(@class, 'comments'))]");
-         
+
          // Links for magnet and torrent file
          HtmlNode magnetNode = row.SelectSingleNode(".//a[contains(@href,'magnet')]");
          HtmlNode torrentNode = row.SelectSingleNode(".//a[contains(@href,'.torrent')]");
@@ -44,7 +44,7 @@ public class NyaaSource(IHttpService http) : ISourcePlugin {
          if (titleNode == null || magnetNode == null || torrentNode == null || sizeNode == null)
             continue;
 
-         var media = new EpisodeMedia {
+         EpisodeMedia media = new EpisodeMedia {
             SourceId = titleNode.GetAttributeValue("href", "").Replace("/view/", ""),
             SourceName = Name,
             Title = titleNode.InnerText.Trim(),
@@ -52,15 +52,15 @@ public class NyaaSource(IHttpService http) : ISourcePlugin {
             AudioLanguages = [Language.VO],
             Subtitles = [SubtitleLanguage.French],
             Links = [
-               new MediaLink { 
-                  Url = magnetNode.GetAttributeValue("href", ""), 
+               new MediaLink {
+                  Url = magnetNode.GetAttributeValue("href", ""),
                   Protocol = LinkProtocol.Torrent,
                   TorrentType = TorrentLinkType.Magnet,
                   Size = sizeNode.InnerText.Trim()
                },
-               new MediaLink { 
-                  Url = torrentNode.GetAttributeValue("href", ""), 
-                  Protocol = LinkProtocol.Torrent, 
+               new MediaLink {
+                  Url = torrentNode.GetAttributeValue("href", ""),
+                  Protocol = LinkProtocol.Torrent,
                   TorrentType = TorrentLinkType.TorrentFile,
                   Size = sizeNode.InnerText.Trim()
                }

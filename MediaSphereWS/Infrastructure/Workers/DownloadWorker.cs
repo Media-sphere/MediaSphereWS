@@ -43,7 +43,7 @@ public class DownloadWorker : BackgroundService {
                return Task.CompletedTask;
             };
 
-            await downloader.Download(stoppingToken);
+            //await downloader.Download(stoppingToken);
 
 
             _logger.LogInformation("Finished download of {Url}", item.Link.Url);

@@ -1,5 +1,8 @@
 ﻿using MediaSphereCore.Services;
 
+// TODO : Charger des user agent automatiquement ici :
+// https://jnrbsn.github.io/user-agents/user-agents.json
+
 namespace MediaSphereWS.Services;
 public class DefaultHttpService : IHttpService {
 

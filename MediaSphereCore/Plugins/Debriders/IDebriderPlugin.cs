@@ -6,6 +6,8 @@ namespace MediaSphereCore.Plugins.Debriders;
 public interface IDebriderPlugin : IPlugin {
    bool CanDebride(MediaLink link);
 
+   // TODO : Ajouter un token pour l'asynchrone
+
    /// <summary>
    /// Tente de convertir les liens d'un média en liens de téléchargement direct.
    /// </summary>
