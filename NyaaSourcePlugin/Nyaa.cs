@@ -9,7 +9,7 @@ using MediaSphereCore.Services;
 using Microsoft.Extensions.Logging;
 
 namespace NyaaSourcePlugin;
-public class NyaaSource(ILogger<NyaaSource> logger, IHttpService http, IPluginService pluginService) : ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<NyaaConfig> {
+public class Nyaa(ILogger<Nyaa> logger, IHttpService http, IPluginService pluginService) : ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<NyaaConfig> {
    private readonly IHttpService _http = http;
    private readonly IPluginService _pluginService = pluginService;
    private readonly ILogger _logger = logger;

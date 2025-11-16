@@ -31,7 +31,7 @@ builder.Services.AddTransient<IDownloadService, DownloadService>();
 
 // --- Plugins ---
 // L'enregistrement sera dynamique à l'avenir, mais pour l'instant, on le fait manuellement.
-builder.Services.AddSingleton<ISourcePlugin, NyaaSource>();
+builder.Services.AddSingleton<ISourcePlugin, Nyaa>();
 builder.Services.AddSingleton<IDebriderPlugin, AllDebrid>();
 
 
