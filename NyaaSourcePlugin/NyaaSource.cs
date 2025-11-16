@@ -3,25 +3,41 @@ using MediaSphereCore.Helpers;
 using MediaSphereCore.Links;
 using MediaSphereCore.Media;
 using MediaSphereCore.Media.Video;
+using MediaSphereCore.Plugins;
 using MediaSphereCore.Plugins.Sources;
 using MediaSphereCore.Services;
+using Microsoft.Extensions.Logging;
 
 namespace NyaaSourcePlugin;
-public class NyaaSource(IHttpService http) : ISourcePlugin {
-
+public class NyaaSource(ILogger<NyaaSource> logger, IHttpService http, IPluginService pluginService) : ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<NyaaConfig> {
    private readonly IHttpService _http = http;
-
+   private readonly IPluginService _pluginService = pluginService;
+   private readonly ILogger _logger = logger;
    public string Name => "Nyaa.si";
    public bool IsReady => true;
-
+   public NyaaConfig Config { get; set; } = new NyaaConfig();
+   public Task InitializeAsync() {
+      _pluginService.SaveConfig(this);
+      return Task.CompletedTask;
+   }
    public IEnumerable<MediaType> GetSupportedMediaTypes() {
       yield return MediaType.Anime;
+      yield return MediaType.Music;
+      yield return MediaType.Video;
+      yield return MediaType.Software;
    }
+   public bool CanGetLatests(MediaType mediaType) => true;
+   public bool CanSearch(MediaType mediaType) => true;
 
+   public Task<IEnumerable<MediaBase>> GetLatestsAsync(MediaType type, string? subcatorie = null) {
+      throw new NotImplementedException();
+   }
    public async Task<IEnumerable<MediaBase>> SearchAsync(string query, MediaType type, int limit = 20) {
-      string url = $"https://nyaa.si/?f=0&c=1_3&q={Uri.EscapeDataString(query)}";
+      // Récupération de la page
+      // TODO : Mapping des type de media sur le filtre de recherche
+      string url = $"https://nyaa.si/{Config.User}?f=0&c=1_3&q={Uri.EscapeDataString(query)}";
       string html = await _http.GetStringAsync(url);
-
+      // Analyse de la page HTML
       HtmlDocument doc = HtmlHelper.LoadDocument(html);
       HtmlNodeCollection rows = doc.DocumentNode.SelectNodes("//table[contains(@class,'torrent-list')]/tbody/tr");
 
@@ -71,5 +87,9 @@ public class NyaaSource(IHttpService http) : ISourcePlugin {
       }
 
       return results;
+   }
+
+   private string MapMediaTypeToCategorie(MediaType mediaType) {
+      return "";
    }
 }

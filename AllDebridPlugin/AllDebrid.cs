@@ -14,7 +14,7 @@ namespace AllDebridPlugin;
 public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, IAsyncInitializable {
    public string Name => "AllDebrid";
    public bool IsReady { get; private set; } = false;
-   public AllDebridConfig Config { get; set; } = new();
+   public AllDebridConfig Config { get; set; } = new AllDebridConfig();
 
    private readonly ILogger<AllDebrid> _logger;
    private readonly IPluginService _pluginService;
@@ -28,7 +28,6 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
       _pluginService = pluginService;
       _httpService = httpService;
       _client = new AllDebridNETClient(Config.Agent, Config.ApiKey);
-      // TODO à tester
       _retryPolicy = Policy.Handle<AllDebridException>(ex => ex.ErrorCode.Equals("REDIRECTOR_ERROR"))
          .WaitAndRetryAsync(10, _ => TimeSpan.FromSeconds(5));
    }
@@ -80,6 +79,7 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
          //...
       }
 
+      // Logique de base pour les media uniques
       foreach (MediaLink link in media.Links) {
          if (!CanDebride(link)) continue;
 
@@ -195,15 +195,7 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
       if (string.IsNullOrEmpty(link.Url) || !Uri.TryCreate(link.Url, UriKind.Absolute, out Uri? linkUri)) {
          return false; // Ne peut pas être protégé s'il n'est pas valide
       }
-
       string inputHost = linkUri.Host;
-
-      // === EXCEPTION HARDCODÉE ===
-      if (inputHost.Contains("dl-protect", StringComparison.OrdinalIgnoreCase)) {
-         return true;
-      }
-      // ===========================
-
       // Appel du helper avec UNIQUEMENT la liste des redirectors
       return IsHostInList(inputHost, _supportedHosts.Redirectors!.Values);
    }
@@ -216,6 +208,11 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
    /// <param name="hostsToSearch">La liste des hôtes (ex: Redirectors ou HostList) à parcourir.</param>
    /// <returns>True si une correspondance est trouvée, sinon false.</returns>
    private static bool IsHostInList(string inputHost, IEnumerable<Host> hostsToSearch) {
+      // === EXCEPTION HARDCODÉE ===
+      if (inputHost.Contains("dl-protect", StringComparison.OrdinalIgnoreCase)) {
+         return true;
+      }
+      // ===========================
       foreach (Host host in hostsToSearch) {
          if (host.Domains == null) continue;
 
