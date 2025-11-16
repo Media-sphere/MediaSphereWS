@@ -6,6 +6,7 @@ using MediaSphereWS.Infrastructure.Messaging;
 using MediaSphereWS.Infrastructure.Workers;
 using MediaSphereWS.Services;
 using NyaaSourcePlugin;
+using Scalar.AspNetCore;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -42,6 +43,7 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment()) {
    app.MapOpenApi();
+   app.MapScalarApiReference(options => options.Theme = ScalarTheme.Saturn);
 }
 
 app.UseHttpsRedirection();
