@@ -6,9 +6,10 @@ using Microsoft.Extensions.Logging;
 
 namespace WawacitySourcePlugin;
 
-public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService) : ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<WawacityConfig> {
+public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IHttpService http) : ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<WawacityConfig> {
    private readonly ILogger<Wawacity> _logger = logger;
    private readonly IPluginService _pluginService = pluginService;
+   private readonly IHttpService _http = http;
 
    public string Name => "Wawacity";
 
@@ -16,15 +17,29 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService) : 
 
    public WawacityConfig Config { get; set; } = new WawacityConfig();
 
-   public Task InitializeAsync() {
+   public async Task InitializeAsync() {
       _pluginService.SaveConfig(this);
       _logger.LogInformation("Initializing Wawacity plugin...");
       if (string.IsNullOrWhiteSpace(Config.Domain)) {
          _logger.LogWarning("Wawacity plugin is not configured. Please provide a valid domain.");
-         return Task.CompletedTask;
+         return;
       }
-      IsReady = true;
-      return Task.CompletedTask;
+      try {
+         HttpResponseMessage response = await _http.GetAsync(new Uri(Config.Domain));
+         if (response.IsSuccessStatusCode) {
+            string currentUrl = response.RequestMessage!.RequestUri!.ToString();
+            if (Config.Domain != currentUrl) {
+               _logger.LogInformation("Wawacity domain changed to : {domain}", currentUrl);
+               Config.Domain = currentUrl;
+               _pluginService.SaveConfig(this);
+            }
+            
+            IsReady = true;
+         }
+      } catch (Exception ex) {
+         _logger.LogError(ex, "Unable to get Wawacity");
+      }
+
    }
 
    // TODO : Subcategories

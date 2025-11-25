@@ -6,6 +6,7 @@ using MediaSphereWS.Infrastructure.Messaging;
 using MediaSphereWS.Infrastructure.Workers;
 using MediaSphereWS.Services;
 using NyaaSourcePlugin;
+using WawacitySourcePlugin;
 using Scalar.AspNetCore;
 using System.Text.Json.Serialization;
 
@@ -32,6 +33,7 @@ builder.Services.AddTransient<IDownloadService, DownloadService>();
 // --- Plugins ---
 // L'enregistrement sera dynamique à l'avenir, mais pour l'instant, on le fait manuellement.
 builder.Services.AddSingleton<ISourcePlugin, Nyaa>();
+builder.Services.AddSingleton<ISourcePlugin, Wawacity>();
 builder.Services.AddSingleton<IDebriderPlugin, AllDebrid>();
 
 
