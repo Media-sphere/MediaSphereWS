@@ -6,46 +6,53 @@ using MediaSphereCore.Media.Video;
 using MediaSphereCore.Plugins;
 using MediaSphereCore.Plugins.Sources;
 using MediaSphereCore.Services;
-using Microsoft.Extensions.Logging;
 
 namespace NyaaSourcePlugin;
-public class Nyaa(ILogger<Nyaa> logger, IHttpService http, IPluginService pluginService) : ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<NyaaConfig> {
+public class Nyaa(IHttpService http, IPluginService pluginService) : ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<NyaaConfig> {
    private readonly IHttpService _http = http;
    private readonly IPluginService _pluginService = pluginService;
-   private readonly ILogger _logger = logger;
+
    public string Name => "Nyaa.si";
    public bool IsReady => true;
    public NyaaConfig Config { get; set; } = new NyaaConfig();
-   public Task InitializeAsync() {
-      _pluginService.SaveConfig(this);
-      return Task.CompletedTask;
-   }
+   public bool CanGetLatests(MediaType mediaType) => true;
+   public bool CanSearch(MediaType mediaType) => true;
+
    public IEnumerable<MediaType> GetSupportedMediaTypes() {
       yield return MediaType.Anime;
       yield return MediaType.Music;
       yield return MediaType.Video;
       yield return MediaType.Software;
    }
-   public bool CanGetLatests(MediaType mediaType) => true;
-   public bool CanSearch(MediaType mediaType) => true;
 
-   public Task<IEnumerable<MediaBase>> GetLatestsAsync(MediaType type, string? subcatorie = null) {
-      throw new NotImplementedException();
+   public Task InitializeAsync() {
+      _pluginService.SaveConfig(this);
+      return Task.CompletedTask;
    }
+
+   public async Task<IEnumerable<MediaBase>> GetLatestsAsync(MediaType type, string? subcatorie = null) {
+      string url = $"https://nyaa.si/{Config.User}?f=0&c=1_3";
+      string html = await _http.GetStringAsync(url);
+      return ProcessResult(html);
+   }
+
    public async Task<IEnumerable<MediaBase>> SearchAsync(string query, MediaType type, int limit = 20) {
       // Récupération de la page
       // TODO : Mapping des type de media sur le filtre de recherche
       string url = $"https://nyaa.si/{Config.User}?f=0&c=1_3&q={Uri.EscapeDataString(query)}";
       string html = await _http.GetStringAsync(url);
+      return ProcessResult(html);
+   }
+
+   private List<MediaBase> ProcessResult(string htmlPage, int limit = 20) {
       // Analyse de la page HTML
-      HtmlDocument doc = HtmlHelper.LoadDocument(html);
+      HtmlDocument doc = HtmlHelper.LoadDocument(htmlPage);
       HtmlNodeCollection rows = doc.DocumentNode.SelectNodes("//table[contains(@class,'torrent-list')]/tbody/tr");
 
       if (rows == null)
          return [];
 
-      var results = new List<MediaBase>();
-
+      List<MediaBase> results = [];
       foreach (var row in rows.Take(limit)) {
          // Title is in the 2nd td, in an 'a' tag that is not for comments
          HtmlNode titleNode = row.SelectSingleNode(".//td[2]/a[not(contains(@class, 'comments'))]");

@@ -117,8 +117,6 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
             unlockedLink = downloadLink.Link;
          }
 
-
-
          // 2 - Detect if the link is protected
 
          if (IsLinkProtected(link)) {
