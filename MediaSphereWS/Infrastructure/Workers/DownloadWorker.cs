@@ -31,13 +31,13 @@ public class DownloadWorker : BackgroundService {
 
             downloader.OnProgress += (chunks, fileQueue) => {
                Int32 progress = (Int32)Math.Round(chunks.Sum(m => m.Progress) / chunks.Count);
-               _logger.LogInformation("Download progress {progress}", progress);
+               _logger.LogInformation("Download progress {Progress}", progress);
             };
 
             downloader.OnComplete += (contentSize, ex) => {
                TimeSpan elapsed = DateTimeOffset.UtcNow - startTime;
                double speed = contentSize / elapsed.TotalSeconds;
-               _logger.LogInformation("Downloaded {Title} in {elapsed} (avg {speed})",
+               _logger.LogInformation("Downloaded {Title} in {Elapsed} (avg {Speed})",
                   contentSize.ToMemoryMensurableUnit(), elapsed, speed.ToMemoryMensurableUnit());
                downloader.Dispose();
                return Task.CompletedTask;

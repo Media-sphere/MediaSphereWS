@@ -35,7 +35,7 @@ public class PluginInitializationService(
                // TODO : Sauvegarder la configuration par défaut
             } else {
                try {
-                  string json = File.ReadAllText(configPath);
+                  string json = await File.ReadAllTextAsync(configPath, cancellationToken);
                   object? configObject = JsonSerializer.Deserialize(json, configType);
                   if (configObject != null) {
                      configProperty?.SetValue(plugin, configObject);
