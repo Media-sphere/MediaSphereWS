@@ -1,6 +1,5 @@
 using MediaSphereCore.Links;
 using MediaSphereCore.Media;
-using MediaSphereCore.Plugins;
 using MediaSphereCore.Plugins.Debriders;
 using MediaSphereWS.Infrastructure.Messaging;
 
@@ -22,7 +21,7 @@ public class DebridingWorker(
    protected override async Task ExecuteAsync(CancellationToken stoppingToken) {
       _logger.LogInformation("Debriding worker is starting.");
 
-      await foreach (var item in _debridingChannel.Reader.ReadAllAsync(stoppingToken)) {
+      await foreach (DebridingItem item in _debridingChannel.Reader.ReadAllAsync(stoppingToken) ) {
          var media = item.Request.Media;
          if (media == null) {
             _logger.LogWarning("Debriding request with null media object.");

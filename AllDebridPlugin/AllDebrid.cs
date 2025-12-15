@@ -111,10 +111,15 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
             // On récupère le premier fichier pour l'instant
             // TODO : Support torrent with multiple files
             // TODO : Intelligent search files using extensions (.mkv)
-            var realFile = magnet.Files[0];
-
-            DownloadLink downloadLink = await _client.Links.DownloadLinkAsync(realFile.DownloadLink!);
-            unlockedLink = downloadLink.Link;
+            if (magnet.Files.Count > 1) {
+               magnet.Files.ForEach(async file => {
+                  DownloadLink downloadLink = await _client.Links.DownloadLinkAsync(file.DownloadLink!);
+                  //debridedLinks.Add(downloadLink.Link);
+               });
+            } else {
+               DownloadLink downloadLink = await _client.Links.DownloadLinkAsync(magnet.Files[0].DownloadLink!);
+               unlockedLink = downloadLink.Link;
+            }
          }
 
          // 2 - Detect if the link is protected
@@ -153,7 +158,7 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
 
          // TODO : Add a way to tell MediaSphere to switch to another miror
          //try {
-            
+
          //} catch (Exception ex) {
          //   _logger.LogError(ex, "Failed to debride mirror {Url} for {Title}. Trying next mirror.", link.Url, media.Title);
          //}
