@@ -7,7 +7,7 @@ namespace MediaSphereCore.Media;
 /// <summary>
 /// Classe de base pour tous les médias (film, série, anime, musique...).
 /// </summary>
-[JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "Type")]
 [JsonDerivedType(typeof(MovieMedia), typeDiscriminator: "Movie")]
 [JsonDerivedType(typeof(SeriesMedia), typeDiscriminator: "Series")]
 [JsonDerivedType(typeof(EpisodeMedia), typeDiscriminator: "Episode")]

@@ -31,7 +31,8 @@ public class Nyaa(IHttpService http, IPluginService pluginService) : ISourcePlug
    }
 
    public async Task<IEnumerable<MediaBase>> GetLatestsAsync(MediaType type, string? subcatorie = null) {
-      string url = $"https://nyaa.si/{Config.User}?f=0&c=1_3";
+      string url = string.IsNullOrWhiteSpace(Config.User) ?
+        "https://nyaa.si/?f=0&c=1_3" : $"https://nyaa.si/user/{Config.User}?f=0&c=1_3";
       string html = await _http.GetStringAsync(url);
       return ProcessResult(html);
    }
@@ -39,7 +40,8 @@ public class Nyaa(IHttpService http, IPluginService pluginService) : ISourcePlug
    public async Task<IEnumerable<MediaBase>> SearchAsync(string query, MediaType type, int limit = 20) {
       // Récupération de la page
       // TODO : Mapping des type de media sur le filtre de recherche
-      string url = $"https://nyaa.si/{Config.User}?f=0&c=1_3&q={Uri.EscapeDataString(query)}";
+      string url = string.IsNullOrWhiteSpace(Config.User) ?
+        "https://nyaa.si/?f=0&c=1_3" : $"https://nyaa.si/user/{Config.User}?f=0&c=1_3&q={Uri.EscapeDataString(query)}";
       string html = await _http.GetStringAsync(url);
       return ProcessResult(html);
    }
