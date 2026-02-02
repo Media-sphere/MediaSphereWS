@@ -73,7 +73,7 @@ public class Nyaa(IHttpService http, IPluginService pluginService) : ISourcePlug
             SourceId = titleNode.GetAttributeValue("href", "").Replace("/view/", ""),
             SourceName = Name,
             Title = titleNode.InnerText.Trim(),
-            Quality = QualityLevel.Unknown,
+            Quality = VideoQualityLevel.Unknown,
             AudioLanguages = [Language.VO],
             Subtitles = [SubtitleLanguage.French],
             Links = [

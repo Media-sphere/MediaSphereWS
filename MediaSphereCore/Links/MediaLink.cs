@@ -15,7 +15,7 @@ public class MediaLink {
    /// <summary>
    /// Qualité associée (si connue), sinon Unknown.
    /// </summary>
-   public QualityLevel Quality { get; set; } = QualityLevel.Unknown;
+   public VideoQualityLevel Quality { get; set; } = VideoQualityLevel.Unknown;
 
    /// <summary>
    /// Taille optionnelle (ex: "1.4 GiB"), utile en métadonnée.

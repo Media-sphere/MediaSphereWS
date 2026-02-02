@@ -14,7 +14,7 @@ public abstract class VideoMedia : MediaBase {
    /// <summary>
    /// Qualité vidéo.
    /// </summary>
-   public QualityLevel Quality { get; set; } = QualityLevel.Unknown;
+   public VideoQualityLevel Quality { get; set; } = VideoQualityLevel.Unknown;
 
    /// <summary>
    /// Indique si la release est Multi (plus d’une langue audio).

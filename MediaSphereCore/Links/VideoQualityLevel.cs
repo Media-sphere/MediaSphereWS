@@ -1,10 +1,8 @@
 ﻿namespace MediaSphereCore.Links;
-public enum QualityLevel {
+public enum VideoQualityLevel {
    Unknown,
    SD,
    HD_720p,
    HD_1080p,
-   UHD_4K,
-   AudioLossy,
-   AudioLossless
+   UHD_4K
 }
