@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.0.11205.157 d18.0
+VisualStudioVersion = 18.0.11205.157
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaSphereWS", "MediaSphereWS\MediaSphereWS.csproj", "{F0CD01F1-353E-4386-833C-248373FF0C1F}"
 EndProject
@@ -18,6 +18,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AllDebridPlugin", "AllDebridPlugin\AllDebridPlugin.csproj", "{253941AC-34AD-40F7-9FA4-C4986B40F006}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WawacitySourcePlugin", "WawacitySourcePlugin\WawacitySourcePlugin.csproj", "{97E5863B-3AA6-4A2B-ADAF-514679D34BD5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaSphereWSTests", "MediaSphereWSTests\MediaSphereWSTests.csproj", "{9A7C6C6E-72CC-471B-9B8C-341ED6C9D170}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -45,6 +47,10 @@ Global
 		{97E5863B-3AA6-4A2B-ADAF-514679D34BD5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{97E5863B-3AA6-4A2B-ADAF-514679D34BD5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{97E5863B-3AA6-4A2B-ADAF-514679D34BD5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9A7C6C6E-72CC-471B-9B8C-341ED6C9D170}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9A7C6C6E-72CC-471B-9B8C-341ED6C9D170}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9A7C6C6E-72CC-471B-9B8C-341ED6C9D170}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9A7C6C6E-72CC-471B-9B8C-341ED6C9D170}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
