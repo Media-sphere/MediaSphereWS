@@ -2,6 +2,7 @@ using MediaSphereCore.Links;
 using MediaSphereCore.Media;
 using MediaSphereCore.Plugins.Debriders;
 using MediaSphereWS.Infrastructure.Messaging;
+using MediaSphereWS.Models;
 
 namespace MediaSphereWS.Infrastructure.Workers;
 
@@ -21,7 +22,8 @@ public class DebridingWorker(
    protected override async Task ExecuteAsync(CancellationToken stoppingToken) {
       _logger.LogInformation("Debriding worker is starting.");
 
-      await foreach (MediaBase media in _debridingChannel.Reader.ReadAllAsync(stoppingToken).Select(item => item.Request.Media)) {
+      await foreach (DownloadRequest request in _debridingChannel.Reader.ReadAllAsync(stoppingToken).Select(item => item.Request)) {
+         MediaBase? media = request.Media;
          if (media is null) {
             _logger.LogWarning("Debriding request with null media object.");
             continue;
@@ -45,7 +47,7 @@ public class DebridingWorker(
 
             // Mettre en file d'attente chaque lien débridé
             foreach (MediaLink finalLink in debridedMedia.Links) {
-               DownloadItem downloadItem = new DownloadItem(finalLink, item.Request.TargetPath);
+               DownloadItem downloadItem = new DownloadItem(finalLink, request.TargetPath);
                await _downloadChannel.Writer.WriteAsync(downloadItem, stoppingToken);
                _logger.LogInformation("Successfully queued {Url} for download.", finalLink.Url);
             }
