@@ -19,7 +19,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AllDebridPlugin", "AllDebri
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WawacitySourcePlugin", "WawacitySourcePlugin\WawacitySourcePlugin.csproj", "{97E5863B-3AA6-4A2B-ADAF-514679D34BD5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaSphereWSTests", "MediaSphereWSTests\MediaSphereWSTests.csproj", "{9A7C6C6E-72CC-471B-9B8C-341ED6C9D170}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaSphereWS.Tests", "MediaSphereWSTests\MediaSphereWS.Tests.csproj", "{9A7C6C6E-72CC-471B-9B8C-341ED6C9D170}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
