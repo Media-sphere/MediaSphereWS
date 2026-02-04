@@ -1,8 +1,7 @@
 ﻿using MediaSphereWS.Services;
-using MediaSphereCore.Media;
-using MediaSphereCore.Media.Video;
 using MediaSphereCore.Links;
 using MediaSphereCore.Services;
+using MediaSphereCore.Enums;
 
 namespace MediaSphereWS.Tests;
 

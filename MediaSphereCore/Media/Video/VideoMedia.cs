@@ -1,4 +1,5 @@
-﻿using MediaSphereCore.Links;
+﻿using MediaSphereCore.Enums;
+using MediaSphereCore.Links;
 
 namespace MediaSphereCore.Media.Video; 
 public abstract class VideoMedia : MediaBase {

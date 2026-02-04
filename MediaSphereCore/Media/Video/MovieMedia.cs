@@ -1,4 +1,5 @@
-﻿using MediaSphereCore.Media.Video;
+﻿using MediaSphereCore.Enums;
+using MediaSphereCore.Media.Video;
 
 namespace MediaSphereCore.Media;
 public class MovieMedia : VideoMedia {

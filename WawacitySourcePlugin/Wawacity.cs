@@ -6,6 +6,7 @@ using MediaSphereCore.Plugins.Sources;
 using MediaSphereCore.Services;
 using Microsoft.Extensions.Logging;
 using MediaSphereCore.Media.Video;
+using MediaSphereCore.Enums;
 
 namespace WawacitySourcePlugin;
 

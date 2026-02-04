@@ -1,4 +1,5 @@
-﻿using MediaSphereCore.Media;
+﻿using MediaSphereCore.Enums;
+using MediaSphereCore.Media;
 
 /// <summary>
 /// Interface de base pour un plugin de source (torrent, direct download...).

@@ -1,4 +1,5 @@
 ﻿using HtmlAgilityPack;
+using MediaSphereCore.Enums;
 using MediaSphereCore.Helpers;
 using MediaSphereCore.Links;
 using MediaSphereCore.Media;

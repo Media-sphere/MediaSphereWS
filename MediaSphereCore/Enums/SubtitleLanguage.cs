@@ -1,4 +1,4 @@
-﻿namespace MediaSphereCore.Media.Video; 
+﻿namespace MediaSphereCore.Enums; 
 /// <summary>
 /// Langues de sous-titres pour les vidéos.
 /// Utile surtout pour les animés.

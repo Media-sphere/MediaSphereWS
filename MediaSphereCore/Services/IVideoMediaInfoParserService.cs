@@ -1,4 +1,4 @@
-﻿using MediaSphereCore.Media;
+﻿using MediaSphereCore.Enums;
 using MediaSphereCore.Media.Video;
 
 namespace MediaSphereCore.Services;
