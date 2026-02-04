@@ -2,9 +2,7 @@
 using MediaSphereCore.Media.Video;
 using MediaSphereCore.Services;
 using System.Text.RegularExpressions;
-using System.Linq;
-using System.Collections.Generic;
-using MediaSphereCore.Enums; // Ensure this is included for List<T>
+using MediaSphereCore.Enums;
 
 namespace MediaSphereWS.Services;
 
@@ -16,11 +14,11 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
    private static partial Regex Quality1080pRegex();
    [GeneratedRegex(@"\b720P\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex Quality720pRegex();
-   [GeneratedRegex(@"\bSD\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(WEBRIP|DVDRIP|BDRIP)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex QualitySDRegex();
 
    // Regex for audio languages
-   [GeneratedRegex(@"\bTRUEFRENCH\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(TRUEFRENCH|VFF|VF2)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex TrueFrenchRegex();
    [GeneratedRegex(@"\bFRENCH\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex FrenchRegex();
@@ -78,18 +76,19 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
    [GeneratedRegex(@"\s+\d+$", RegexOptions.Compiled)]
    private static partial Regex TrailingNumbersRegex();
 
-   [GeneratedRegex(@"\b(WEB-DL|WEBRIP|WEB|HDR|DV|BDRIP|BLURAY|BRRIP|HDDVD|DVD|DVDRIP|XVID|DIVX|H264|H265|X264|X265|HEVC|AAC|AC3|DTS|EAC3|FLAC|MP3|XVID|REMUX|DUBBED|SUBBED|PROPER|REPACK|RERIP|UNRATED|EXTENDED|DIRECTORS CUT|THEATRICAL|XBOX|PS3|PS4|PSP|WII|WIIU|PC|CR|FANSUB|FW)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(WEB-DL|WEBRIP|WEB|HDR|SDR|5\.1|7\.1|DV|BDRIP|BLURAY|BRRIP|HDDVD|DVD|DVDRIP|XVID|DIVX|H264|H265|X264|X265|HEVC|AAC|AC3|DTS|EAC3|FLAC|MP3|XVID|REMUX|DUBBED|SUBBED|PROPER|REPACK|RERIP|UNRATED|EXTENDED|DIRECTORS CUT|CR|FANSUB|FW)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex GenericVideoTagsRegex();
 
    [GeneratedRegex(@"\b(mkv|mp4|avi|srt)$", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex FileExtensionRegex();
 
    public VideoMediaInfo ParseMediaTitle(string title, MediaType mediaType) {
+      // Default value as per updated struct
       VideoMediaInfo mediaInfo = new VideoMediaInfo {
-         Title = string.Empty, // Default value as per updated struct
+         Title = string.Empty,
          Quality = VideoQualityLevel.Unknown,
-         AudioLanguages = [], // Initialize as List<T>
-         Subtitles = [],     // Initialize as List<T>
+         AudioLanguages = [],
+         Subtitles = [],
          IsMulti = false
       };
 
@@ -106,10 +105,7 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
          mediaInfo.Quality = VideoQualityLevel.HD_720p;
       } else if (QualitySDRegex().IsMatch(normalizedTitle)) {
          mediaInfo.Quality = VideoQualityLevel.SD;
-      } else if (new Regex(@"\b(WEBRIP|DVDRIP|BDRIP)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled).IsMatch(normalizedTitle) && mediaInfo.Quality == VideoQualityLevel.Unknown) {
-         mediaInfo.Quality = VideoQualityLevel.SD;
       }
-
       // --- Parse Audio Languages ---
       bool isTrueFrench = TrueFrenchRegex().IsMatch(normalizedTitle);
       bool isFrench = FrenchRegex().IsMatch(normalizedTitle);
@@ -148,9 +144,9 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
          // For MULTI, tests imply French and English subtitles
          if (isMulti) {
             if (!mediaInfo.Subtitles.Contains(SubtitleLanguage.French))
-               ((List<SubtitleLanguage>)mediaInfo.Subtitles).Add(SubtitleLanguage.French);
+               mediaInfo.Subtitles.Add(SubtitleLanguage.French);
             if (!mediaInfo.Subtitles.Contains(SubtitleLanguage.English))
-               ((List<SubtitleLanguage>)mediaInfo.Subtitles).Add(SubtitleLanguage.English);
+               mediaInfo.Subtitles.Add(SubtitleLanguage.English);
          }
       }
       // Default to VO if no other audio language is explicitly found and not MULTI
@@ -218,7 +214,6 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
          Quality1080pRegex(),
          Quality720pRegex(),
          QualitySDRegex(),
-         new Regex(@"\b(WEBRIP|DVDRIP)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), // Infered SD
 
          // Audio languages
          TrueFrenchRegex(),
@@ -227,7 +222,6 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
          VoRegex(),
          MultiRegex(),
          VFQRegex(),
-         new Regex(@"\b(VFF|VO|VQF)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled), // For audio language acronyms
 
          // Subtitle languages
          SubFrenchRegex(),
@@ -238,8 +232,6 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
          GenericVideoTagsRegex(),
          SpecificReleaseGroupRegex(), // Re-added for test compliance
          ReleaseGroupPatternRegex(),
-         new Regex(@"\bSDR\b", RegexOptions.IgnoreCase | RegexOptions.Compiled),
-         new Regex(@"\b5\.1\b", RegexOptions.IgnoreCase | RegexOptions.Compiled),
 
          // File extensions (always at the very end)
          FileExtensionRegex()
