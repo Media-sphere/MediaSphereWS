@@ -16,6 +16,10 @@ public abstract class VideoMedia : MediaBase {
    /// Qualité vidéo.
    /// </summary>
    public VideoQualityLevel Quality { get; set; } = VideoQualityLevel.Unknown;
+   /// <summary>
+   /// Codec utilisé pour encoder la vidéo
+   /// </summary>
+   public VideoCodec Codec { get; set; }
 
    /// <summary>
    /// Indique si la release est Multi (plus d’une langue audio).

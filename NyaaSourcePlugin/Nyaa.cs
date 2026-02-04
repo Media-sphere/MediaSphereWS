@@ -88,6 +88,7 @@ public class Nyaa(IHttpService http, IPluginService pluginService, IVideoMediaIn
                Title = mediaInfo.Title, // Use parsed title
                Year = mediaInfo.Year,
                Quality = mediaInfo.Quality,
+               Codec= mediaInfo.Codec,
                AudioLanguages = mediaInfo.AudioLanguages.ToList(),
                Subtitles = mediaInfo.Subtitles.ToList(),
                SeasonNumber = mediaInfo.Season ?? 0,

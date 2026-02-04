@@ -8,14 +8,22 @@ namespace MediaSphereWS.Services;
 
 public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService {
    // Regex for quality
-   [GeneratedRegex(@"\b(4K|2160P)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(4K|2160P?)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex Quality4KRegex();
-   [GeneratedRegex(@"\b1080P\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(FHD|1080P?)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex Quality1080pRegex();
-   [GeneratedRegex(@"\b720P\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(HD|720P?)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex Quality720pRegex();
    [GeneratedRegex(@"\b(WEBRIP|DVDRIP|BDRIP)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex QualitySDRegex();
+
+   // Regex for codec
+   [GeneratedRegex(@"\b(h264|x264)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   private static partial Regex H264CodecRegex();
+   [GeneratedRegex(@"\b(h265|x265|HVEC)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   private static partial Regex H265CodecRegex();
+   [GeneratedRegex(@"\bAV1\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   private static partial Regex AV1CodecRegex();
 
    // Regex for audio languages
    [GeneratedRegex(@"\b(TRUEFRENCH|VFF|VF2)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
@@ -106,8 +114,20 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
       } else if (QualitySDRegex().IsMatch(normalizedTitle)) {
          mediaInfo.Quality = VideoQualityLevel.SD;
       }
-      // --- Parse Audio Languages ---
-      bool isTrueFrench = TrueFrenchRegex().IsMatch(normalizedTitle);
+
+      // --- Parse Codec ---
+      if (H264CodecRegex().IsMatch(normalizedTitle)) {
+         mediaInfo.Codec = VideoCodec.H264;
+      } else if (H265CodecRegex().IsMatch(normalizedTitle)) {
+         mediaInfo.Codec = VideoCodec.H265;
+      } else if (AV1CodecRegex().IsMatch(normalizedTitle)){
+         mediaInfo.Codec = VideoCodec.AV1;
+      } else {
+         mediaInfo.Codec = VideoCodec.Unknown;
+      }
+
+         // --- Parse Audio Languages ---
+         bool isTrueFrench = TrueFrenchRegex().IsMatch(normalizedTitle);
       bool isVFQ = VFQRegex().IsMatch(normalizedTitle);
       bool isVF = VFRegex().IsMatch(normalizedTitle);
       bool isVostfr = VostfrRegex().IsMatch(normalizedTitle);
@@ -209,6 +229,11 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
          Quality1080pRegex(),
          Quality720pRegex(),
          QualitySDRegex(),
+
+         // Video Codecs
+         H264CodecRegex(),
+         H265CodecRegex(),
+         AV1CodecRegex(),
 
          // Audio languages
          TrueFrenchRegex(),
