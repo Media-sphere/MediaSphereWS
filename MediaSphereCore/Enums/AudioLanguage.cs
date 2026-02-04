@@ -2,6 +2,7 @@
 public enum AudioLanguage {
    Unknown,
    VO,
-   VFF,
-   VQF
+   VF,
+   VQF,
+   VFF
 }

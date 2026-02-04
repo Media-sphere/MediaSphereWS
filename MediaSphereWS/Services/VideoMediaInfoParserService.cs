@@ -20,23 +20,23 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
    // Regex for audio languages
    [GeneratedRegex(@"\b(TRUEFRENCH|VFF|VF2)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex TrueFrenchRegex();
-   [GeneratedRegex(@"\bFRENCH\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-   private static partial Regex FrenchRegex();
+   [GeneratedRegex(@"\b(FRENCH|VF)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   private static partial Regex VFRegex();
+   [GeneratedRegex(@"\b(VFQ)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   private static partial Regex VFQRegex();
    [GeneratedRegex(@"\bVOSTFR\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex VostfrRegex();
    [GeneratedRegex(@"\bVO\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex VoRegex();
    [GeneratedRegex(@"\bMULTI\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex MultiRegex();
-   [GeneratedRegex(@"\bVFQ\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-   private static partial Regex VFQRegex();
 
    // Regex for subtitles
    [GeneratedRegex(@"\b(SUBFRENCH|STFR)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex SubFrenchRegex();
    [GeneratedRegex(@"\b(SUBENG|STEN|ENGSUB)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex SubEngRegex();
-   [GeneratedRegex(@"\b(SUB|ST|SOUSTITRES|SUBS)\b(?!FR|EN)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(SUB|ST|SUBS)\b(?!FR|EN)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex SubtitleTagRegex();
 
    // Regex for year
@@ -108,50 +108,46 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
       }
       // --- Parse Audio Languages ---
       bool isTrueFrench = TrueFrenchRegex().IsMatch(normalizedTitle);
-      bool isFrench = FrenchRegex().IsMatch(normalizedTitle);
+      bool isVFQ = VFQRegex().IsMatch(normalizedTitle);
+      bool isVF = VFRegex().IsMatch(normalizedTitle);
       bool isVostfr = VostfrRegex().IsMatch(normalizedTitle);
       bool isVo = VoRegex().IsMatch(normalizedTitle);
       bool isMulti = MultiRegex().IsMatch(normalizedTitle);
-      bool isVFQ = VFQRegex().IsMatch(normalizedTitle);
 
-      if (isTrueFrench || isFrench) {
+      if (isTrueFrench) {
          mediaInfo.AudioLanguages.Add(AudioLanguage.VFF);
       }
+
+      if (isVFQ) { 
+         mediaInfo.AudioLanguages.Add(AudioLanguage.VQF);
+      }
+
+      if (isVF) {
+         mediaInfo.AudioLanguages.Add(AudioLanguage.VF);
+      }
+
       if (isVostfr) {
          if (!mediaInfo.AudioLanguages.Contains(AudioLanguage.VO))
             mediaInfo.AudioLanguages.Add(AudioLanguage.VO);
          if (!mediaInfo.Subtitles.Contains(SubtitleLanguage.French))
-            ((List<SubtitleLanguage>)mediaInfo.Subtitles).Add(SubtitleLanguage.French);
-      } else if (isVo && !mediaInfo.AudioLanguages.Contains(AudioLanguage.VO)) {
+            mediaInfo.Subtitles.Add(SubtitleLanguage.French);
+      }
+
+      if (isVo) {
          mediaInfo.AudioLanguages.Add(AudioLanguage.VO);
       }
 
-      // Handle MULTI and VFQ (which implies MULTI for the tests)
-      if (isMulti || isVFQ) {
+      if (isMulti) {
          mediaInfo.IsMulti = true;
-         if (isVFQ && !mediaInfo.AudioLanguages.Contains(AudioLanguage.VQF)) {
-            mediaInfo.AudioLanguages.Add(AudioLanguage.VQF);
-         }
-         // If Multi, ensure at least VO is present as common baseline for multi-language tracks
-         // Also ensure VFF is present if not already added by TRUEFRENCH/FRENCH and it's not VFQ specific.
-         if (isMulti && !mediaInfo.AudioLanguages.Contains(AudioLanguage.VO)) {
+         if (!mediaInfo.AudioLanguages.Contains(AudioLanguage.VO))
             mediaInfo.AudioLanguages.Add(AudioLanguage.VO);
+         if (!isVF && !isVFQ && !isTrueFrench) { // Si aucune langue n'est présente alors on dit que c'est VF  (on sait pas quelle vf)
+            mediaInfo.AudioLanguages.Add(AudioLanguage.VF);
          }
-         if (isMulti && !isVFQ && !mediaInfo.AudioLanguages.Contains(AudioLanguage.VFF)) {
-            mediaInfo.AudioLanguages.Add(AudioLanguage.VFF);
-         }
-
-         // For MULTI, tests imply French and English subtitles
-         if (isMulti) {
-            if (!mediaInfo.Subtitles.Contains(SubtitleLanguage.French))
-               mediaInfo.Subtitles.Add(SubtitleLanguage.French);
-            if (!mediaInfo.Subtitles.Contains(SubtitleLanguage.English))
-               mediaInfo.Subtitles.Add(SubtitleLanguage.English);
-         }
-      }
-      // Default to VO if no other audio language is explicitly found and not MULTI
-      if (!mediaInfo.IsMulti && mediaInfo.AudioLanguages.Count == 0) {
-         mediaInfo.AudioLanguages.Add(AudioLanguage.VO);
+         if (!mediaInfo.Subtitles.Contains(SubtitleLanguage.French))
+            mediaInfo.Subtitles.Add(SubtitleLanguage.French);
+         if (!mediaInfo.Subtitles.Contains(SubtitleLanguage.English))
+            mediaInfo.Subtitles.Add(SubtitleLanguage.English);
       }
 
       // --- Parse Subtitles (beyond VOSTFR) ---
@@ -161,7 +157,6 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
       if (SubEngRegex().IsMatch(normalizedTitle) && !mediaInfo.Subtitles.Contains(SubtitleLanguage.English)) {
          mediaInfo.Subtitles.Add(SubtitleLanguage.English);
       }
-
 
       // --- Parse Year ---
       Match yearMatch = YearRegex().Match(normalizedTitle);
@@ -217,11 +212,10 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
 
          // Audio languages
          TrueFrenchRegex(),
-         FrenchRegex(),
+         VFQRegex(),
          VostfrRegex(),
          VoRegex(),
          MultiRegex(),
-         VFQRegex(),
 
          // Subtitle languages
          SubFrenchRegex(),
