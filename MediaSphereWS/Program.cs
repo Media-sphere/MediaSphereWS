@@ -29,6 +29,7 @@ builder.Services.AddHostedService<PluginInitializationService>();
 builder.Services.AddSingleton<IHttpService, DefaultHttpService>();
 builder.Services.AddSingleton<IPluginService, PluginService>();
 builder.Services.AddTransient<IDownloadService, DownloadService>();
+builder.Services.AddTransient<IVideoMediaInfoParserService, VideoMediaInfoParserService>();
 
 // --- Plugins ---
 // L'enregistrement sera dynamique à l'avenir, mais pour l'instant, on le fait manuellement.

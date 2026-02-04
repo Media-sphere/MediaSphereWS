@@ -33,11 +33,16 @@ public abstract class MediaBase {
    /// Propriété obligatoire
    /// </summary>
    public required string Title { get; set; }
+
+   /// <summary>
+   /// Année de sortie du média.
+   /// </summary>
+   public int? Year { get; set; }
+
    /// <summary>
    /// Image de présentation
    /// </summary>
    public string? Image { get; set; }
-
    /// <summary>
    /// Liens associés au média (directs, torrents...).
    /// </summary>

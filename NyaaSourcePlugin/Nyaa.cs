@@ -8,9 +8,11 @@ using MediaSphereCore.Plugins.Sources;
 using MediaSphereCore.Services;
 
 namespace NyaaSourcePlugin;
-public class Nyaa(IHttpService http, IPluginService pluginService) : ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<NyaaConfig> {
+
+public class Nyaa(IHttpService http, IPluginService pluginService, IVideoMediaInfoParserService mediaInfoParserService) : ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<NyaaConfig> {
    private readonly IHttpService _http = http;
    private readonly IPluginService _pluginService = pluginService;
+   private readonly IVideoMediaInfoParserService _mediaInfoParserService = mediaInfoParserService;
 
    public string Name => "Nyaa.si";
    public bool IsReady => true;
@@ -34,20 +36,24 @@ public class Nyaa(IHttpService http, IPluginService pluginService) : ISourcePlug
       string url = string.IsNullOrWhiteSpace(Config.User) ?
         "https://nyaa.si/?f=0&c=1_3" : $"https://nyaa.si/user/{Config.User}?f=0&c=1_3";
       string html = await _http.GetStringAsync(url);
-      return ProcessResult(html);
+      return ProcessResult(html, type); // Pass mediaType
    }
 
    public async Task<IEnumerable<MediaBase>> SearchAsync(string query, MediaType type, int limit = 20) {
       // Récupération de la page
       // TODO : Mapping des type de media sur le filtre de recherche
       string url = string.IsNullOrWhiteSpace(Config.User) ?
-        "https://nyaa.si/?f=0&c=1_3" : $"https://nyaa.si/user/{Config.User}?f=0&c=1_3&q={Uri.EscapeDataString(query)}";
+       "https://nyaa.si/?f=0&c=1_3" : $"https://nyaa.si/user/{Config.User}?f=0&c=1_3&q={Uri.EscapeDataString(query)}";
       string html = await _http.GetStringAsync(url);
-      return ProcessResult(html);
+      return ProcessResult(html, type); // Pass mediaType
    }
 
-   private List<MediaBase> ProcessResult(string htmlPage, int limit = 20) {
-      // Analyse de la page HTML
+   private bool IsVideoType(MediaType mediaType) {
+      return mediaType == MediaType.Anime || mediaType == MediaType.Video || mediaType == MediaType.Episode;
+   }
+
+   private List<MediaBase> ProcessResult(string htmlPage, MediaType mediaType, int limit = 20) { // Added mediaType parameter
+                                                                                                 // Analyse de la page HTML
       HtmlDocument doc = HtmlHelper.LoadDocument(htmlPage);
       HtmlNodeCollection rows = doc.DocumentNode.SelectNodes("//table[contains(@class,'torrent-list')]/tbody/tr");
 
@@ -69,29 +75,42 @@ public class Nyaa(IHttpService http, IPluginService pluginService) : ISourcePlug
          if (titleNode == null || magnetNode == null || torrentNode == null || sizeNode == null)
             continue;
 
-         EpisodeMedia media = new EpisodeMedia {
-            SourceId = titleNode.GetAttributeValue("href", "").Replace("/view/", ""),
-            SourceName = Name,
-            Title = titleNode.InnerText.Trim(),
-            Quality = VideoQualityLevel.Unknown,
-            AudioLanguages = [AudioLanguage.VO],
-            Subtitles = [SubtitleLanguage.French],
-            Links = [
-               new MediaLink {
-                  Url = magnetNode.GetAttributeValue("href", ""),
-                  Protocol = LinkProtocol.Torrent,
-                  TorrentType = TorrentLinkType.Magnet,
-                  Size = sizeNode.InnerText.Trim()
-               },
-               new MediaLink {
-                  Url = torrentNode.GetAttributeValue("href", ""),
-                  Protocol = LinkProtocol.Torrent,
-                  TorrentType = TorrentLinkType.TorrentFile,
-                  Size = sizeNode.InnerText.Trim()
-               }
-            ]
-         };
+         string rawTitle = titleNode.InnerText.Trim();
+         string sourceId = titleNode.GetAttributeValue("href", "").Replace("/view/", "");
+         MediaBase media;
 
+         if (IsVideoType(mediaType)) {
+            VideoMediaInfo mediaInfo = _mediaInfoParserService.ParseMediaTitle(rawTitle, mediaType);
+            media = new EpisodeMedia {
+               SourceId = sourceId,
+               SourceName = Name,
+               Title = mediaInfo.Title, // Use parsed title
+               Year = mediaInfo.Year,
+               Quality = mediaInfo.Quality,
+               AudioLanguages = mediaInfo.AudioLanguages.ToList(),
+               Subtitles = mediaInfo.Subtitles.ToList(),
+               SeasonNumber = mediaInfo.Season ?? 0,
+               EpisodeNumber = mediaInfo.Episode ?? 0,
+               Links =
+                [
+                    new MediaLink {
+                        Url = magnetNode.GetAttributeValue("href", ""),
+                        Protocol = LinkProtocol.Torrent,
+                        TorrentType = TorrentLinkType.Magnet,
+                        Size = sizeNode.InnerText.Trim()
+                    },
+                    new MediaLink {
+                        Url = torrentNode.GetAttributeValue("href", ""),
+                        Protocol = LinkProtocol.Torrent,
+                        TorrentType = TorrentLinkType.TorrentFile,
+                        Size = sizeNode.InnerText.Trim()
+                    }
+                ]
+            };
+         } else {
+            // For non-video types, create a generic MediaBase or more specific non-video type
+            throw new NotImplementedException();
+         }
          results.Add(media);
       }
 
@@ -99,6 +118,14 @@ public class Nyaa(IHttpService http, IPluginService pluginService) : ISourcePlug
    }
 
    private string MapMediaTypeToCategorie(MediaType mediaType) {
+      // TODO: Implement actual mapping for Nyaa categories
       return "";
    }
+
+   public Task<MediaBase?> GetMediaDetailsAsync(string sourceId, MediaType mediaType) {
+      // TODO: Implement actual fetching of details from Nyaa detail page
+      // For now, return null or a basic MediaBase object
+      return Task.FromResult<MediaBase?>(null);
+   }
 }
+

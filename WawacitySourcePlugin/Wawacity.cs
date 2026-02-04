@@ -5,13 +5,15 @@ using MediaSphereCore.Plugins;
 using MediaSphereCore.Plugins.Sources;
 using MediaSphereCore.Services;
 using Microsoft.Extensions.Logging;
+using MediaSphereCore.Media.Video;
 
 namespace WawacitySourcePlugin;
 
-public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IHttpService http) : ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<WawacityConfig> {
+public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IHttpService http, IVideoMediaInfoParserService mediaInfoParserService) : ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<WawacityConfig> {
    private readonly ILogger<Wawacity> _logger = logger;
    private readonly IPluginService _pluginService = pluginService;
    private readonly IHttpService _http = http;
+   private readonly IVideoMediaInfoParserService _mediaInfoParserService = mediaInfoParserService;
 
    public string Name => "Wawacity";
    public bool IsReady { get; private set; } = false;
@@ -56,30 +58,86 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
    public async Task<IEnumerable<MediaBase>> GetLatestsAsync(MediaType type, string? subcatorie = null) {
       string url = $"{Config.BaseUrl}?p={MapMediaTypeToFilterQueryStringKey(type)}&no-bluray";
       string html = await _http.GetStringAsync(url);
-      return ProcessResult(html);
+      return ProcessResult(html, type);
    }
 
    public async Task<IEnumerable<MediaBase>> SearchAsync(string query, MediaType type, int limit = 20) {
       string url = $"{Config.BaseUrl}?search={query}&p={MapMediaTypeToFilterQueryStringKey(type)}";
       string html = await _http.GetStringAsync(url);
-      return ProcessResult(html);
+      return ProcessResult(html, type, limit);
    }
 
-   private List<MediaBase> ProcessResult(string htmlPage, int limit = 20) {
+   private bool IsVideoType(MediaType mediaType) {
+      return mediaType == MediaType.Movie || mediaType == MediaType.Series || mediaType == MediaType.Anime || mediaType == MediaType.Episode || mediaType == MediaType.Video;
+   }
+
+   private List<MediaBase> ProcessResult(string htmlPage, MediaType mediaType, int limit = 20) {
       HtmlDocument doc = HtmlHelper.LoadDocument(htmlPage);
       HtmlNodeCollection blocks = doc.DocumentNode.SelectNodes(".//*[contains(concat(\" \",normalize-space(@class),\" \"),\" wa-sub-block \")][contains(concat(\" \",normalize-space(@class),\" \"),\" wa-post-detail-item \")]");
       List<MediaBase> results = [];
       foreach (var block in blocks.Take(limit)) {
          HtmlNode titleNode = block.SelectSingleNode(".//*[contains(concat(\" \",normalize-space(@class),\" \"),\" wa-sub-block-title \")]/a");
          HtmlNode imageNode = block.SelectSingleNode(".//img");
-         HtmlNode descritionNode = block.SelectSingleNode(".//p");
-         //HtmlNode details = block.SelectSingleNode(".//*[contains(concat(\" \",normalize-space(@class),\" \"),\" wa-post-detail-list \")]");
-         MovieMedia media = new MovieMedia {
-            Title = titleNode.InnerText,
-            Image = $"{Config.BaseUrl}{imageNode.Attributes["src"].Value[1..]}",
-            SourceName = Name,
-            //Language = Language.Unknown,
-         };
+
+         if (titleNode == null || imageNode == null) continue;
+
+         string rawTitle = titleNode.InnerText.Trim();
+         string relativeUrl = titleNode.Attributes["href"]?.Value ?? string.Empty;
+         string sourceId = relativeUrl.TrimStart('/');
+
+         MediaBase media;
+         if (IsVideoType(mediaType)) {
+            VideoMediaInfo mediaInfo = _mediaInfoParserService.ParseMediaTitle(rawTitle, mediaType);
+            media = mediaType switch {
+               MediaType.Movie => new MovieMedia {
+                  Title = mediaInfo.Title,
+                  Year = mediaInfo.Year,
+                  SourceId = sourceId,
+                  Image = $"{Config.BaseUrl}{imageNode.Attributes["src"].Value.TrimStart('/')}",
+                  SourceName = Name,
+                  Quality = mediaInfo.Quality,
+                  AudioLanguages = mediaInfo.AudioLanguages.ToList(),
+                  Subtitles = mediaInfo.Subtitles.ToList()
+               },
+               MediaType.Series or MediaType.Anime => new SeriesMedia {
+                  Title = mediaInfo.Title,
+                  Year = mediaInfo.Year,
+                  SourceId = sourceId,
+                  Image = $"{Config.BaseUrl}{imageNode.Attributes["src"].Value.TrimStart('/')}",
+                  SourceName = Name,
+                  Quality = mediaInfo.Quality,
+                  AudioLanguages = mediaInfo.AudioLanguages.ToList(),
+                  Subtitles = mediaInfo.Subtitles.ToList()
+               },
+               MediaType.Episode => new EpisodeMedia {
+                  Title = mediaInfo.Title,
+                  Year = mediaInfo.Year,
+                  SeasonNumber = mediaInfo.Season ?? 0,
+                  EpisodeNumber = mediaInfo.Episode ?? 0,
+                  SourceId = sourceId,
+                  Image = $"{Config.BaseUrl}{imageNode.Attributes["src"].Value.TrimStart('/')}",
+                  SourceName = Name,
+                  Quality = mediaInfo.Quality,
+                  AudioLanguages = mediaInfo.AudioLanguages.ToList(),
+                  Subtitles = mediaInfo.Subtitles.ToList()
+               },
+               // For MediaType.Video
+               _ => new MovieMedia {
+                  Title = mediaInfo.Title,
+                  Year = mediaInfo.Year,
+                  SourceId = sourceId,
+                  Image = $"{Config.BaseUrl}{imageNode.Attributes["src"].Value.TrimStart('/')}",
+                  SourceName = Name,
+                  Quality = mediaInfo.Quality,
+                  AudioLanguages = mediaInfo.AudioLanguages.ToList(),
+                  Subtitles = mediaInfo.Subtitles.ToList()
+               },// Fallback to MovieMedia for generic video
+            };
+         } else {
+            // Handle non-video types
+            throw new NotImplementedException();
+         }
+
          results.Add(media);
       }
       return results;
@@ -87,14 +145,20 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
 
    private static string MapMediaTypeToFilterQueryStringKey(MediaType mediaType) {
       return mediaType switch {
-          MediaType.Movie => "films",
-          MediaType.Series => "series",
-          MediaType.Music => "musiques",
-          MediaType.Book => "ebooks",
-          MediaType.Anime => "mangas",
-          MediaType.Software => "logiciels",
-          MediaType.Video => "autres-videos",
-          _ => ""
+         MediaType.Movie => "films",
+         MediaType.Series => "series",
+         MediaType.Music => "musiques",
+         MediaType.Book => "ebooks",
+         MediaType.Anime => "mangas",
+         MediaType.Software => "logiciels",
+         MediaType.Video => "autres-videos",
+         _ => ""
       };
+   }
+
+   public Task<MediaBase?> GetMediaDetailsAsync(string sourceId, MediaType mediaType) {
+      // TODO: Implement actual fetching of details from Wawacity detail page
+      // For now, return null or a basic MediaBase object
+      return Task.FromResult<MediaBase?>(null);
    }
 }
