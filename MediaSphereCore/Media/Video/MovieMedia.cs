@@ -1,7 +1,7 @@
-﻿
+﻿using MediaSphereCore.Media.Video;
+
 namespace MediaSphereCore.Media;
-public class MovieMedia : MediaBase {
+public class MovieMedia : VideoMedia {
    public override MediaType Type => MediaType.Movie;
    public int? Year { get; set; }
-   public string? Language { get; set; }
 }

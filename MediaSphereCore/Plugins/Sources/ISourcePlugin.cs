@@ -41,4 +41,13 @@ public interface ISourcePlugin : IPlugin {
    /// <param name="subcatorie">Une sous categorie par type de média si besoin (attention, il faudra lister les sous catégorie par type si présent)</param>
    /// <returns>La liste des derniers éléments disponible du type de media présicé</returns>
    Task<IEnumerable<MediaBase>> GetLatestsAsync(MediaType type, string? subcatorie = null);
+
+   /// <summary>
+   /// Récupère les détails complets d'un média à partir de son identifiant de source.
+   /// Cela peut inclure les liens de téléchargement, des informations supplémentaires, etc.
+   /// </summary>
+   /// <param name="sourceId">L'identifiant unique du média au sein de la source.</param>
+   /// <param name="mediaType">Le type du média.</param>
+   /// <returns>Un objet MediaBase contenant les détails complets du média.</returns>
+   Task<MediaBase?> GetMediaDetailsAsync(string sourceId, MediaType mediaType);
 }

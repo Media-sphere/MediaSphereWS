@@ -5,7 +5,7 @@ public abstract class VideoMedia : MediaBase {
    /// <summary>
    /// Langues audio présentes (peut être Multi).
    /// </summary>
-   public List<Language> AudioLanguages { get; set; } = [];
+   public List<AudioLanguage> AudioLanguages { get; set; } = [];
    /// <summary>
    /// Langues de sous-titres (utile surtout pour animés).
    /// </summary>

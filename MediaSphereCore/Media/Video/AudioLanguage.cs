@@ -1,5 +1,5 @@
 ﻿namespace MediaSphereCore.Media; 
-public enum Language {
+public enum AudioLanguage {
    Unknown,
    VO,
    VFF,

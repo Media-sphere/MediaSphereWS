@@ -74,7 +74,7 @@ public class Nyaa(IHttpService http, IPluginService pluginService) : ISourcePlug
             SourceName = Name,
             Title = titleNode.InnerText.Trim(),
             Quality = VideoQualityLevel.Unknown,
-            AudioLanguages = [Language.VO],
+            AudioLanguages = [AudioLanguage.VO],
             Subtitles = [SubtitleLanguage.French],
             Links = [
                new MediaLink {
