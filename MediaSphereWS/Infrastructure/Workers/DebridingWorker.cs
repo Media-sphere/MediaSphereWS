@@ -21,9 +21,8 @@ public class DebridingWorker(
    protected override async Task ExecuteAsync(CancellationToken stoppingToken) {
       _logger.LogInformation("Debriding worker is starting.");
 
-      await foreach (DebridingItem item in _debridingChannel.Reader.ReadAllAsync(stoppingToken) ) {
-         var media = item.Request.Media;
-         if (media == null) {
+      await foreach (MediaBase media in _debridingChannel.Reader.ReadAllAsync(stoppingToken).Select(item => item.Request.Media)) {
+         if (media is null) {
             _logger.LogWarning("Debriding request with null media object.");
             continue;
          }
@@ -31,8 +30,8 @@ public class DebridingWorker(
 
          try {
             // Trouver un débrideur qui peut gérer au moins un des liens du média
-            var debrider = _debriderPlugins.FirstOrDefault(p => media.Links.Any(p.CanDebride));
-            if (debrider == null) {
+            IDebriderPlugin? debrider = _debriderPlugins.FirstOrDefault(p => media.Links.Any(p.CanDebride));
+            if (debrider is null) {
                _logger.LogWarning("No debrider found for any links in {Title}", media.Title);
                continue;
             }
