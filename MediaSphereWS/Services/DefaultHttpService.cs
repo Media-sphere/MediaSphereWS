@@ -4,6 +4,8 @@
 // https://jnrbsn.github.io/user-agents/user-agents.json
 
 namespace MediaSphereWS.Services;
+
+[RegisterSingleton]
 public class DefaultHttpService : IHttpService {
 
    private readonly HttpClient _client;

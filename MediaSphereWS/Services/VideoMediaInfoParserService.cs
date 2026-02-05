@@ -6,6 +6,8 @@ using MediaSphereCore.Enums;
 
 namespace MediaSphereWS.Services;
 
+[RegisterTransient]
+
 public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService {
    // Regex for quality
    [GeneratedRegex(@"\b(4K|2160P?)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]

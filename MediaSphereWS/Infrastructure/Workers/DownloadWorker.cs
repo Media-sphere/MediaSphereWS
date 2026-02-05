@@ -6,6 +6,7 @@ namespace MediaSphereWS.Infrastructure.Workers;
 /// <summary>
 /// Background service that processes the download queue from the DownloadChannel.
 /// </summary>
+[RegisterHostedService]
 public class DownloadWorker : BackgroundService {
    private readonly ILogger<DownloadWorker> _logger;
    private readonly DownloadChannel _channel;

@@ -1,12 +1,4 @@
-using AllDebridPlugin;
-using MediaSphereCore.Plugins.Debriders;
-using MediaSphereCore.Plugins.Sources;
-using MediaSphereCore.Services;
-using MediaSphereWS.Infrastructure.Messaging;
-using MediaSphereWS.Infrastructure.Workers;
-using MediaSphereWS.Services;
-using NyaaSourcePlugin;
-using WawacitySourcePlugin;
+using MediaSphereWS.Infrastructure;
 using Scalar.AspNetCore;
 using System.Text.Json.Serialization;
 
@@ -18,25 +10,9 @@ builder.Services.AddControllers().AddJsonOptions(options => {
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
 
-// --- Infrastructure ---
-builder.Services.AddSingleton<DownloadChannel>();
-builder.Services.AddSingleton<DebridingChannel>();
-builder.Services.AddHostedService<DownloadWorker>();
-builder.Services.AddHostedService<DebridingWorker>();
-builder.Services.AddHostedService<PluginInitializationService>();
-
-// --- Services ---
-builder.Services.AddSingleton<IHttpService, DefaultHttpService>();
-builder.Services.AddSingleton<IPluginService, PluginService>();
-builder.Services.AddTransient<IDownloadService, DownloadService>();
-builder.Services.AddTransient<IVideoMediaInfoParserService, VideoMediaInfoParserService>();
-
 // --- Plugins ---
-// L'enregistrement sera dynamique à l'avenir, mais pour l'instant, on le fait manuellement.
-builder.Services.AddSingleton<ISourcePlugin, Nyaa>();
-builder.Services.AddSingleton<ISourcePlugin, Wawacity>();
-builder.Services.AddSingleton<IDebriderPlugin, AllDebrid>();
-
+builder.Services.AutoRegister();
+builder.Services.AddDynamicPlugins();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

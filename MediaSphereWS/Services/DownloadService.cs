@@ -8,6 +8,7 @@ namespace MediaSphereWS.Services;
 /// Service public pour initier des téléchargements.
 /// Il agit comme une façade en ajoutant des éléments au canal de téléchargement.
 /// </summary>
+[RegisterTransient]
 public class DownloadService(DownloadChannel channel, ILogger<DownloadService> logger) : IDownloadService {
    private readonly DownloadChannel _channel = channel;
    private readonly ILogger<DownloadService> _logger = logger;

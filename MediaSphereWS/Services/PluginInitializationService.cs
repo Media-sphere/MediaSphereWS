@@ -6,6 +6,7 @@ using MediaSphereCore.Plugins.Sources;
 
 namespace MediaSphereWS.Services;
 
+[RegisterSingleton]
 public class PluginInitializationService(
     IEnumerable<ISourcePlugin> sourcePlugins,
     IEnumerable<IDebriderPlugin> debriderPlugins,

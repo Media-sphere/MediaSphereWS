@@ -4,6 +4,7 @@ using MediaSphereCore.Services;
 
 namespace MediaSphereWS.Services;
 
+[RegisterSingleton]
 public class PluginService : IPluginService {
    private readonly string _configsPath;
    private readonly ILogger<PluginService> _logger;

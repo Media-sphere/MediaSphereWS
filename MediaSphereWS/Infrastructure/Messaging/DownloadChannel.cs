@@ -9,6 +9,7 @@ public record DownloadItem(MediaLink Link, string TargetPath);
 /// <summary>
 /// A singleton service that encapsulates the download channel, providing a shared queue.
 /// </summary>
+[RegisterSingleton]
 public class DownloadChannel {
    private readonly Channel<DownloadItem> _channel;
 

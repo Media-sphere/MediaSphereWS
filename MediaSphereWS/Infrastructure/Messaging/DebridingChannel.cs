@@ -9,6 +9,7 @@ public record DebridingItem(DownloadRequest Request);
 /// <summary>
 /// A singleton service that encapsulates the debriding channel.
 /// </summary>
+[RegisterSingleton]
 public class DebridingChannel {
    private readonly Channel<DebridingItem> _channel;
 

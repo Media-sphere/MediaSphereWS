@@ -9,6 +9,7 @@ namespace MediaSphereWS.Infrastructure.Workers;
 /// <summary>
 /// Background service that processes the debriding queue from the DebridingChannel.
 /// </summary>
+[RegisterHostedService]
 public class DebridingWorker(
     ILogger<DebridingWorker> logger,
     DebridingChannel debridingChannel,

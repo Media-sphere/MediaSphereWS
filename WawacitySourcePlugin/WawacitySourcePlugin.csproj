@@ -4,6 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,5 +14,12 @@
   <ItemGroup>
     <ProjectReference Include="..\MediaSphereCore\MediaSphereCore.csproj" />
   </ItemGroup>
+
+  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <ItemGroup>
+      <PluginFiles Include="$(OutputPath)*.dll;$(OutputPath)*.deps.json" Exclude="$(OutputPath)MediaSphereCore.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PluginFiles)" DestinationFolder="..\MediaSphereWS\bin\$(Configuration)\$(TargetFramework)\Plugins\Sources\$(MSBuildProjectName)" />
+  </Target>
 
 </Project>

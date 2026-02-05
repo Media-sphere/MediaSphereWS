@@ -1,0 +1,82 @@
+using System.Reflection;
+using McMaster.NETCore.Plugins;
+using MediaSphereCore.Plugins;
+using MediaSphereCore.Plugins.Debriders;
+using MediaSphereCore.Plugins.Sources;
+
+namespace MediaSphereWS.Infrastructure;
+
+public static class DynamicPluginLoader {
+   // On doit garder les instances de PluginLoader en vie pour que leur AssemblyLoadContext reste actif
+   private static readonly List<PluginLoader> _loaders = [];
+
+   public static IServiceCollection AddDynamicPlugins(this IServiceCollection services) {
+      using ILoggerFactory loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
+      ILogger logger = loggerFactory.CreateLogger("DynamicPluginLoader");
+      string pluginsBase(string type) => Path.Combine(AppContext.BaseDirectory, "Plugins", type);
+      logger.LogInformation("Loading plugins...");
+      // Chargement des Sources
+      LoadAndRegisterPlugins<ISourcePlugin>(services, pluginsBase("Sources"), logger);
+      // Chargement des Debriders
+      LoadAndRegisterPlugins<IDebriderPlugin>(services, pluginsBase("Debriders"), logger);
+      return services;
+   }
+
+   private static void LoadAndRegisterPlugins<TInterface>(IServiceCollection services, string folderPath, ILogger logger) where TInterface : class {
+      if (!Directory.Exists(folderPath)) {
+         Directory.CreateDirectory(folderPath);
+         return;
+      }
+
+      foreach (string pluginDir in Directory.GetDirectories(folderPath)) {
+         try {
+            // Stratégie : On cherche le fichier de dépendances
+            string? depsFile = Directory.GetFiles(pluginDir, "*.deps.json").FirstOrDefault();
+            if (string.IsNullOrEmpty(depsFile)) {
+               logger.LogWarning("No .deps.json found in {PluginDir}. Skipping plugin load.", pluginDir);
+               continue;
+            }
+            string pluginLocation = depsFile.Replace(".deps.json",".dll");
+
+            if (!File.Exists(pluginLocation)) {
+               logger.LogWarning("Main DLL not found at {PluginLocation}. Skipping.", pluginLocation);
+               continue;
+            }
+
+            logger.LogDebug("Loading plugin assembly from: {Path}", pluginLocation);
+
+            // Configuration du loader
+            PluginLoader loader = PluginLoader.CreateFromAssemblyFile(
+                pluginLocation,
+                sharedTypes: [
+                    typeof(TInterface),
+                    typeof(ILogger),
+                    typeof(IServiceCollection),
+                    typeof(IPlugin),
+                ],
+                config => {
+                   config.PreferSharedTypes = true;
+                   // Désactivé pour éviter que le contexte ne soit marqué comme déchargeable prématurément
+                   config.IsUnloadable = false;
+                });
+            _loaders.Add(loader);
+
+            // Chargement de l'assembly
+            Assembly assembly = loader.LoadDefaultAssembly();
+
+            // Recherche des types implémentant l'interface (Garde ton code d'enregistrement final)
+            Type? pluginType = assembly.GetTypes()
+               .FirstOrDefault(t => typeof(TInterface).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract);
+
+            if (pluginType is not null) {
+               services.AddSingleton(typeof(TInterface), pluginType);
+               logger.LogInformation("Registered {InterfaceName}: {PluginType} from {DllName}", typeof(TInterface).Name, pluginType.Name, Path.GetFileName(pluginLocation));
+            } else {
+               logger.LogWarning("No implementation of {InterfaceName} found in {DllName}.", typeof(TInterface).Name, Path.GetFileName(pluginLocation));
+            }
+         } catch (Exception ex) {
+            logger.LogError(ex, "Error loading plugin from {PluginDir}", pluginDir);
+         }
+      }
+   }
+}

@@ -9,7 +9,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="AutoRegisterInject" Version="1.4.1" />
     <PackageReference Include="Downloader.NET" Version="1.0.18" />
+    <PackageReference Include="McMaster.NETCore.Plugins" Version="2.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.2" />
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.23.0" />
     <PackageReference Include="Scalar.AspNetCore" Version="2.12.32" />
@@ -26,9 +28,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MediaSphereCore\MediaSphereCore.csproj" />
-    <ProjectReference Include="..\NyaaSourcePlugin\NyaaSourcePlugin.csproj" />
-    <ProjectReference Include="..\AllDebridPlugin\AllDebridPlugin.csproj" />
-    <ProjectReference Include="..\WawacitySourcePlugin\WawacitySourcePlugin.csproj" />
   </ItemGroup>
 
 </Project>

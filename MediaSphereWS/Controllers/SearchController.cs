@@ -19,7 +19,7 @@ public class SearchController(IEnumerable<ISourcePlugin> sourcePlugins) : Contro
       var results = new List<MediaBase>();
       var searchTasks = new List<Task<IEnumerable<MediaBase>>>();
 
-      foreach (var plugin in _sourcePlugins) {
+      foreach (ISourcePlugin plugin in _sourcePlugins) {
          // Only use plugins that support the requested media type
          if (plugin.GetSupportedMediaTypes().Contains(type)) {
             searchTasks.Add(plugin.SearchAsync(query, type));
