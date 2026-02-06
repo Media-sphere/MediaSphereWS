@@ -13,7 +13,7 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
    private static partial Regex Quality4KRegex();
    [GeneratedRegex(@"\b(FHD|1080P?)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex Quality1080pRegex();
-   [GeneratedRegex(@"\b(HD|720P?)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(HD|720P|HDRIP?)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex Quality720pRegex();
    [GeneratedRegex(@"\b(WEBRIP|DVDRIP|BDRIP)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex QualitySDRegex();
