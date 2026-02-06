@@ -8,7 +8,6 @@ using MediaSphereCore.Services;
 using Microsoft.Extensions.Logging;
 using MediaSphereCore.Media.Video;
 using MediaSphereCore.Enums;
-using MediaSphereCore.Links;
 
 namespace WawacitySourcePlugin;
 
@@ -83,10 +82,12 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
       foreach (var block in blocks.Take(limit)) {
          HtmlNode titleNode = block.SelectSingleNode(".//*[contains(concat(\" \",normalize-space(@class),\" \"),\" wa-sub-block-title \")]/a");
          HtmlNode imageNode = block.SelectSingleNode(".//img");
+         HtmlNode yearNode = block.SelectSingleNode(".//li[4]/b");
 
          if (titleNode == null || imageNode == null) continue;
 
          string rawTitle = titleNode.InnerText.Trim();
+         string rawYear = yearNode.InnerText.Trim();
          string relativeUrl = titleNode.Attributes["href"]?.Value ?? string.Empty;
          string sourceId = relativeUrl.TrimStart('/');
 
@@ -98,6 +99,7 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
                // Fallback to MovieMedia for generic video
                _ => new MovieMedia {
                   Title = mediaInfo.Title,
+                  Year = int.Parse(rawYear),
                   //Year = mediaInfo.Year,
                   SourceId = sourceId,
                   Image = $"{Config.BaseUrl}{imageNode.Attributes["src"].Value.TrimStart('/')}",
