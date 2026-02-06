@@ -1,4 +1,4 @@
-﻿namespace MediaSphereCore.Links;
+﻿namespace MediaSphereCore.Enums;
 public enum VideoQualityLevel {
    Unknown,
    SD,

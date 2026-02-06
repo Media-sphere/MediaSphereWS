@@ -93,15 +93,18 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
          MediaBase media;
          // For MediaType.Video
          if (IsVideoType(mediaType)) {
+            VideoMediaInfo mediaInfo = _mediaInfoParserService.ParseMediaTitle(rawTitle, mediaType);
             media = mediaType switch {
                // Fallback to MovieMedia for generic video
                _ => new MovieMedia {
-                  Title = rawTitle,
+                  Title = mediaInfo.Title,
                   //Year = mediaInfo.Year,
                   SourceId = sourceId,
                   Image = $"{Config.BaseUrl}{imageNode.Attributes["src"].Value.TrimStart('/')}",
                   SourceName = Name,
-                  Quality = VideoQualityLevel.Unknown,
+                  Quality = mediaInfo.Quality,
+                  AudioLanguages = mediaInfo.AudioLanguages.ToList(),
+                  Subtitles = mediaInfo.Subtitles.ToList()
                },
             };
          } else {

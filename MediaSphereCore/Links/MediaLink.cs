@@ -1,4 +1,6 @@
-﻿namespace MediaSphereCore.Links; 
+﻿using MediaSphereCore.Enums;
+
+namespace MediaSphereCore.Links; 
 public class MediaLink {
    public required string Url { get; set; }
 

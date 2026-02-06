@@ -1,5 +1,4 @@
 ﻿using MediaSphereWS.Services;
-using MediaSphereCore.Links;
 using MediaSphereCore.Services;
 using MediaSphereCore.Enums;
 
@@ -19,6 +18,8 @@ public class VideoMediaInfoParserServiceTests {
    [InlineData("Oppenheimer.2023.MULTi.VFF.HDR.2160p.WEB.H265-FW.mkv", "Oppenheimer", 2023, true, new[] { AudioLanguage.VFF, AudioLanguage.VO }, VideoQualityLevel.UHD_4K, new[] { SubtitleLanguage.French, SubtitleLanguage.English }, VideoCodec.H265)]
    [InlineData("Oppenheimer.2023.FANSUB.VOSTFR.BDRip.H264.mkv", "Oppenheimer", 2023, false, new[] { AudioLanguage.VO }, VideoQualityLevel.SD, new[] { SubtitleLanguage.French }, VideoCodec.H264)]
    [InlineData("Jurassic.World.Rebirth.2025.MULTi.VFF.SDR.2160p.WEBrip.EAC3.5.1.x265-TyHD.mkv", "Jurassic World Rebirth", 2025, true, new[] { AudioLanguage.VFF, AudioLanguage.VO }, VideoQualityLevel.UHD_4K, new[] { SubtitleLanguage.French, SubtitleLanguage.English }, VideoCodec.H265)]
+   [InlineData("La Femme de ménage [WEB-DL 4K] - MULTI (FRENCH)", "La Femme de ménage", null, true, new[] { AudioLanguage.VF, AudioLanguage.VO }, VideoQualityLevel.UHD_4K, new[] { SubtitleLanguage.French, SubtitleLanguage.English }, VideoCodec.Unknown)]
+   [InlineData("Worldbreaker [WEBRIP] - VOSTFR", "Worldbreaker", null, false, new[] { AudioLanguage.VO }, VideoQualityLevel.SD, new[] { SubtitleLanguage.French }, VideoCodec.Unknown)]
    public void ParseMovieMediaTitle_ShouldParseInfos(string rawTitle, string expectedTitle, int? expectedYear, bool isMulti, ICollection<AudioLanguage> audioLanguages, VideoQualityLevel expectedQuality, ICollection<SubtitleLanguage> expectedSubs, VideoCodec expectedCodec) {
       // Act
       var result = _parser.ParseMediaTitle(rawTitle, MediaType.Movie);

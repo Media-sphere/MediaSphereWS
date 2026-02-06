@@ -1,5 +1,4 @@
-﻿using MediaSphereCore.Links;
-using MediaSphereCore.Media.Video;
+﻿using MediaSphereCore.Media.Video;
 using MediaSphereCore.Services;
 using System.Text.RegularExpressions;
 using MediaSphereCore.Enums;
@@ -59,10 +58,6 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
    [GeneratedRegex(@"\b(\d{1,2})X(\d{1,3})\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex SeasonEpisodeAltRegex();
 
-   // Common tags to remove for clean title
-   [GeneratedRegex(@"[-_. ]{0,1}([A-Z0-9]+(-[A-Z0-9]+)*|\([A-Z0-9]+\))(?= |$)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-   private static partial Regex ReleaseGroupPatternRegex();
-
    [GeneratedRegex(@"\b(Slay3R|TyHD|Tsundere-Raws)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex SpecificReleaseGroupRegex();
 
@@ -91,6 +86,12 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
 
    [GeneratedRegex(@"\b(mkv|mp4|avi|srt)$", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex FileExtensionRegex();
+
+   [GeneratedRegex(@"\s*[-_. ]\s*", RegexOptions.Compiled)]
+   private static partial Regex LeftoverDelimitersRegex();
+
+   [GeneratedRegex(@"\s*[\[\(]\s*$", RegexOptions.Compiled)]
+   private static partial Regex TrailingOpeningBracketRegex();
 
    public VideoMediaInfo ParseMediaTitle(string title, MediaType mediaType) {
       // Default value as per updated struct
@@ -212,58 +213,58 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
       // --- Extract Title based on user's advice ---
       // The title starts at the beginning and ends when the first metadata tag is found.
       int titleEndIndex = title.Length;
-      string tempRawTitle = title; // Use a temporary variable to find indexes
+      string tempRawTitle = title; 
 
-      // Regexes that mark the end of the title. Order matters, more specific first if overlaps.
-      // These are applied to the raw title to find the earliest index.
+      // Regexes that mark the end of the title. Order matters.
       List<Regex> titleEndingRegexes = [
-         // Season and Episode (most specific markers for episodes)
          SeasonEpisodeSxxExxRegex(),
          SeasonEpisodeAltRegex(),
          SeasonWordRegex(),
          EpisodePartWordRegex(),
-
-         // Year (often marks the end of a movie title)
          YearRegex(),
-
-         // Quality tags
          Quality4KRegex(),
          Quality1080pRegex(),
          Quality720pRegex(),
          QualitySDRegex(),
-
-         // Video Codecs
          H264CodecRegex(),
          H265CodecRegex(),
          AV1CodecRegex(),
-
-         // Audio languages
          TrueFrenchRegex(),
          VFQRegex(),
          VostfrRegex(),
          VoRegex(),
          MultiRegex(),
-
-         // Subtitle languages
          SubFrenchRegex(),
          SubEngRegex(),
          SubtitleTagRegex(),
-
-         // Generic Video Tags and Release Group Patterns (more general, should be later)
          GenericVideoTagsRegex(),
-         SpecificReleaseGroupRegex(), // Re-added for test compliance
-         ReleaseGroupPatternRegex(),
-
-         // File extensions (always at the very end)
+         SpecificReleaseGroupRegex(), 
+         // ReleaseGroupPatternRegex() is excluded because it's too aggressive and matches title words
          FileExtensionRegex()
       ];
 
       foreach (Regex regex in titleEndingRegexes) {
          Match match = regex.Match(tempRawTitle);
          if (match.Success && match.Index > 0 && match.Index < titleEndIndex) {
-            // Find the earliest occurrence
             titleEndIndex = match.Index;
          }
+      }
+
+      // Smart backtrack: if the cut point is preceded by an opening bracket/parenthesis (possibly with spaces),
+      // cut *before* that bracket instead.
+      // Example: "Title [Tag]" -> Tag found at index X. We want to cut before '['.
+      
+      // Look backwards from titleEndIndex
+      int backtrackIndex = titleEndIndex - 1;
+      while (backtrackIndex >= 0 && char.IsWhiteSpace(title[backtrackIndex])) {
+          backtrackIndex--;
+      }
+
+      if (backtrackIndex >= 0) {
+          char c = title[backtrackIndex];
+          if (c == '[' || c == '(' || c == '{' || c == '-') {
+              titleEndIndex = backtrackIndex;
+          }
       }
 
       // Extract the title part
@@ -272,7 +273,7 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
       // Clean up common delimiters and multiple spaces within the extracted title
       extractedTitle = SeparatorToSpaceRegex().Replace(extractedTitle, " ");
       extractedTitle = MultipleSpacesRegex().Replace(extractedTitle, " ");
-      extractedTitle = Regex.Replace(extractedTitle, @"\s*[-_. ]\s*", " "); // Catch any leftover delimiters
+      extractedTitle = LeftoverDelimitersRegex().Replace(extractedTitle, " "); 
       extractedTitle = MultipleSpacesRegex().Replace(extractedTitle, " ");
 
       mediaInfo.Title = extractedTitle.Trim();
