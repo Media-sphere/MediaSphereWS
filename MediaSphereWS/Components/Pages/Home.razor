@@ -4,29 +4,206 @@
 @using MediaSphereWS.Services
 @using MediaSphereWS.Components.Shared
 @inject ISourcePluginService SourceService
+@inject NavigationManager NavigationManager
 
 <PageTitle>Home - MediaSphereWS</PageTitle>
 
 <div class="space-y-10 pb-10">
-    <MediaCarousel Title="Latest Movies" Items="@LatestMovies" IsLoading="@IsLoadingMovies" />
-    <MediaCarousel Title="Latest Anime" Items="@LatestAnime" IsLoading="@IsLoadingAnime" />
+    @* Search Bar *@
+    <div class="max-w-4xl mx-auto px-4">
+        <div class="flex flex-col md:flex-row gap-4">
+            @* Type Selector *@
+            <div class="relative min-w-[140px]">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-blue-500">
+                    @if (SelectedMediaType == MediaType.Movie) {
+                        <i class="fa-solid fa-film"></i>
+                    } else {
+                        <i class="fa-solid fa-tv"></i>
+                    }
+                </div>
+                <select @onchange="OnTypeChanged" 
+                        class="block w-full pl-10 pr-8 py-4 bg-gray-800 border border-gray-700 rounded-2xl text-white appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all shadow-xl cursor-pointer">
+                    <option value="@MediaType.Movie" selected="@(SelectedMediaType == MediaType.Movie)">Movies</option>
+                    <option value="@MediaType.Anime" selected="@(SelectedMediaType == MediaType.Anime)">Anime</option>
+                </select>
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-500">
+                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                </div>
+            </div>
+
+            @* Search Input *@
+            <div class="relative group flex-grow">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <i class="fa-solid fa-magnifying-glass text-gray-400 group-focus-within:text-blue-500 transition-colors"></i>
+                </div>
+                <input type="text" 
+                       @bind="SearchQuery" 
+                       @bind:event="oninput"
+                       @onkeyup="HandleKeyUp"
+                       placeholder="Search for @(SelectedMediaType.ToString().ToLower())..." 
+                       class="block w-full pl-11 pr-4 py-4 bg-gray-800 border border-gray-700 rounded-2xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all shadow-xl" />
+                
+                @if (!string.IsNullOrEmpty(SearchQuery)) {
+                    <button @onclick="ClearSearch" class="absolute inset-y-0 right-0 pr-4 flex items-center">
+                        <i class="fa-solid fa-xmark text-gray-400 hover:text-white transition-colors"></i>
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(ActiveSearchQuery)) {
+        <div class="space-y-6">
+            <div class="flex items-center justify-between px-2">
+                <h2 class="text-2xl font-bold text-white flex items-center gap-3">
+                    <span class="w-1.5 h-8 bg-blue-500 rounded-full"></span>
+                    Search Results for "@ActiveSearchQuery"
+                </h2>
+                <button @onclick="ClearSearch" class="text-sm text-gray-400 hover:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Home
+                </button>
+            </div>
+
+            @if (IsSearching) {
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+                    @for (int i = 0; i < 12; i++) {
+                        <div class="aspect-[2/3] bg-gray-800 rounded-lg animate-pulse"></div>
+                    }
+                </div>
+            } else if (SearchResults != null && SearchResults.Any()) {
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+                    @foreach (var item in SearchResults) {
+                        <MediaCard Media="@item" />
+                    }
+                </div>
+            } else {
+                <div class="py-20 text-center">
+                    <i class="fa-solid fa-box-open text-6xl text-gray-700 mb-4"></i>
+                    <p class="text-gray-500 text-lg">No results found for your search.</p>
+                </div>
+            }
+        </div>
+    } else {
+        <MediaCarousel Title="Latest Movies" Items="@LatestMovies" IsLoading="@IsLoadingMovies" />
+        <MediaCarousel Title="Latest Anime" Items="@LatestAnime" IsLoading="@IsLoadingAnime" />
+    }
 </div>
 
 @code {
+    [SupplyParameterFromQuery(Name = "query")]
+    public string? Query { get; set; }
+
+    [SupplyParameterFromQuery(Name = "type")]
+    public string? TypeParam { get; set; }
+
+    private string SearchQuery = "";
+    private string ActiveSearchQuery = "";
+    private MediaType SelectedMediaType = MediaType.Movie;
+    private IEnumerable<MediaBase>? SearchResults;
+    private bool IsSearching = false;
+
     private IEnumerable<MediaBase>? LatestMovies;
     private IEnumerable<MediaBase>? LatestAnime;
     private bool IsLoadingMovies = true;
     private bool IsLoadingAnime = true;
 
-    protected override async Task OnInitializedAsync() {
-        // Launch tasks in parallel but don't await immediately to allow UI to render loading states independently if possible
-        // However, in OnInitializedAsync, awaiting implies the first render happens after completion unless we use streaming rendering or StateHasChanged carefully.
-        // We call StateHasChanged inside the loading methods to trigger updates as each completes.
+    protected override async Task OnParametersSetAsync() {
+        bool shouldSearch = false;
 
+        if (!string.IsNullOrWhiteSpace(Query) && Query != ActiveSearchQuery) {
+            SearchQuery = Query;
+            shouldSearch = true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(TypeParam) && Enum.TryParse<MediaType>(TypeParam, true, out var parsedType)) {
+            if (SelectedMediaType != parsedType) {
+                SelectedMediaType = parsedType;
+                if (!string.IsNullOrWhiteSpace(ActiveSearchQuery)) shouldSearch = true;
+            }
+        }
+
+        if (shouldSearch) {
+            await PerformSearch(false);
+        } else if (string.IsNullOrWhiteSpace(Query) && !string.IsNullOrWhiteSpace(ActiveSearchQuery)) {
+            ClearSearch(false);
+        }
+    }
+
+    protected override async Task OnInitializedAsync() {
         var t1 = LoadMovies();
         var t2 = LoadAnime();
+        
+        if (!string.IsNullOrWhiteSpace(Query)) {
+            SearchQuery = Query;
+            if (Enum.TryParse<MediaType>(TypeParam, true, out var parsedType)) {
+                SelectedMediaType = parsedType;
+            }
+            await PerformSearch(false);
+        }
 
         await Task.WhenAll(t1, t2);
+    }
+
+    private async Task HandleKeyUp(KeyboardEventArgs e) {
+        if (e.Key == "Enter") {
+            await PerformSearch(true);
+        }
+    }
+
+    private async Task OnTypeChanged(ChangeEventArgs e) {
+        if (Enum.TryParse<MediaType>(e.Value?.ToString(), out var newType)) {
+            SelectedMediaType = newType;
+            if (!string.IsNullOrWhiteSpace(ActiveSearchQuery)) {
+                await PerformSearch(true);
+            } else {
+                UpdateUrl();
+            }
+        }
+    }
+
+    private void UpdateUrl() {
+        var uri = NavigationManager.GetUriWithQueryParameters(new Dictionary<string, object?> {
+            ["query"] = string.IsNullOrWhiteSpace(SearchQuery) ? null : SearchQuery,
+            ["type"] = SelectedMediaType.ToString().ToLower()
+        });
+        NavigationManager.NavigateTo(uri);
+    }
+
+    private async Task PerformSearch(bool updateUrl) {
+        if (string.IsNullOrWhiteSpace(SearchQuery)) {
+            ClearSearch(updateUrl);
+            return;
+        }
+
+        if (updateUrl) {
+            UpdateUrl();
+        }
+
+        ActiveSearchQuery = SearchQuery;
+        IsSearching = true;
+        SearchResults = null;
+        StateHasChanged();
+
+        try {
+            SearchResults = await SourceService.SearchAsync(ActiveSearchQuery, SelectedMediaType);
+            SearchResults = SearchResults.OrderByDescending(m => m.Year).ToList();
+        } catch (Exception ex) {
+            Console.WriteLine($"Error during search: {ex.Message}");
+            SearchResults = Enumerable.Empty<MediaBase>();
+        } finally {
+            IsSearching = false;
+            StateHasChanged();
+        }
+    }
+
+    private void ClearSearch() => ClearSearch(true);
+
+    private void ClearSearch(bool updateUrl) {
+        SearchQuery = "";
+        ActiveSearchQuery = "";
+        SearchResults = null;
+        if (updateUrl) {
+            UpdateUrl();
+        }
     }
 
     private async Task LoadMovies() {
