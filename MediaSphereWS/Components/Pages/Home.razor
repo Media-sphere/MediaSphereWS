@@ -9,48 +9,11 @@
 <PageTitle>Home - MediaSphereWS</PageTitle>
 
 <div class="space-y-10 pb-10">
-    @* Search Bar *@
-    <div class="max-w-4xl mx-auto px-4">
-        <div class="flex flex-col md:flex-row gap-4">
-            @* Type Selector *@
-            <div class="relative min-w-[140px]">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-blue-500">
-                    @if (SelectedMediaType == MediaType.Movie) {
-                        <i class="fa-solid fa-film"></i>
-                    } else {
-                        <i class="fa-solid fa-tv"></i>
-                    }
-                </div>
-                <select @onchange="OnTypeChanged" 
-                        class="block w-full pl-10 pr-8 py-4 bg-gray-800 border border-gray-700 rounded-2xl text-white appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all shadow-xl cursor-pointer">
-                    <option value="@MediaType.Movie" selected="@(SelectedMediaType == MediaType.Movie)">Movies</option>
-                    <option value="@MediaType.Anime" selected="@(SelectedMediaType == MediaType.Anime)">Anime</option>
-                </select>
-                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-500">
-                    <i class="fa-solid fa-chevron-down text-xs"></i>
-                </div>
-            </div>
+    <SearchInput Query="@Query" 
+                 SelectedType="@SelectedMediaType" 
+                 OnSearch="HandleSearch" 
+                 OnClear="() => ClearSearch(true)" />
 
-            @* Search Input *@
-            <div class="relative group flex-grow">
-                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <i class="fa-solid fa-magnifying-glass text-gray-400 group-focus-within:text-blue-500 transition-colors"></i>
-                </div>
-                <input type="text" 
-                       @bind="SearchQuery" 
-                       @bind:event="oninput"
-                       @onkeyup="HandleKeyUp"
-                       placeholder="Search for @(SelectedMediaType.ToString().ToLower())..." 
-                       class="block w-full pl-11 pr-4 py-4 bg-gray-800 border border-gray-700 rounded-2xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all shadow-xl" />
-                
-                @if (!string.IsNullOrEmpty(SearchQuery)) {
-                    <button @onclick="ClearSearch" class="absolute inset-y-0 right-0 pr-4 flex items-center">
-                        <i class="fa-solid fa-xmark text-gray-400 hover:text-white transition-colors"></i>
-                    </button>
-                }
-            </div>
-        </div>
-    </div>
     @if (!string.IsNullOrWhiteSpace(ActiveSearchQuery)) {
         <div class="space-y-6">
             <div class="flex items-center justify-between px-2">
@@ -58,7 +21,7 @@
                     <span class="w-1.5 h-8 bg-blue-500 rounded-full"></span>
                     Search Results for "@ActiveSearchQuery"
                 </h2>
-                <button @onclick="ClearSearch" class="text-sm text-gray-400 hover:text-white flex items-center gap-2">
+                <button @onclick="() => ClearSearch(true)" class="text-sm text-gray-400 hover:text-white flex items-center gap-2">
                     <i class="fa-solid fa-arrow-left"></i> Back to Home
                 </button>
             </div>
@@ -117,7 +80,7 @@
         if (!string.IsNullOrWhiteSpace(TypeParam) && Enum.TryParse<MediaType>(TypeParam, true, out var parsedType)) {
             if (SelectedMediaType != parsedType) {
                 SelectedMediaType = parsedType;
-                if (!string.IsNullOrWhiteSpace(ActiveSearchQuery)) shouldSearch = true;
+                if (!string.IsNullOrWhiteSpace(SearchQuery)) shouldSearch = true;
             }
         }
 
@@ -143,21 +106,10 @@
         await Task.WhenAll(t1, t2);
     }
 
-    private async Task HandleKeyUp(KeyboardEventArgs e) {
-        if (e.Key == "Enter") {
-            await PerformSearch(true);
-        }
-    }
-
-    private async Task OnTypeChanged(ChangeEventArgs e) {
-        if (Enum.TryParse<MediaType>(e.Value?.ToString(), out var newType)) {
-            SelectedMediaType = newType;
-            if (!string.IsNullOrWhiteSpace(ActiveSearchQuery)) {
-                await PerformSearch(true);
-            } else {
-                UpdateUrl();
-            }
-        }
+    private async Task HandleSearch((string query, MediaType type) args) {
+        SearchQuery = args.query;
+        SelectedMediaType = args.type;
+        await PerformSearch(true);
     }
 
     private void UpdateUrl() {
@@ -194,8 +146,6 @@
             StateHasChanged();
         }
     }
-
-    private void ClearSearch() => ClearSearch(true);
 
     private void ClearSearch(bool updateUrl) {
         SearchQuery = "";

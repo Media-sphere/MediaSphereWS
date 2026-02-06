@@ -1,0 +1,82 @@
+@using MediaSphereCore.Enums
+
+<div class="max-w-4xl mx-auto px-4">
+    <div class="flex flex-col md:flex-row gap-4">
+        @* Type Selector *@
+        <div class="relative min-w-[140px]">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-blue-500">
+                @if (SelectedType == MediaType.Movie) {
+                    <i class="fa-solid fa-film"></i>
+                } else {
+                    <i class="fa-solid fa-tv"></i>
+                }
+            </div>
+            <select @onchange="OnTypeInternalChanged" 
+                    class="block w-full pl-10 pr-8 py-4 bg-gray-800 border border-gray-700 rounded-2xl text-white appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all shadow-xl cursor-pointer">
+                <option value="@MediaType.Movie" selected="@(SelectedType == MediaType.Movie)">Movies</option>
+                <option value="@MediaType.Anime" selected="@(SelectedType == MediaType.Anime)">Anime</option>
+            </select>
+            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-500">
+                <i class="fa-solid fa-chevron-down text-xs"></i>
+            </div>
+        </div>
+
+        @* Search Input *@
+        <div class="relative group flex-grow">
+            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <i class="fa-solid fa-magnifying-glass text-gray-400 group-focus-within:text-blue-500 transition-colors"></i>
+            </div>
+            <input type="text" 
+                   @bind="CurrentQuery" 
+                   @bind:event="oninput"
+                   @onkeyup="HandleKeyUp"
+                   placeholder="Search for @(SelectedType.ToString().ToLower())..." 
+                   class="block w-full pl-11 pr-4 py-4 bg-gray-800 border border-gray-700 rounded-2xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all shadow-xl" />
+            
+            @if (!string.IsNullOrEmpty(CurrentQuery)) {
+                <button @onclick="ClearSearch" class="absolute inset-y-0 right-0 pr-4 flex items-center">
+                    <i class="fa-solid fa-xmark text-gray-400 hover:text-white transition-colors"></i>
+                </button>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string? Query { get; set; }
+    [Parameter] public MediaType SelectedType { get; set; } = MediaType.Movie;
+    [Parameter] public EventCallback<(string query, MediaType type)> OnSearch { get; set; }
+    [Parameter] public EventCallback OnClear { get; set; }
+
+    private string? CurrentQuery;
+
+    protected override void OnParametersSet() {
+        CurrentQuery = Query;
+    }
+
+    private async Task HandleKeyUp(KeyboardEventArgs e) {
+        if (e.Key == "Enter") {
+            await TriggerSearch();
+        }
+    }
+
+    private async Task OnTypeInternalChanged(ChangeEventArgs e) {
+        if (Enum.TryParse<MediaType>(e.Value?.ToString(), out var newType)) {
+            SelectedType = newType;
+            if (!string.IsNullOrWhiteSpace(CurrentQuery)) {
+                await TriggerSearch();
+            }
+        }
+    }
+
+    private async Task TriggerSearch() {
+        if (!string.IsNullOrWhiteSpace(CurrentQuery)) {
+            await OnSearch.InvokeAsync((CurrentQuery, SelectedType));
+        }
+    }
+
+    private async Task ClearSearch() {
+        CurrentQuery = "";
+        await OnClear.InvokeAsync();
+    }
+}
