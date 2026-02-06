@@ -60,7 +60,7 @@
     private void SavePluginConfig(IPlugin plugin) {
         try {
             PluginService.SaveConfig(plugin);
-            _toast?.ShowToast($"Configuration for {plugin.Name} saved successfully!");
+            _toast?.ShowToast($"Configuration for {plugin.Name} saved successfully !");
         } catch (Exception ex) {
             _toast?.ShowToast($"Error saving {plugin.Name}: {ex.Message}", isError: true);
         }
