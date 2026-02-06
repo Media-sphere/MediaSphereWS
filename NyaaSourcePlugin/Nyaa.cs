@@ -1,5 +1,4 @@
-﻿using System.Reflection;
-using HtmlAgilityPack;
+﻿using HtmlAgilityPack;
 using MediaSphereCore.Enums;
 using MediaSphereCore.Helpers;
 using MediaSphereCore.Links;
@@ -8,6 +7,8 @@ using MediaSphereCore.Media.Video;
 using MediaSphereCore.Plugins;
 using MediaSphereCore.Plugins.Sources;
 using MediaSphereCore.Services;
+using System.Net;
+using System.Reflection;
 
 namespace NyaaSourcePlugin;
 
@@ -79,7 +80,7 @@ public class Nyaa(IHttpService http, IPluginService pluginService, IVideoMediaIn
          if (titleNode == null || magnetNode == null || torrentNode == null || sizeNode == null)
             continue;
 
-         string rawTitle = titleNode.InnerText.Trim();
+         string rawTitle = WebUtility.HtmlDecode(titleNode.InnerText.Trim());
          string sourceId = titleNode.GetAttributeValue("href", "").Replace("/view/", "");
          MediaBase media;
 

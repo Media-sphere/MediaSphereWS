@@ -1,13 +1,14 @@
-﻿using System.Reflection;
-using HtmlAgilityPack;
+﻿using HtmlAgilityPack;
+using MediaSphereCore.Enums;
 using MediaSphereCore.Helpers;
 using MediaSphereCore.Media;
+using MediaSphereCore.Media.Video;
 using MediaSphereCore.Plugins;
 using MediaSphereCore.Plugins.Sources;
 using MediaSphereCore.Services;
 using Microsoft.Extensions.Logging;
-using MediaSphereCore.Media.Video;
-using MediaSphereCore.Enums;
+using System.Net;
+using System.Reflection;
 
 namespace WawacitySourcePlugin;
 
@@ -86,7 +87,7 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
 
          if (titleNode == null || imageNode == null) continue;
 
-         string rawTitle = titleNode.InnerText.Trim();
+         string rawTitle = WebUtility.HtmlDecode(titleNode.InnerText.Trim());
          string rawYear = yearNode.InnerText.Trim();
          string relativeUrl = titleNode.Attributes["href"]?.Value ?? string.Empty;
          string sourceId = relativeUrl.TrimStart('/');
