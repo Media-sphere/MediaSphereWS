@@ -19,9 +19,18 @@
             </div>
         }
 
-        @if (Media is VideoMedia video && video.Quality != VideoQualityLevel.Unknown) {
-            <div class="absolute bottom-2 right-2 bg-blue-600/90 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm">
-                @video.Quality
+        @if (Media is VideoMedia video && (video.Quality != VideoQualityLevel.Unknown || video.Codec != VideoCodec.Unknown)) {
+            <div class="absolute bottom-2 right-2 flex gap-1">
+                @if (video.Quality != VideoQualityLevel.Unknown) {
+                    <div class="bg-blue-600/90 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm">
+                        @video.Quality
+                    </div>
+                }
+                @if (video.Codec != VideoCodec.Unknown) {
+                    <div class="bg-amber-600/90 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm">
+                        @video.Codec
+                    </div>
+                }
             </div>
         }
     </div>
