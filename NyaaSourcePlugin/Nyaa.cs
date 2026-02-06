@@ -80,7 +80,7 @@ public class Nyaa(IHttpService http, IPluginService pluginService, IVideoMediaIn
          if (titleNode == null || magnetNode == null || torrentNode == null || sizeNode == null)
             continue;
 
-         string rawTitle = WebUtility.HtmlDecode(titleNode.InnerText.Trim());
+         string rawTitle = WebUtility.HtmlDecode(WebUtility.HtmlDecode(titleNode.InnerText.Trim()));
          string sourceId = titleNode.GetAttributeValue("href", "").Replace("/view/", "");
          MediaBase media;
 

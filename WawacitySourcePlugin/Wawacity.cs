@@ -87,7 +87,7 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
 
          if (titleNode == null || imageNode == null) continue;
 
-         string rawTitle = WebUtility.HtmlDecode(titleNode.InnerText.Trim());
+         string rawTitle = WebUtility.HtmlDecode(WebUtility.HtmlDecode(titleNode.InnerText.Trim()));
          string rawYear = yearNode.InnerText.Trim();
          string relativeUrl = titleNode.Attributes["href"]?.Value ?? string.Empty;
          string sourceId = relativeUrl.TrimStart('/');
