@@ -20,27 +20,37 @@
     </div>
 
     <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
-        @if (SourcePlugins.Any()) {
-            <div class="space-y-6">
-                <h2 class="text-xl font-semibold text-blue-400 flex items-center gap-2 border-b border-gray-700 pb-2">
-                    <i class="fa-solid fa-cloud-arrow-down"></i> Source Plugins
-                </h2>
+        <div class="space-y-6">
+            <h2 class="text-xl font-semibold text-blue-400 flex items-center gap-2 border-b border-gray-700 pb-2">
+                <i class="fa-solid fa-cloud-arrow-down"></i> Source Plugins
+            </h2>
+            @if (SourcePlugins.Any()) {
                 @foreach (var plugin in SourcePlugins) {
                     <PluginConfigCard Plugin="@plugin" OnSave="@SavePluginConfig" />
                 }
-            </div>
-        }
+            } else {
+                <div class="bg-gray-800/50 border border-gray-700 border-dashed rounded-xl p-8 text-center text-gray-500">
+                    <i class="fa-solid fa-search text-3xl mb-3 block"></i>
+                    No source plugins available.
+                </div>
+            }
+        </div>
 
-        @if (DebriderPlugins.Any()) {
-            <div class="space-y-6">
-                <h2 class="text-xl font-semibold text-purple-400 flex items-center gap-2 border-b border-gray-700 pb-2">
-                    <i class="fa-solid fa-unlock-keyhole"></i> Debrider Plugins
-                </h2>
+        <div class="space-y-6">
+            <h2 class="text-xl font-semibold text-purple-400 flex items-center gap-2 border-b border-gray-700 pb-2">
+                <i class="fa-solid fa-unlock-keyhole"></i> Debrider Plugins
+            </h2>
+            @if (DebriderPlugins.Any()) {
                 @foreach (var plugin in DebriderPlugins) {
                     <PluginConfigCard Plugin="@plugin" OnSave="@SavePluginConfig" />
                 }
-            </div>
-        }
+            } else {
+                <div class="bg-gray-800/50 border border-gray-700 border-dashed rounded-xl p-8 text-center text-gray-500">
+                    <i class="fa-solid fa-key text-3xl mb-3 block"></i>
+                    No debrider plugins available.
+                </div>
+            }
+        </div>
     </div>
 </div>
 
