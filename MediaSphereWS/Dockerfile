@@ -13,10 +13,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["MediaSphereWS/MediaSphereWS.csproj", "MediaSphereWS/"]
-#COPY ["MediaSphereCore/MediaSphereCore.csproj", "MediaSphereCore/"]
-#COPY ["NyaaSourcePlugin/NyaaSourcePlugin.csproj", "NyaaSourcePlugin/"]
-#COPY ["AllDebridPlugin/AllDebridPlugin.csproj", "AllDebridPlugin/"]
-#COPY ["WawacitySourcePlugin/WawacitySourcePlugin.csproj", "WawacitySourcePlugin/"]
+COPY ["MediaSphereCore/MediaSphereCore.csproj", "MediaSphereCore/"]
 RUN dotnet restore "./MediaSphereWS/MediaSphereWS.csproj"
 COPY . .
 WORKDIR "/src/MediaSphereWS"
