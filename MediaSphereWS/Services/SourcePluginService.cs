@@ -14,7 +14,7 @@ public class SourcePluginService(IEnumerable<ISourcePlugin> sourcePlugins) : ISo
       }
 
       IEnumerable<Task<IEnumerable<MediaBase>>> searchTasks = _sourcePlugins
-          .Where(p => p.GetSupportedMediaTypes().Contains(type) && p.CanSearch(type))
+          .Where(p => p.IsReady && p.GetSupportedMediaTypes().Contains(type) && p.CanSearch(type))
           .Select(p => p.SearchAsync(query, type));
 
       IEnumerable<IEnumerable<MediaBase>> results = await Task.WhenAll(searchTasks);
@@ -23,7 +23,7 @@ public class SourcePluginService(IEnumerable<ISourcePlugin> sourcePlugins) : ISo
 
    public async Task<IEnumerable<MediaBase>> GetLatestMediaAsync(MediaType type) {
       IEnumerable<Task<IEnumerable<MediaBase>>> tasks = _sourcePlugins
-          .Where(p => p.GetSupportedMediaTypes().Contains(type) && p.CanGetLatests(type))
+          .Where(p => p.IsReady && p.GetSupportedMediaTypes().Contains(type) && p.CanGetLatests(type))
           .Select(p => p.GetLatestsAsync(type));
 
       IEnumerable<IEnumerable<MediaBase>> results = await Task.WhenAll(tasks);
