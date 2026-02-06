@@ -1,0 +1,57 @@
+@page "/"
+@using MediaSphereCore.Enums
+@using MediaSphereCore.Media
+@using MediaSphereWS.Services
+@using MediaSphereWS.Components.Shared
+@inject ISourcePluginService SourceService
+
+<PageTitle>Home - MediaSphereWS</PageTitle>
+
+<div class="space-y-10 pb-10">
+    <MediaCarousel Title="Latest Movies" Items="@LatestMovies" IsLoading="@IsLoadingMovies" />
+    <MediaCarousel Title="Latest Anime" Items="@LatestAnime" IsLoading="@IsLoadingAnime" />
+</div>
+
+@code {
+    private IEnumerable<MediaBase>? LatestMovies;
+    private IEnumerable<MediaBase>? LatestAnime;
+    private bool IsLoadingMovies = true;
+    private bool IsLoadingAnime = true;
+
+    protected override async Task OnInitializedAsync() {
+        // Launch tasks in parallel but don't await immediately to allow UI to render loading states independently if possible
+        // However, in OnInitializedAsync, awaiting implies the first render happens after completion unless we use streaming rendering or StateHasChanged carefully.
+        // We call StateHasChanged inside the loading methods to trigger updates as each completes.
+
+        var t1 = LoadMovies();
+        var t2 = LoadAnime();
+
+        await Task.WhenAll(t1, t2);
+    }
+
+    private async Task LoadMovies() {
+        try {
+            IsLoadingMovies = true;
+            LatestMovies = await SourceService.GetLatestMediaAsync(MediaType.Movie);
+        } catch (Exception ex) {
+            Console.WriteLine($"Error loading movies: {ex.Message}");
+            LatestMovies = Enumerable.Empty<MediaBase>();
+        } finally {
+            IsLoadingMovies = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task LoadAnime() {
+        try {
+            IsLoadingAnime = true;
+            LatestAnime = await SourceService.GetLatestMediaAsync(MediaType.Anime);
+        } catch (Exception ex) {
+            Console.WriteLine($"Error loading anime: {ex.Message}");
+            LatestAnime = Enumerable.Empty<MediaBase>();
+        } finally {
+            IsLoadingAnime = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+}

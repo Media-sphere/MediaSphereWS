@@ -1,4 +1,5 @@
-﻿using HtmlAgilityPack;
+﻿using System.Reflection;
+using HtmlAgilityPack;
 using MediaSphereCore.Helpers;
 using MediaSphereCore.Media;
 using MediaSphereCore.Plugins;
@@ -7,6 +8,7 @@ using MediaSphereCore.Services;
 using Microsoft.Extensions.Logging;
 using MediaSphereCore.Media.Video;
 using MediaSphereCore.Enums;
+using MediaSphereCore.Links;
 
 namespace WawacitySourcePlugin;
 
@@ -17,6 +19,8 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
    private readonly IVideoMediaInfoParserService _mediaInfoParserService = mediaInfoParserService;
 
    public string Name => "Wawacity";
+   public string? Description => GetType().Assembly.GetCustomAttribute<AssemblyDescriptionAttribute>()?.Description;
+   public string Version => GetType().Assembly.GetName().Version?.ToString() ?? "1.0.0";
    public bool IsReady { get; private set; } = false;
    public WawacityConfig Config { get; set; } = new WawacityConfig();
    // TODO : Subcategories
@@ -87,52 +91,18 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
          string sourceId = relativeUrl.TrimStart('/');
 
          MediaBase media;
+         // For MediaType.Video
          if (IsVideoType(mediaType)) {
-            VideoMediaInfo mediaInfo = _mediaInfoParserService.ParseMediaTitle(rawTitle, mediaType);
             media = mediaType switch {
-               MediaType.Movie => new MovieMedia {
-                  Title = mediaInfo.Title,
-                  Year = mediaInfo.Year,
-                  SourceId = sourceId,
-                  Image = $"{Config.BaseUrl}{imageNode.Attributes["src"].Value.TrimStart('/')}",
-                  SourceName = Name,
-                  Quality = mediaInfo.Quality,
-                  AudioLanguages = mediaInfo.AudioLanguages.ToList(),
-                  Subtitles = mediaInfo.Subtitles.ToList()
-               },
-               MediaType.Series or MediaType.Anime => new SeriesMedia {
-                  Title = mediaInfo.Title,
-                  Year = mediaInfo.Year,
-                  SourceId = sourceId,
-                  Image = $"{Config.BaseUrl}{imageNode.Attributes["src"].Value.TrimStart('/')}",
-                  SourceName = Name,
-                  Quality = mediaInfo.Quality,
-                  AudioLanguages = mediaInfo.AudioLanguages.ToList(),
-                  Subtitles = mediaInfo.Subtitles.ToList()
-               },
-               MediaType.Episode => new EpisodeMedia {
-                  Title = mediaInfo.Title,
-                  Year = mediaInfo.Year,
-                  SeasonNumber = mediaInfo.Season ?? 0,
-                  EpisodeNumber = mediaInfo.Episode ?? 0,
-                  SourceId = sourceId,
-                  Image = $"{Config.BaseUrl}{imageNode.Attributes["src"].Value.TrimStart('/')}",
-                  SourceName = Name,
-                  Quality = mediaInfo.Quality,
-                  AudioLanguages = mediaInfo.AudioLanguages.ToList(),
-                  Subtitles = mediaInfo.Subtitles.ToList()
-               },
-               // For MediaType.Video
+               // Fallback to MovieMedia for generic video
                _ => new MovieMedia {
-                  Title = mediaInfo.Title,
-                  Year = mediaInfo.Year,
+                  Title = rawTitle,
+                  //Year = mediaInfo.Year,
                   SourceId = sourceId,
                   Image = $"{Config.BaseUrl}{imageNode.Attributes["src"].Value.TrimStart('/')}",
                   SourceName = Name,
-                  Quality = mediaInfo.Quality,
-                  AudioLanguages = mediaInfo.AudioLanguages.ToList(),
-                  Subtitles = mediaInfo.Subtitles.ToList()
-               },// Fallback to MovieMedia for generic video
+                  Quality = VideoQualityLevel.Unknown,
+               },
             };
          } else {
             // Handle non-video types

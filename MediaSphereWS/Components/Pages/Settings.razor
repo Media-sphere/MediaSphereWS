@@ -1,0 +1,58 @@
+﻿@page "/settings"
+@using MediaSphereCore.Plugins
+@using MediaSphereCore.Plugins.Sources
+@using MediaSphereCore.Plugins.Debriders
+@using MediaSphereCore.Services
+@inject IEnumerable<ISourcePlugin> SourcePlugins
+@inject IEnumerable<IDebriderPlugin> DebriderPlugins
+@inject IPluginService PluginService
+
+<PageTitle>Settings - MediaSphereWS</PageTitle>
+
+<Toast @ref="_toast" />
+
+<div class="space-y-6">
+    <div class="flex justify-between items-center">
+        <h1 class="text-3xl font-bold text-white">Plugin Configuration</h1>
+        <div class="text-sm text-gray-400">
+            <i class="fa-solid fa-info-circle mr-2"></i> All loaded plugins.
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+        @if (SourcePlugins.Any()) {
+            <div class="space-y-6">
+                <h2 class="text-xl font-semibold text-blue-400 flex items-center gap-2 border-b border-gray-700 pb-2">
+                    <i class="fa-solid fa-cloud-arrow-down"></i> Source Plugins
+                </h2>
+                @foreach (var plugin in SourcePlugins) {
+                    <PluginConfigCard Plugin="@plugin" OnSave="@SavePluginConfig" />
+                }
+            </div>
+        }
+
+        @if (DebriderPlugins.Any()) {
+            <div class="space-y-6">
+                <h2 class="text-xl font-semibold text-purple-400 flex items-center gap-2 border-b border-gray-700 pb-2">
+                    <i class="fa-solid fa-unlock-keyhole"></i> Debrider Plugins
+                </h2>
+                @foreach (var plugin in DebriderPlugins) {
+                    <PluginConfigCard Plugin="@plugin" OnSave="@SavePluginConfig" />
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private Toast? _toast;
+
+    private void SavePluginConfig(IPlugin plugin) {
+        try {
+            PluginService.SaveConfig(plugin);
+            _toast?.ShowToast($"Configuration for {plugin.Name} saved successfully!");
+        } catch (Exception ex) {
+            _toast?.ShowToast($"Error saving {plugin.Name}: {ex.Message}", isError: true);
+        }
+    }
+}

@@ -10,6 +10,16 @@ public interface IPlugin {
     string Name { get; }
 
     /// <summary>
+    /// Description du plugin.
+    /// </summary>
+    string? Description { get; }
+
+    /// <summary>
+    /// Version du plugin.
+    /// </summary>
+    string Version { get; }
+
+    /// <summary>
     /// Indique si le plugin est prêt à être utilisé.
     /// </summary>
     bool IsReady { get; }

@@ -1,4 +1,6 @@
 using MediaSphereWS.Infrastructure;
+using MediaSphereWS.Components;
+using MediaSphereWS.Services;
 using Scalar.AspNetCore;
 using System.Text.Json.Serialization;
 
@@ -9,6 +11,9 @@ builder.Services.AddControllers().AddJsonOptions(options => {
     options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
+
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents();
 
 // --- Plugins ---
 builder.Services.AutoRegister();
@@ -26,7 +31,11 @@ if (app.Environment.IsDevelopment()) {
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
+app.UseAntiforgery();
 
 app.MapControllers();
+app.MapRazorComponents<App>()
+    .AddInteractiveServerRenderMode();
 
 await app.RunAsync();

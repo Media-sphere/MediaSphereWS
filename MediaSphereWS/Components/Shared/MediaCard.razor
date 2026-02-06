@@ -1,0 +1,40 @@
+@using MediaSphereCore.Media
+@using MediaSphereCore.Media.Video
+@using MediaSphereCore.Links
+
+<div class="bg-gray-800 rounded-lg shadow-lg overflow-hidden flex flex-col h-full hover:scale-105 transition-transform duration-200 cursor-pointer group relative">
+    <div class="relative aspect-[2/3] w-full overflow-hidden">
+        @if (!string.IsNullOrEmpty(Media.Image)) {
+            <img src="@Media.Image" alt="@Media.Title" class="w-full h-full object-cover group-hover:brightness-110 transition-all" loading="lazy" />
+        } else {
+            <div class="w-full h-full bg-gray-700 flex items-center justify-center text-gray-500">
+                <i class="fa-solid fa-image text-4xl"></i>
+            </div>
+        }
+
+        @if (Media is EpisodeMedia episode) {
+            <div class="absolute top-2 right-2 bg-black/70 backdrop-blur-sm text-white text-xs font-bold px-2 py-1 rounded border border-white/10">
+                S@(episode.SeasonNumber) E@(episode.EpisodeNumber)
+            </div>
+        }
+
+        @if (Media is VideoMedia video && video.Quality != VideoQualityLevel.Unknown) {
+            <div class="absolute bottom-2 right-2 bg-blue-600/90 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm">
+                @video.Quality
+            </div>
+        }
+    </div>
+    <div class="p-3 flex flex-col flex-grow bg-gray-800">
+        <h4 class="font-bold text-white text-sm line-clamp-2 mb-1" title="@Media.Title">@Media.Title</h4>
+        <div class="mt-auto flex justify-between items-center text-xs text-gray-400">
+            <span>@Media.Year</span>
+            <span class="text-[10px] px-1.5 py-0.5 bg-gray-700 rounded text-gray-300">
+                @Media.SourceName
+            </span>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public required MediaBase Media { get; set; }
+}

@@ -1,4 +1,5 @@
-﻿using HtmlAgilityPack;
+﻿using System.Reflection;
+using HtmlAgilityPack;
 using MediaSphereCore.Enums;
 using MediaSphereCore.Helpers;
 using MediaSphereCore.Links;
@@ -16,6 +17,8 @@ public class Nyaa(IHttpService http, IPluginService pluginService, IVideoMediaIn
    private readonly IVideoMediaInfoParserService _mediaInfoParserService = mediaInfoParserService;
 
    public string Name => "Nyaa.si";
+   public string? Description => GetType().Assembly.GetCustomAttribute<AssemblyDescriptionAttribute>()?.Description;
+   public string Version => GetType().Assembly.GetName().Version?.ToString() ?? "1.0.0";
    public bool IsReady => true;
    public NyaaConfig Config { get; set; } = new NyaaConfig();
    public bool CanGetLatests(MediaType mediaType) => true;

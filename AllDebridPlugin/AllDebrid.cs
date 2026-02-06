@@ -1,4 +1,5 @@
-﻿using AllDebridNET;
+﻿using System.Reflection;
+using AllDebridNET;
 using MediaSphereCore.Links;
 using MediaSphereCore.Media;
 using MediaSphereCore.Media.Video;
@@ -13,6 +14,8 @@ namespace AllDebridPlugin;
 
 public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, IAsyncInitializable {
    public string Name => "AllDebrid";
+   public string? Description => GetType().Assembly.GetCustomAttribute<AssemblyDescriptionAttribute>()?.Description;
+   public string Version => GetType().Assembly.GetName().Version?.ToString() ?? "1.0.0";
    public bool IsReady { get; private set; } = false;
    public AllDebridConfig Config { get; set; } = new AllDebridConfig();
 
