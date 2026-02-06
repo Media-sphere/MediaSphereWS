@@ -19,9 +19,9 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
    private static partial Regex QualitySDRegex();
 
    // Regex for codec
-   [GeneratedRegex(@"\b(h264|x264)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(h264|x264|h 264|x 264)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex H264CodecRegex();
-   [GeneratedRegex(@"\b(h265|x265|HVEC)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(h265|x265|h 265|x 265|HVEC)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex H265CodecRegex();
    [GeneratedRegex(@"\bAV1\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex AV1CodecRegex();
@@ -109,11 +109,11 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
 
       // --- Parse Quality ---
       if (Quality4KRegex().IsMatch(normalizedTitle)) {
-         mediaInfo.Quality = VideoQualityLevel.UHD_4K;
+         mediaInfo.Quality = VideoQualityLevel.UHD;
       } else if (Quality1080pRegex().IsMatch(normalizedTitle)) {
-         mediaInfo.Quality = VideoQualityLevel.HD_1080p;
+         mediaInfo.Quality = VideoQualityLevel.FHD;
       } else if (Quality720pRegex().IsMatch(normalizedTitle)) {
-         mediaInfo.Quality = VideoQualityLevel.HD_720p;
+         mediaInfo.Quality = VideoQualityLevel.HD;
       } else if (QualitySDRegex().IsMatch(normalizedTitle)) {
          mediaInfo.Quality = VideoQualityLevel.SD;
       }
