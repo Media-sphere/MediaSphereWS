@@ -12,7 +12,7 @@
                 }
             </div>
             <select @onchange="OnTypeInternalChanged" 
-                    class="block w-full pl-10 pr-8 py-4 bg-gray-800 border border-gray-700 rounded-2xl text-white appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all shadow-xl cursor-pointer">
+                    class="block w-full pl-10 pr-8 py-3 bg-gray-800 border border-gray-700 rounded-2xl text-white appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all shadow-xl cursor-pointer outline-none">
                 <option value="@MediaType.Movie" selected="@(SelectedType == MediaType.Movie)">Movies</option>
                 <option value="@MediaType.Anime" selected="@(SelectedType == MediaType.Anime)">Anime</option>
             </select>
@@ -31,7 +31,7 @@
                    @bind:event="oninput"
                    @onkeyup="HandleKeyUp"
                    placeholder="Search for @(SelectedType.ToString().ToLower())..." 
-                   class="block w-full pl-11 pr-4 py-4 bg-gray-800 border border-gray-700 rounded-2xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all shadow-xl" />
+                   class="block w-full pl-11 pr-4 py-3 bg-gray-800 border border-gray-700 rounded-2xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all shadow-xl outline-none" />
             
             @if (!string.IsNullOrEmpty(CurrentQuery)) {
                 <button @onclick="ClearSearch" class="absolute inset-y-0 right-0 pr-4 flex items-center">
