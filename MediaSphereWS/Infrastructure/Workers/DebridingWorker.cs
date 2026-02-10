@@ -64,8 +64,13 @@ public class DebridingWorker(
             }
 
             MediaBase debridedMedia = await debrider.DebrideAsync(media, ct);
+            ct.ThrowIfCancellationRequested();
 
-            if (ct.IsCancellationRequested) throw new OperationCanceledException(ct);
+            if (debridedMedia.Links.Count == 0 && progress is not null) {
+               progress.Status = DownloadStatus.Error;
+               progress.ErrorMessage = "All links are down";
+               _trackingService.AddOrUpdateDownload(progress);
+            }
 
             // Mettre en file d'attente chaque lien débridé
             foreach (MediaLink finalLink in debridedMedia.Links) {

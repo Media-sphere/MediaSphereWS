@@ -10,14 +10,12 @@
 <PageTitle>Downloads - MediaSphereWS</PageTitle>
 
 <div class="space-y-6">
-    <div class="flex items-center justify-between">
-        <h2 class="text-2xl font-bold text-white flex items-center gap-3">
-            <span class="w-1.5 h-8 bg-blue-500 rounded-full"></span>
+    <div class="flex items-center justify-between px-2">
+        <h2 class="text-xl font-bold text-white flex items-center gap-3">
+            <span class="w-1 h-6 bg-blue-500 rounded-full"></span>
             Download Center
         </h2>
-        <div class="text-sm text-gray-400">
-            @ActiveDownloadsCount active downloads
-        </div>
+            <ActiveDownloadsBadge Count="@ActiveDownloadsCount" />
     </div>
 
     @if (_downloads == null) {

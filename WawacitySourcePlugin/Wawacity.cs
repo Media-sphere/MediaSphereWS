@@ -68,9 +68,24 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
    }
 
    public async Task<IEnumerable<MediaBase>> SearchAsync(string query, MediaType type, int limit = 20) {
-      string url = $"{Config.BaseUrl}?search={query}&p={MapMediaTypeToFilterQueryStringKey(type)}";
-      string html = await _http.GetStringAsync(url);
-      return ProcessResult(html, type, limit);
+      List<MediaBase> allResults = [];
+      // We increase the default limit to allow more results from the 3 pages
+      int effectiveLimit = limit == 20 ? 60 : limit;
+
+      for (int page = 1; page <= 3; page++) {
+         string url = $"{Config.BaseUrl}?search={query}&p={MapMediaTypeToFilterQueryStringKey(type)}&page={page}";
+         try {
+            string html = await _http.GetStringAsync(url);
+            var results = ProcessResult(html, type, effectiveLimit - allResults.Count);
+            if (!results.Any()) break;
+            allResults.AddRange(results);
+            if (allResults.Count >= effectiveLimit) break;
+         } catch (Exception ex) {
+            _logger.LogError(ex, "Error searching Wawacity page {page} for {query}", page, query);
+            break;
+         }
+      }
+      return allResults;
    }
 
    private bool IsVideoType(MediaType mediaType) {
@@ -79,8 +94,10 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
 
    private List<MediaBase> ProcessResult(string htmlPage, MediaType mediaType, int limit = 20) {
       HtmlDocument doc = HtmlHelper.LoadDocument(htmlPage);
-      HtmlNodeCollection blocks = doc.DocumentNode.SelectNodes(".//*[contains(concat(\" \",normalize-space(@class),\" \"),\" wa-sub-block \")][contains(concat(\" \",normalize-space(@class),\" \"),\" wa-post-detail-item \")]");
+      HtmlNodeCollection? blocks = doc.DocumentNode.SelectNodes(".//*[contains(concat(\" \",normalize-space(@class),\" \"),\" wa-sub-block \")][contains(concat(\" \",normalize-space(@class),\" \"),\" wa-post-detail-item \")]");
       List<MediaBase> results = [];
+      if (blocks == null) return results;
+
       foreach (var block in blocks.Take(limit)) {
          HtmlNode titleNode = block.SelectSingleNode(".//*[contains(concat(\" \",normalize-space(@class),\" \"),\" wa-sub-block-title \")]/a");
          HtmlNode imageNode = block.SelectSingleNode(".//img");
