@@ -1,6 +1,5 @@
 using MediaSphereWS.Components;
 using MediaSphereWS.Infrastructure;
-using MediaSphereWS.Infrastructure.Messaging;
 using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
