@@ -73,7 +73,7 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
       return IsHostInList(inputHost, allHosts);
    }
 
-   public async Task<MediaBase> DebrideAsync(MediaBase media) {
+   public async Task<MediaBase> DebrideAsync(MediaBase media, CancellationToken ct = default) {
       _logger.LogInformation("Starting debriding process for {Title}", media.Title);
       List<MediaLink> debridedLinks = [];
 
@@ -84,6 +84,7 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
 
       // Logique de base pour les media uniques
       foreach (MediaLink link in media.Links) {
+         if (ct.IsCancellationRequested) break;
          if (!CanDebride(link)) continue;
 
          string targetLink = link.Url;
@@ -103,22 +104,23 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
                throw new InvalidOperationException($"Failed to upload magnet or torrent");
 
             Magnet? magnet = await _client.Magnet.StatusAsync(magnetAddResult.Id.ToString()!);
-            while (magnet is null || magnet.StatusCode < 4) { // 4 is ready and above is error
+            while (!ct.IsCancellationRequested && (magnet is null || magnet.StatusCode < 4)) { // 4 is ready and above is error
                magnet = await _client.Magnet.StatusAsync(magnetAddResult.Id.ToString()!);
-               await Task.Delay(5000);
+               await Task.Delay(5000, ct);
             }
 
-            if (magnet.Files!.Count == 0)
+            if (ct.IsCancellationRequested) break;
+
+            if (magnet!.Files!.Count == 0)
                throw new InvalidOperationException("No files present in the torrent");
 
             // On récupère le premier fichier pour l'instant
             // TODO : Support torrent with multiple files
             // TODO : Intelligent search files using extensions (.mkv)
             if (magnet.Files.Count > 1) {
-               magnet.Files.ForEach(async file => {
-                  DownloadLink downloadLink = await _client.Links.DownloadLinkAsync(file.DownloadLink!);
-                  //debridedLinks.Add(downloadLink.Link);
-               });
+               // Temporary logic until support for multiple files is improved
+               DownloadLink dl = await _client.Links.DownloadLinkAsync(magnet.Files[0].DownloadLink!);
+               unlockedLink = dl.Link;
             } else {
                DownloadLink downloadLink = await _client.Links.DownloadLinkAsync(magnet.Files[0].DownloadLink!);
                unlockedLink = downloadLink.Link;
@@ -159,13 +161,6 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
             }
          }
 
-         // TODO : Add a way to tell MediaSphere to switch to another miror
-         //try {
-
-         //} catch (Exception ex) {
-         //   _logger.LogError(ex, "Failed to debride mirror {Url} for {Title}. Trying next mirror.", link.Url, media.Title);
-         //}
-
          if (unlockedLink is not null) {
             link.Url = unlockedLink;
             debridedLinks.Add(link);
@@ -176,7 +171,7 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
          }
       }
 
-      if (debridedLinks.Count == 0) {
+      if (debridedLinks.Count == 0 && !ct.IsCancellationRequested) {
          _logger.LogError("Failed to debride any link for {Title}. All links seems to be dead", media.Title);
       }
 
