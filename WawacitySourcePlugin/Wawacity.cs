@@ -164,6 +164,7 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
             });
          }
       }
+      results.Reverse();
       return results;
    }
 }
