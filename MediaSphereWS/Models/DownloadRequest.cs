@@ -9,4 +9,6 @@ public class DownloadRequest {
 
    [Required]
    public required string TargetPath { get; set; }
+
+   public Guid TrackingId { get; set; }
 }

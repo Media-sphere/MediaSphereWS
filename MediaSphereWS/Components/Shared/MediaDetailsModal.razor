@@ -1,8 +1,10 @@
 @using MediaSphereCore.Enums
 @using MediaSphereCore.Media
 @using MediaSphereCore.Media.Video
+@using MediaSphereWS.Interfaces.Services
 @using MediaSphereWS.Services
 @inject ISourcePluginService SourceService
+@inject IDownloadService DownloadService
 
 @if (Show) {
     <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
@@ -182,11 +184,14 @@
     private async Task HandleDownload() {
         if (DetailedMedias == null || !DetailedMedias.Any()) return;
 
-        // Logique de téléchargement à implémenter avec le service de debridage
-        Console.WriteLine($"Download requested for {Media?.Title}");
-
-        // Optionnel: Fermer la modal ou afficher un toast
-        // Close();
+        try {
+            // On lance le téléchargement (qui passera par le débridage)
+            // On utilise la première version détaillée trouvée
+            await DownloadService.DownloadMediaAsync(DetailedMedias.First());
+            Close();
+        } catch (Exception ex) {
+            Console.WriteLine($"Error starting download: {ex.Message}");
+        }
     }
 
     private void Close() {

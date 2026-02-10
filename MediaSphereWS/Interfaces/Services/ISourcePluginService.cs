@@ -1,7 +1,7 @@
 using MediaSphereCore.Enums;
 using MediaSphereCore.Media;
 
-namespace MediaSphereWS.Services;
+namespace MediaSphereWS.Interfaces.Services;
 
 public interface ISourcePluginService {
     Task<IEnumerable<MediaBase>> SearchAsync(string query, MediaType type);

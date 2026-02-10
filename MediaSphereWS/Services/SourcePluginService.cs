@@ -2,6 +2,7 @@
 using MediaSphereCore.Media;
 using MediaSphereCore.Plugins.Sources;
 using MediaSphereCore.Services;
+using MediaSphereWS.Interfaces.Services;
 
 namespace MediaSphereWS.Services;
 

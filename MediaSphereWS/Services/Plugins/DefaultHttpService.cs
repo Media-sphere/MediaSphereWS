@@ -3,7 +3,7 @@
 // TODO : Charger des user agent automatiquement ici :
 // https://jnrbsn.github.io/user-agents/user-agents.json
 
-namespace MediaSphereWS.Services;
+namespace MediaSphereWS.Services.Plugins;
 
 [RegisterSingleton]
 public class DefaultHttpService : IHttpService {

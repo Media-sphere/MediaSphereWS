@@ -2,7 +2,7 @@ using System.Text.Json;
 using MediaSphereCore.Plugins;
 using MediaSphereCore.Services;
 
-namespace MediaSphereWS.Services;
+namespace MediaSphereWS.Services.Plugins;
 
 [RegisterSingleton]
 public class PluginService : IPluginService {

@@ -1,24 +1,62 @@
-using MediaSphereCore.Services;
-using MediaSphereCore.Links;
+﻿using MediaSphereCore.Media;
+using MediaSphereCore.Enums;
 using MediaSphereWS.Infrastructure.Messaging;
+using MediaSphereWS.Models;
+using MediaSphereWS.Interfaces.Services;
 
 namespace MediaSphereWS.Services;
 
-/// <summary>
-/// Service public pour initier des téléchargements.
-/// Il agit comme une façade en ajoutant des éléments au canal de téléchargement.
-/// </summary>
 [RegisterTransient]
-public class DownloadService(DownloadChannel channel, ILogger<DownloadService> logger) : IDownloadService {
-   private readonly DownloadChannel _channel = channel;
+public class DownloadService(
+    DebridingChannel debridingChannel,
+    IDownloadTrackingService trackingService,
+    ILogger<DownloadService> logger) : IDownloadService {
+   private readonly DebridingChannel _debridingChannel = debridingChannel;
+   private readonly IDownloadTrackingService _trackingService = trackingService;
    private readonly ILogger<DownloadService> _logger = logger;
 
-   /// <summary>
-   /// Ajoute un lien média à la file d'attente de téléchargement.
-   /// </summary>
-   public async Task AddToQueueAsync(MediaLink link, string targetPath) {
-      var downloadItem = new DownloadItem(link, targetPath);
-      await _channel.Writer.WriteAsync(downloadItem);
-      _logger.LogInformation("Added to download queue: {Url}", link.Url);
+   public async Task DownloadMediaAsync(MediaBase media) {
+      string targetPath = EnsureDownloadDirectory(media.Type);
+      Guid trackingId = Guid.NewGuid();
+
+      // Initialiser le tracking avec un CTS dès le début
+      DownloadProgressInfo info = new DownloadProgressInfo {
+         Id = trackingId,
+         Title = media.Title,
+         Status = DownloadStatus.Queued,
+         SourceName = media.SourceName,
+         Image = media.Image,
+         MediaType = media.Type,
+         Cts = new CancellationTokenSource()
+      };
+      _trackingService.AddOrUpdateDownload(info);
+
+      DownloadRequest request = new DownloadRequest {
+         Media = media,
+         TargetPath = targetPath,
+         TrackingId = trackingId
+      };
+
+      await _debridingChannel.Writer.WriteAsync(new DebridingItem(request));
+      _logger.LogInformation("Media {Title} added to debriding queue with ID {Id}", media.Title, trackingId);
+   }
+
+   public Task CancelDownloadAsync(Guid trackingId) {
+      var progress = _trackingService.GetDownload(trackingId);
+      if (progress?.Cts is not null) {
+         progress.Cts.Cancel();
+      }
+      return Task.CompletedTask;
+   }
+
+   private static string EnsureDownloadDirectory(MediaType type) {
+      string baseDir = Path.Combine(AppContext.BaseDirectory, "Medias");
+      string typeDir = Path.Combine(baseDir, type.ToString());
+
+      if (!Directory.Exists(typeDir)) {
+         Directory.CreateDirectory(typeDir);
+      }
+
+      return typeDir;
    }
 }

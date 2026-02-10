@@ -1,6 +1,6 @@
 ﻿using System.Text.Json;
 
-namespace MediaSphereWS.Services; 
+namespace MediaSphereWS.Services.Plugins; 
 public class ConfigService {
    private static JsonSerializerOptions _jsonSerializerOptions = new JsonSerializerOptions { WriteIndented = true };
    private readonly string _configDirectory;

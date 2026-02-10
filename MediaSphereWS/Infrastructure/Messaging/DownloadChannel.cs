@@ -4,7 +4,7 @@ using MediaSphereCore.Links;
 namespace MediaSphereWS.Infrastructure.Messaging;
 
 // Record to represent an item in the download queue
-public record DownloadItem(MediaLink Link, string TargetPath);
+public record DownloadItem(Guid Id, MediaLink Link, string TargetPath);
 
 /// <summary>
 /// A singleton service that encapsulates the download channel, providing a shared queue.
