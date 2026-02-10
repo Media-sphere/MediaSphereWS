@@ -67,8 +67,7 @@ public class DownloadWorker(
                progressInfo.Progress = Math.Round(avgProgress, 2);
                progressInfo.DownloadedSize = chunks.Sum(m => m.DownloadBytes);
                progressInfo.TotalSize = chunks.Sum(m => m.LengthBytes);
-               progressInfo.Speed = chunks.Sum(m => m.Speed);
-
+               progressInfo.Speed = chunks.Where(chunk => chunk.IsActive).Sum(m => m.Speed);
                _trackingService.AddOrUpdateDownload(progressInfo);
             }
          };
