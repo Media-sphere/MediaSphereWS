@@ -9,9 +9,9 @@
 <PageTitle>Home - MediaSphereWS</PageTitle>
 
 <div class="space-y-10 pb-10">
-    <SearchInput Query="@Query" 
-                 SelectedType="@SelectedMediaType" 
-                 OnSearch="HandleSearch" 
+    <SearchInput Query="@Query"
+                 SelectedType="@SelectedMediaType"
+                 OnSearch="HandleSearch"
                  OnClear="() => ClearSearch(true)" />
 
     @if (!string.IsNullOrWhiteSpace(ActiveSearchQuery)) {
@@ -35,7 +35,7 @@
             } else if (SearchResults != null && SearchResults.Any()) {
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
                     @foreach (var item in SearchResults) {
-                        <MediaCard Media="@item" />
+                        <MediaCard Media="@item" OnClick="OpenDetails" />
                     }
                 </div>
             } else {
@@ -46,10 +46,12 @@
             }
         </div>
     } else {
-        <MediaCarousel Title="Latest Movies" Items="@LatestMovies" IsLoading="@IsLoadingMovies" />
-        <MediaCarousel Title="Latest Anime" Items="@LatestAnime" IsLoading="@IsLoadingAnime" />
+        <MediaCarousel Title="Latest Movies" Items="@LatestMovies" IsLoading="@IsLoadingMovies" OnClick="OpenDetails" />
+        <MediaCarousel Title="Latest Anime" Items="@LatestAnime" IsLoading="@IsLoadingAnime" OnClick="OpenDetails" />
     }
 </div>
+
+<MediaDetailsModal Show="@ShowDetails" Media="@SelectedMedia" OnClose="CloseDetails" />
 
 @code {
     [SupplyParameterFromQuery(Name = "query")]
@@ -68,6 +70,9 @@
     private IEnumerable<MediaBase>? LatestAnime;
     private bool IsLoadingMovies = true;
     private bool IsLoadingAnime = true;
+
+    private bool ShowDetails = false;
+    private MediaBase? SelectedMedia;
 
     protected override async Task OnParametersSetAsync() {
         bool shouldSearch = false;
@@ -94,7 +99,7 @@
     protected override async Task OnInitializedAsync() {
         var t1 = LoadMovies();
         var t2 = LoadAnime();
-        
+
         if (!string.IsNullOrWhiteSpace(Query)) {
             SearchQuery = Query;
             if (Enum.TryParse<MediaType>(TypeParam, true, out var parsedType)) {
@@ -154,6 +159,16 @@
         if (updateUrl) {
             UpdateUrl();
         }
+    }
+
+    private void OpenDetails(MediaBase media) {
+        SelectedMedia = media;
+        ShowDetails = true;
+    }
+
+    private void CloseDetails() {
+        ShowDetails = false;
+        SelectedMedia = null;
     }
 
     private async Task LoadMovies() {

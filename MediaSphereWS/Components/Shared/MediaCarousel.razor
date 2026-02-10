@@ -20,7 +20,7 @@
         <div class="flex overflow-x-auto gap-4 py-4 snap-x snap-proximity scroll-px-2 scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-transparent -mx-2 px-2">
             @foreach (var item in Items) {
                 <div class="flex-none w-36 sm:w-40 snap-start">
-                    <MediaCard Media="@item" />
+                    <MediaCard Media="@item" OnClick="OnClick" />
                 </div>
             }
         </div>
@@ -31,4 +31,5 @@
     [Parameter] public string Title { get; set; } = "Media";
     [Parameter] public IEnumerable<MediaBase>? Items { get; set; }
     [Parameter] public bool IsLoading { get; set; } = false;
+    [Parameter] public EventCallback<MediaBase> OnClick { get; set; }
 }

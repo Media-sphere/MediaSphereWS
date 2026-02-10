@@ -3,7 +3,7 @@
 @using MediaSphereCore.Media
 @using MediaSphereCore.Media.Video
 
-<div class="bg-gray-800 rounded-lg shadow-lg overflow-hidden flex flex-col h-full hover:scale-105 transition-transform duration-200 cursor-pointer group relative">
+<div @onclick="() => OnClick.InvokeAsync(Media)" class="bg-gray-800 rounded-lg shadow-lg overflow-hidden flex flex-col h-full hover:scale-105 transition-transform duration-200 cursor-pointer group relative">
     <div class="relative aspect-[2/3] w-full overflow-hidden">
         @if (!string.IsNullOrEmpty(Media.Image)) {
             <img src="@Media.Image" alt="@Media.Title" class="w-full h-full object-cover group-hover:brightness-110 transition-all" loading="lazy" />
@@ -47,4 +47,5 @@
 
 @code {
     [Parameter] public required MediaBase Media { get; set; }
+    [Parameter] public EventCallback<MediaBase> OnClick { get; set; }
 }
