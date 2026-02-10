@@ -7,13 +7,15 @@ using MediaSphereWS.Interfaces.Services;
 namespace MediaSphereWS.Services;
 
 [RegisterSingleton]
-public class DownloadTrackingService(IHubContext<DownloadHub> hubContext) : IDownloadTrackingService {
+public class DownloadTrackingService : IDownloadTrackingService {
    private readonly ConcurrentDictionary<Guid, DownloadProgressInfo> _downloads = new();
-   private readonly IHubContext<DownloadHub> _hubContext = hubContext;
+
+   public event Action<DownloadProgressInfo>? OnDownloadUpdated;
+   public event Action<Guid>? OnDownloadRemoved;
 
    public void AddOrUpdateDownload(DownloadProgressInfo info) {
       _downloads.AddOrUpdate(info.Id, info, (_, _) => info);
-      _hubContext.Clients.All.SendAsync("DownloadUpdated", info);
+      OnDownloadUpdated?.Invoke(info);
    }
 
    public DownloadProgressInfo? GetDownload(Guid id) => _downloads.GetValueOrDefault(id);
@@ -22,7 +24,7 @@ public class DownloadTrackingService(IHubContext<DownloadHub> hubContext) : IDow
 
    public void RemoveDownload(Guid id) {
       if (_downloads.TryRemove(id, out var _)) {
-         _hubContext.Clients.All.SendAsync("DownloadRemoved", id);
+         OnDownloadRemoved?.Invoke(id);
       }
    }
 }

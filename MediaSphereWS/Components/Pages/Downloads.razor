@@ -115,37 +115,36 @@
 
 @code {
     private List<DownloadProgressInfo>? _downloads;
-    private HubConnection? hubConnection;
 
     private int ActiveDownloadsCount => _downloads?.Count(d => d.Status == DownloadStatus.Downloading || d.Status == DownloadStatus.Debriding || d.Status == DownloadStatus.Queued) ?? 0;
 
-    protected override async Task OnInitializedAsync() {
+    protected override void OnInitialized() {
         // Initial load
         _downloads = TrackingService.GetAllDownloads().ToList();
 
-        // Setup SignalR
-        hubConnection = new HubConnectionBuilder()
-            .WithUrl(NavigationManager.ToAbsoluteUri("/downloadHub"))
-            .WithAutomaticReconnect()
-            .Build();
+        // Subscribe to events instead of SignalR
+        TrackingService.OnDownloadUpdated += HandleDownloadUpdated;
+        TrackingService.OnDownloadRemoved += HandleDownloadRemoved;
+    }
 
-        hubConnection.On<DownloadProgressInfo>("DownloadUpdated", (info) => {
-            var existing = _downloads.FirstOrDefault(d => d.Id == info.Id);
+    private void HandleDownloadUpdated(DownloadProgressInfo info) {
+        InvokeAsync(() => {
+            var existing = _downloads?.FirstOrDefault(d => d.Id == info.Id);
             if (existing != null) {
-                var index = _downloads.IndexOf(existing);
+                var index = _downloads!.IndexOf(existing);
                 _downloads[index] = info;
             } else {
-                _downloads.Add(info);
+                _downloads?.Add(info);
             }
-            InvokeAsync(StateHasChanged);
+            StateHasChanged();
         });
+    }
 
-        hubConnection.On<Guid>("DownloadRemoved", (id) => {
-            _downloads.RemoveAll(d => d.Id == id);
-            InvokeAsync(StateHasChanged);
+    private void HandleDownloadRemoved(Guid id) {
+        InvokeAsync(() => {
+            _downloads?.RemoveAll(d => d.Id == id);
+            StateHasChanged();
         });
-
-        await hubConnection.StartAsync();
     }
 
     private async Task CancelDownload(Guid id) {
@@ -192,8 +191,9 @@
     }
 
     public async ValueTask DisposeAsync() {
-        if (hubConnection is not null) {
-            await hubConnection.DisposeAsync();
-        }
+        // Unsubscribe to avoid memory leaks
+        TrackingService.OnDownloadUpdated -= HandleDownloadUpdated;
+        TrackingService.OnDownloadRemoved -= HandleDownloadRemoved;
+        await Task.CompletedTask;
     }
 }

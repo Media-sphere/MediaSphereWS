@@ -7,7 +7,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
-builder.Services.AddSignalR();
 
 // --- Plugins ---
 builder.Services.AutoRegister();
@@ -20,8 +19,6 @@ var app = builder.Build();
 
 app.UseStaticFiles();
 app.UseAntiforgery();
-
-app.MapHub<DownloadHub>("/downloadHub");
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
