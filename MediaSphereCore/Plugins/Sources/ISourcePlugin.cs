@@ -44,11 +44,11 @@ public interface ISourcePlugin : IPlugin {
    Task<IEnumerable<MediaBase>> GetLatestsAsync(MediaType type, string? subcatorie = null);
 
    /// <summary>
-   /// Récupère les détails complets d'un média à partir de son identifiant de source.
-   /// Cela peut inclure les liens de téléchargement, des informations supplémentaires, etc.
+   /// Récupère les détails complets d'un média.
+   /// Si le média fourni a déjà toutes les infos (ex: Nyaa), on peut le retourner directement (ou une liste le contenant).
+   /// Sinon, on va chercher sur la source les différentes versions/qualités disponibles pour ce média.
    /// </summary>
-   /// <param name="sourceId">L'identifiant unique du média au sein de la source.</param>
-   /// <param name="mediaType">Le type du média.</param>
-   /// <returns>Un objet MediaBase contenant les détails complets du média.</returns>
-   Task<MediaBase?> GetMediaDetailsAsync(string sourceId, MediaType mediaType);
+   /// <param name="media">Le média partiel récupéré lors d'une recherche ou des dernières sorties.</param>
+   /// <returns>Une liste de versions complètes du média.</returns>
+   Task<IEnumerable<MediaBase>> GetMediaDetailsAsync(MediaBase media);
 }

@@ -44,6 +44,12 @@ public abstract class MediaBase {
    /// Image de présentation
    /// </summary>
    public string? Image { get; set; }
+
+   /// <summary>
+   /// Description ou synopsis du média.
+   /// </summary>
+   public string? Description { get; set; }
+
    /// <summary>
    /// Liens associés au média (directs, torrents...).
    /// </summary>

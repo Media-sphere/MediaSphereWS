@@ -1,6 +1,7 @@
 ﻿using HtmlAgilityPack;
 using MediaSphereCore.Enums;
 using MediaSphereCore.Helpers;
+using MediaSphereCore.Links;
 using MediaSphereCore.Media;
 using MediaSphereCore.Media.Video;
 using MediaSphereCore.Plugins;
@@ -133,9 +134,36 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
       };
    }
 
-   public Task<MediaBase?> GetMediaDetailsAsync(string sourceId, MediaType mediaType) {
-      // TODO: Implement actual fetching of details from Wawacity detail page
-      // For now, return null or a basic MediaBase object
-      return Task.FromResult<MediaBase?>(null);
+   public async Task<IEnumerable<MediaBase>> GetMediaDetailsAsync(MediaBase media) {
+      string url = $"{Config.BaseUrl}{media.SourceId}";
+      try {
+         string html = await _http.GetStringAsync(url);
+         HtmlDocument doc = HtmlHelper.LoadDocument(html);
+         HtmlNode? synopsisNode = doc.DocumentNode.SelectSingleNode("//*[@id=\"detail-page\"]/div[3]/div[2]/p[1]");
+         media.Description = WebUtility.HtmlDecode(synopsisNode?.InnerText.Trim());
+         var links = ParseLinks(doc);
+         media.Links = links;
+
+         return [media];
+      } catch (Exception ex) {
+         _logger.LogError(ex, "Error fetching details for {SourceId}", media.SourceId);
+         return [media];
+      }
+   }
+
+   private List<MediaLink> ParseLinks(HtmlDocument doc) {
+      List<MediaLink> results = [];
+
+      HtmlNodeCollection? linkNodes = doc.DocumentNode.SelectNodes("//table[@id=\"DDLLinks\"]//tr[position() > 1]//a");
+      if (linkNodes is not null) {
+         foreach (HtmlNode linkNode in linkNodes) {
+            string href = linkNode.GetAttributeValue("href", "");
+            results.Add(new MediaLink {
+               Url = href,
+               Protocol = LinkProtocol.Direct,
+            });
+         }
+      }
+      return results;
    }
 }

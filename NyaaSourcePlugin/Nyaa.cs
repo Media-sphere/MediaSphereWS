@@ -128,10 +128,9 @@ public class Nyaa(IHttpService http, IPluginService pluginService, IVideoMediaIn
       return "";
    }
 
-   public Task<MediaBase?> GetMediaDetailsAsync(string sourceId, MediaType mediaType) {
-      // TODO: Implement actual fetching of details from Nyaa detail page
-      // For now, return null or a basic MediaBase object
-      return Task.FromResult<MediaBase?>(null);
+   public Task<IEnumerable<MediaBase>> GetMediaDetailsAsync(MediaBase media) {
+      // Pour Nyaa, on a déjà les infos (magnets) dans la recherche.
+      return Task.FromResult<IEnumerable<MediaBase>>([media]);
    }
 }
 
