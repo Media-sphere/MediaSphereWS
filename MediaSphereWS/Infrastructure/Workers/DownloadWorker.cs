@@ -56,7 +56,7 @@ public class DownloadWorker(
          }
 
          filePath = Path.Combine(item.TargetPath, fileName);
-         Downloader downloader = new Downloader(item.Link.Url, filePath);
+         using var downloader = new Downloader(item.Link.Url, filePath);
 
          // On crééer notre TCS pour attendre la fin du download
          var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
