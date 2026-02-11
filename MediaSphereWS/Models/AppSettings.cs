@@ -5,7 +5,6 @@ namespace MediaSphereWS.Models;
 public class AppSettings {
    public const string SectionName = "MediaSphere";
    public DownloaderSettings Downloader { get; set; } = new DownloaderSettings();
-   public string Language { get; set; } = "en";
 }
 
 public class DownloaderSettings : Settings {

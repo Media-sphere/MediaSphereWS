@@ -68,19 +68,10 @@
             </div>
         }
     </div>
-
-    @if (ConfigObject != null) {
-        <div class="p-5 bg-gray-900/30 border-t border-gray-700">
-            <button @onclick="Save" class="w-full py-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold rounded-lg transition-all shadow-lg shadow-blue-900/20 flex items-center justify-center gap-2 text-sm">
-                <i class="fa-solid fa-floppy-disk"></i> Save Settings
-            </button>
-        </div>
-    }
 </div>
 
 @code {
     [Parameter] public required IPlugin Plugin { get; set; }
-    [Parameter] public EventCallback<IPlugin> OnSave { get; set; }
 
     private object? ConfigObject { get; set; }
     private PropertyInfo[] ConfigProperties { get; set; } = Array.Empty<PropertyInfo>();
@@ -133,9 +124,5 @@
         } catch (Exception ex) {
             Console.WriteLine($"Error updating property {prop.Name}: {ex.Message}");
         }
-    }
-
-    private async Task Save() {
-        await OnSave.InvokeAsync(Plugin);
     }
 }
