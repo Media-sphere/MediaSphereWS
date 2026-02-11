@@ -3,9 +3,12 @@
 @using MediaSphereCore.Plugins.Sources
 @using MediaSphereCore.Plugins.Debriders
 @using MediaSphereCore.Services
+@using MediaSphereWS.Interfaces.Services
+@using MediaSphereWS.Models
 @inject IEnumerable<ISourcePlugin> SourcePlugins
 @inject IEnumerable<IDebriderPlugin> DebriderPlugins
 @inject IPluginService PluginService
+@inject ISettingsService SettingsService
 
 <PageTitle>Settings - MediaSphereWS</PageTitle>
 
@@ -13,16 +16,98 @@
 
 <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
-        <h1 class="text-2xl sm:text-3xl font-bold text-white">Plugins configurations</h1>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white">Settings</h1>
         <div class="text-xs sm:text-sm text-gray-400">
-            <i class="fa-solid fa-info-circle mr-2"></i> Install plugins using the marketplace
+            <i class="fa-solid fa-gear mr-2"></i> Configure MediaSphere and your plugins
+        </div>
+    </div>
+
+    <!-- General Settings -->
+    <div class="flex items-center justify-between px-2 mb-4">
+        <h2 class="text-xl font-bold text-white flex items-center gap-3">
+            <span class="w-1 h-6 bg-blue-500 rounded-full"></span>
+            General Configuration
+        </h2>
+    </div>
+
+    <div class="bg-gray-800 rounded-xl p-6 border border-gray-700 shadow-lg mb-10">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Downloader Settings -->
+            <div class="space-y-6">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-sm font-medium text-gray-300">Parallel Connections</label>
+                        <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs font-bold">@SettingsService.Settings.Downloader.Parallel</span>
+                    </div>
+                    <div class="relative flex items-center">
+                        <input type="range" min="1" max="16" step="1"
+                               class="custom-slider w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                               style="--value: @((SettingsService.Settings.Downloader.Parallel - 1) * 100 / 15)%"
+                               @bind="SettingsService.Settings.Downloader.Parallel" @bind:event="oninput" />
+                    </div>
+                    <div class="flex justify-between text-[10px] text-gray-500 mt-1 px-1">
+                        <span>1</span>
+                        <span>16</span>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-2">
+                        Number of simultaneous connections to download a file.
+                        <span class="text-amber-500/80 block mt-1">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> For HDD, high values may cause fragmentation and slowdowns. 8 is recommended for SSD.
+                        </span>
+                    </p>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-sm font-medium text-gray-300">Buffer Size (Bytes)</label>
+                        <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs font-bold">@SettingsService.Settings.Downloader.BufferSize</span>
+                    </div>
+                    <div class="relative flex items-center">
+                        <input type="range" min="0" max="3" step="1"
+                               class="custom-slider w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                               style="--value: @(BufferSizeIndex * 100 / 3)%"
+                               @bind="BufferSizeIndex" @bind:event="oninput" />
+                    </div>
+                    <div class="flex justify-between text-[10px] text-gray-500 mt-1 px-1">
+                        <span>1024</span>
+                        <span>2048</span>
+                        <span>4096</span>
+                        <span>8192</span>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-2">
+                        Size of the memory buffer used during download. Doubling the size improves performance but increases RAM usage. 4096 is default.
+                    </p>
+                </div>
+            </div>
+
+            <!-- UI Settings -->
+            <div class="space-y-6 flex flex-col">
+                <div class="flex-grow">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Application Language</label>
+                    <select class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-blue-500"
+                            @bind="SettingsService.Settings.Language">
+                        <option value="en">English</option>
+                    </select>
+                    <p class="text-xs text-gray-400 mt-2">
+                        Select your preferred language for the interface. Only English is currently available.
+                    </p>
+                </div>
+
+                <div class="pt-4 flex justify-end">
+                    <button class="px-8 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-bold transition-colors flex items-center justify-center gap-2 shadow-lg shadow-blue-600/20 text-sm"
+                            @onclick="SaveGeneralSettings">
+                        <i class="fa-solid fa-save"></i> Save Settings
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div class="space-y-6">
-            <h2 class="text-xl font-semibold text-blue-400 flex items-center gap-2 border-b border-gray-700 pb-2">
-                <i class="fa-solid fa-cloud-arrow-down"></i> Source Plugins
+            <h2 class="text-xl font-bold text-white flex items-center gap-3 border-b border-gray-700 pb-2">
+                <span class="w-1 h-6 bg-blue-500 rounded-full"></span>
+                Source Plugins
             </h2>
             @if (SourcePlugins.Any()) {
                 @foreach (var plugin in SourcePlugins) {
@@ -37,8 +122,9 @@
         </div>
 
         <div class="space-y-6">
-            <h2 class="text-xl font-semibold text-purple-400 flex items-center gap-2 border-b border-gray-700 pb-2">
-                <i class="fa-solid fa-unlock-keyhole"></i> Debrider Plugins
+            <h2 class="text-xl font-bold text-white flex items-center gap-3 border-b border-gray-700 pb-2">
+                <span class="w-1 h-6 bg-purple-500 rounded-full"></span>
+                Debrider Plugins
             </h2>
             @if (DebriderPlugins.Any()) {
                 @foreach (var plugin in DebriderPlugins) {
@@ -54,13 +140,63 @@
     </div>
 </div>
 
+<style>
+    .custom-slider {
+        background: linear-gradient(to right, #3b82f6 0%, #3b82f6 var(--value), #374151 var(--value), #374151 100%);
+    }
+
+        .custom-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #3b82f6;
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+        }
+
+        .custom-slider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #3b82f6;
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+        }
+</style>
+
 @code {
     private Toast? _toast;
+
+    private readonly int[] _bufferSizes = [1024, 2048, 4096, 8192];
+
+    private int BufferSizeIndex {
+        get {
+            int index = Array.IndexOf(_bufferSizes, SettingsService.Settings.Downloader.BufferSize);
+            return index >= 0 ? index : 2; // Default to 4096
+        }
+        set {
+            if (value >= 0 && value < _bufferSizes.Length) {
+                SettingsService.Settings.Downloader.BufferSize = _bufferSizes[value];
+            }
+        }
+    }
+
+    private void SaveGeneralSettings() {
+        try {
+            SettingsService.SaveSettings();
+            _toast?.ShowToast("General settings saved successfully!");
+        } catch (Exception ex) {
+            _toast?.ShowToast($"Error saving settings: {ex.Message}", isError: true);
+        }
+    }
 
     private void SavePluginConfig(IPlugin plugin) {
         try {
             PluginService.SaveConfig(plugin);
-            _toast?.ShowToast($"Configuration for {plugin.Name} saved successfully !");
+            _toast?.ShowToast($"Configuration for {plugin.Name} saved successfully!");
         } catch (Exception ex) {
             _toast?.ShowToast($"Error saving {plugin.Name}: {ex.Message}", isError: true);
         }

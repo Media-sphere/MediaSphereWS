@@ -12,10 +12,12 @@ namespace MediaSphereWS.Infrastructure.Workers;
 public class DownloadWorker(
     ILogger<DownloadWorker> logger,
     DownloadChannel channel,
-    IDownloadTrackingService trackingService) : BackgroundService {
+    IDownloadTrackingService trackingService,
+    ISettingsService settingsService) : BackgroundService {
    private readonly ILogger<DownloadWorker> _logger = logger;
    private readonly DownloadChannel _channel = channel;
    private readonly IDownloadTrackingService _trackingService = trackingService;
+   private readonly ISettingsService _settingsService = settingsService;
 
    protected override async Task ExecuteAsync(CancellationToken stoppingToken) {
       _logger.LogInformation("Download worker is starting.");
@@ -56,7 +58,7 @@ public class DownloadWorker(
          }
 
          filePath = Path.Combine(item.TargetPath, fileName);
-         using var downloader = new Downloader(item.Link.Url, filePath);
+         using var downloader = new Downloader(item.Link.Url, filePath, _settingsService.Settings.Downloader);
 
          // On crééer notre TCS pour attendre la fin du download
          var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
