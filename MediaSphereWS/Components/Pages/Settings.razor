@@ -48,13 +48,15 @@
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <label class="text-sm font-medium text-gray-300">Parallel Connections</label>
-                        <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs font-bold">@SettingsService.Settings.Downloader.Parallel</span>
+                        <span id="parallel-display" class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs font-bold">@SettingsService.Settings.Downloader.Parallel</span>
                     </div>
                     <div class="relative flex items-center">
                         <input type="range" min="1" max="16" step="1"
                                class="custom-slider w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
                                style="--value: @((SettingsService.Settings.Downloader.Parallel - 1) * 100 / 15)%"
-                               @bind="SettingsService.Settings.Downloader.Parallel" @bind:event="oninput" />
+                               value="@SettingsService.Settings.Downloader.Parallel"
+                               @onchange="@(e => SettingsService.Settings.Downloader.Parallel = int.Parse(e.Value?.ToString() ?? "1"))"
+                               oninput="updateSliderDisplay(this, 'parallel-display', 1, 16)" />
                     </div>
                     <div class="flex justify-between text-[10px] text-gray-500 mt-1 px-1">
                         <span>1</span>
@@ -71,13 +73,15 @@
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <label class="text-sm font-medium text-gray-300">Buffer Size (Bytes)</label>
-                        <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs font-bold">@SettingsService.Settings.Downloader.BufferSize</span>
+                        <span id="buffer-display" class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs font-bold">@SettingsService.Settings.Downloader.BufferSize</span>
                     </div>
                     <div class="relative flex items-center">
                         <input type="range" min="0" max="3" step="1"
                                class="custom-slider w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
                                style="--value: @(BufferSizeIndex * 100 / 3)%"
-                               @bind="BufferSizeIndex" @bind:event="oninput" />
+                               value="@BufferSizeIndex"
+                               @onchange="OnBufferSizeChanged"
+                               oninput="updateBufferDisplay(this)" />
                     </div>
                     <div class="flex justify-between text-[10px] text-gray-500 mt-1 px-1">
                         <span>1024</span>
@@ -188,6 +192,25 @@
         }
 </style>
 
+<script>
+    function updateSliderDisplay(input, displayId, min, max) {
+        const display = document.getElementById(displayId);
+        if (display) display.innerText = input.value;
+        
+        const percent = ((input.value - min) * 100) / (max - min);
+        input.style.setProperty('--value', percent + '%');
+    }
+
+    function updateBufferDisplay(input) {
+        const sizes = [1024, 2048, 4096, 8192];
+        const display = document.getElementById('buffer-display');
+        if (display) display.innerText = sizes[input.value];
+        
+        const percent = (input.value * 100) / 3;
+        input.style.setProperty('--value', percent + '%');
+    }
+</script>
+
 @code {
     private Toast? _toast;
 
@@ -202,6 +225,12 @@
             if (value >= 0 && value < _bufferSizes.Length) {
                 SettingsService.Settings.Downloader.BufferSize = _bufferSizes[value];
             }
+        }
+    }
+
+    private void OnBufferSizeChanged(ChangeEventArgs e) {
+        if (int.TryParse(e.Value?.ToString(), out int index)) {
+            BufferSizeIndex = index;
         }
     }
 

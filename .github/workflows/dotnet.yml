@@ -45,11 +45,9 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ secrets.DOCKERHUB_USERNAME }}/mediasphere-ws
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/mediasphere
           tags: |
-            type=ref,event=branch
             type=semver,pattern={{version}}
-            type=sha
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/master' }}
 
       - name: Build and push Docker image
