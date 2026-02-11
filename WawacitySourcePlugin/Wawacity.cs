@@ -1,4 +1,4 @@
-using HtmlAgilityPack;
+﻿using HtmlAgilityPack;
 using MediaSphereCore.Enums;
 using MediaSphereCore.Helpers;
 using MediaSphereCore.Links;
@@ -13,20 +13,22 @@ using System.Reflection;
 
 namespace WawacitySourcePlugin;
 
-public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IHttpService http, IVideoMediaInfoParserService mediaInfoParserService) : ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<WawacityConfig> {
+public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IHttpService http, IVideoMediaInfoParserService mediaInfoParserService, IPluginTaskScheduler taskScheduler) : ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<WawacityConfig> {
    private readonly ILogger<Wawacity> _logger = logger;
    private readonly IPluginService _pluginService = pluginService;
    private readonly IHttpService _http = http;
    private readonly IVideoMediaInfoParserService _mediaInfoParserService = mediaInfoParserService;
+   private readonly IPluginTaskScheduler _taskScheduler = taskScheduler;
 
    public string Name => "Wawacity";
    public string? Description => GetType().Assembly.GetCustomAttribute<AssemblyDescriptionAttribute>()?.Description;
    public string Version => GetType().Assembly.GetName().Version?.ToString() ?? "1.0.0";
    public bool IsReady { get; private set; } = false;
    public WawacityConfig Config { get; set; } = new WawacityConfig();
-   // TODO : Subcategories
+
    public bool CanGetLatests(MediaType mediaType) => true;
    public bool CanSearch(MediaType mediaType) => true;
+
    public IEnumerable<MediaType> GetSupportedMediaTypes() {
       yield return MediaType.Movie;
       yield return MediaType.Series;
@@ -41,15 +43,11 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
          _logger.LogWarning("Wawacity plugin is not configured. Please provide a valid domain.");
          return;
       }
-      await CheckDomainAsync();
-      // Start periodic check in background
-      _ = Task.Run(async () => {
-         while (true) {
-            await Task.Delay(TimeSpan.FromHours(6));
-            await CheckDomainAsync();
-            _pluginService.SaveConfig(this);
-         }
+      _taskScheduler.ScheduleRecurring($"{Name}_DomainCheck", TimeSpan.FromHours(6), async (ct) => {
+         await CheckDomainAsync();
+         _pluginService.SaveConfig(this);
       });
+      return;
    }
 
    private async Task CheckDomainAsync() {
@@ -66,6 +64,8 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
          HttpResponseMessage response = await client.GetAsync(new Uri(Config.BaseUrl));
          if (response.IsSuccessStatusCode) {
             string currentUrl = response.RequestMessage!.RequestUri!.ToString();
+            // Normalize trailing slash
+            if (!currentUrl.EndsWith('/')) currentUrl += '/';
             if (Config.BaseUrl != currentUrl) {
                _logger.LogInformation("Wawacity domain changed to : {domain}", currentUrl);
                Config.BaseUrl = currentUrl;
@@ -89,7 +89,6 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
 
    public async Task<IEnumerable<MediaBase>> SearchAsync(string query, MediaType type, int limit = 20) {
       List<MediaBase> allResults = [];
-      // We increase the default limit to allow more results from the 3 pages
       int effectiveLimit = limit == 20 ? 60 : limit;
 
       for (int page = 1; page <= 3; page++) {
@@ -97,7 +96,7 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
          try {
             string html = await _http.GetStringAsync(url);
             var results = ProcessResult(html, type, effectiveLimit - allResults.Count);
-            if (!results.Any()) break;
+            if (results.Count == 0) break;
             allResults.AddRange(results);
             if (allResults.Count >= effectiveLimit) break;
          } catch (Exception ex) {
@@ -126,30 +125,24 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
          if (titleNode == null || imageNode == null) continue;
 
          string rawTitle = WebUtility.HtmlDecode(WebUtility.HtmlDecode(titleNode.InnerText.Trim()));
-         string rawYear = yearNode.InnerText.Trim();
+         string rawYear = yearNode?.InnerText.Trim() ?? "0";
          string relativeUrl = titleNode.Attributes["href"]?.Value ?? string.Empty;
          string sourceId = relativeUrl.TrimStart('/');
 
          MediaBase media;
-         // For MediaType.Video
          if (IsVideoType(mediaType)) {
             VideoMediaInfo mediaInfo = _mediaInfoParserService.ParseMediaTitle(rawTitle, mediaType);
-            media = mediaType switch {
-               // Fallback to MovieMedia for generic video
-               _ => new MovieMedia {
-                  Title = mediaInfo.Title,
-                  Year = int.Parse(rawYear),
-                  //Year = mediaInfo.Year,
-                  SourceId = sourceId,
-                  Image = $"{Config.BaseUrl}{imageNode.Attributes["src"].Value.TrimStart('/')}",
-                  SourceName = Name,
-                  Quality = mediaInfo.Quality,
-                  AudioLanguages = mediaInfo.AudioLanguages.ToList(),
-                  Subtitles = mediaInfo.Subtitles.ToList()
-               },
+            media = new MovieMedia {
+               Title = mediaInfo.Title,
+               Year = int.Parse(rawYear),
+               SourceId = sourceId,
+               Image = $"{Config.BaseUrl}{imageNode.Attributes["src"].Value.TrimStart('/')}",
+               SourceName = Name,
+               Quality = mediaInfo.Quality,
+               AudioLanguages = mediaInfo.AudioLanguages.ToList(),
+               Subtitles = mediaInfo.Subtitles.ToList()
             };
          } else {
-            // Handle non-video types
             throw new NotImplementedException();
          }
 
@@ -190,7 +183,6 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
 
    private List<MediaLink> ParseLinks(HtmlDocument doc) {
       List<MediaLink> results = [];
-
       HtmlNodeCollection? linkNodes = doc.DocumentNode.SelectNodes("//table[@id=\"DDLLinks\"]//tr[position() > 1]//a");
       if (linkNodes is not null) {
          foreach (HtmlNode linkNode in linkNodes) {
