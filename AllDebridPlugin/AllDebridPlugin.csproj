@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <Version>1.0.0</Version>
-    <Description>Plugin de débridage premium pour AllDebrid. Supporte les liens DDL et les torrents.</Description>
+    <Description>AllDebrid supports torrents, direct downloads, and protected links.</Description>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 
