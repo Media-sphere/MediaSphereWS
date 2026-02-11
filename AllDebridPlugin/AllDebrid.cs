@@ -20,15 +20,13 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
    public AllDebridConfig Config { get; set; } = new AllDebridConfig();
 
    private readonly ILogger<AllDebrid> _logger;
-   private readonly IPluginService _pluginService;
    private readonly IHttpService _httpService;
    private AllDebridNETClient _client;
    private readonly AsyncRetryPolicy _retryPolicy;
    private Hosts _supportedHosts = new();
 
-   public AllDebrid(ILogger<AllDebrid> logger, IPluginService pluginService, IHttpService httpService) {
+   public AllDebrid(ILogger<AllDebrid> logger, IHttpService httpService) {
       _logger = logger;
-      _pluginService = pluginService;
       _httpService = httpService;
       _client = new AllDebridNETClient(Config.Agent, Config.ApiKey);
       _retryPolicy = Policy.Handle<AllDebridException>(ex => ex.ErrorCode.Equals("REDIRECTOR_ERROR"))
@@ -36,7 +34,6 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
    }
 
    public async Task InitializeAsync() {
-      _pluginService.SaveConfig(this);
       _logger.LogInformation("Initializing AllDebrid plugin...");
       if (string.IsNullOrWhiteSpace(Config.ApiKey)) {
          _logger.LogWarning("AllDebrid plugin is not configured. Please provide an API key.");

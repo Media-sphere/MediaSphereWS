@@ -3,6 +3,7 @@ using System.Text.Json;
 using MediaSphereCore.Plugins;
 using MediaSphereCore.Plugins.Debriders;
 using MediaSphereCore.Plugins.Sources;
+using MediaSphereCore.Services;
 
 namespace MediaSphereWS.Services;
 
@@ -10,9 +11,11 @@ namespace MediaSphereWS.Services;
 public class PluginInitializationService(
     IEnumerable<ISourcePlugin> sourcePlugins,
     IEnumerable<IDebriderPlugin> debriderPlugins,
+    IPluginService pluginService,
     ILogger<PluginInitializationService> logger) : IHostedService {
    private readonly IEnumerable<ISourcePlugin> _sourcePlugins = sourcePlugins;
    private readonly IEnumerable<IDebriderPlugin> _debriderPlugins = debriderPlugins;
+   private readonly IPluginService _pluginService = pluginService;
    private readonly ILogger<PluginInitializationService> _logger = logger;
    private readonly string _configsPath = Path.Combine(AppContext.BaseDirectory, "Configs");
 
@@ -31,10 +34,7 @@ public class PluginInitializationService(
             Type configType = configurableInterface.GetGenericArguments()[0];
             PropertyInfo? configProperty = pluginType.GetProperty("Config");
 
-            if (!File.Exists(configPath)) {
-               _logger.LogInformation("Configuration file not found for {PluginName}. Using default.", plugin.Name);
-               // TODO : Sauvegarder la configuration par défaut
-            } else {
+            if (File.Exists(configPath)) {
                try {
                   string json = await File.ReadAllTextAsync(configPath, cancellationToken);
                   object? configObject = JsonSerializer.Deserialize(json, configType);
@@ -44,7 +44,11 @@ public class PluginInitializationService(
                } catch (Exception ex) {
                   _logger.LogError(ex, "Failed to load and set config for {PluginName}", plugin.Name);
                }
+            } else {
+               _logger.LogInformation("Configuration file not found for {PluginName}. Using default.", plugin.Name);
             }
+            // Automatiquement sauvegarder la configuration aprÃ¨s le chargement du plugin
+            _pluginService.SaveConfig(plugin);
          }
 
          if (plugin is IAsyncInitializable initializablePlugin) {
@@ -60,4 +64,3 @@ public class PluginInitializationService(
 
    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }
-

@@ -1,4 +1,4 @@
-@using MediaSphereCore.Enums
+﻿@using MediaSphereCore.Enums
 @using MediaSphereCore.Media
 @using MediaSphereCore.Media.Video
 @using MediaSphereWS.Interfaces.Services
@@ -155,8 +155,6 @@
 
     private IEnumerable<MediaBase>? DetailedMedias;
     private bool IsLoading = false;
-
-    // TODO: Injected Download/Debrid service
 
     protected override async Task OnParametersSetAsync() {
         if (Show && Media != null && (DetailedMedias == null || !DetailedMedias.Any() || DetailedMedias.First().SourceId != Media.SourceId)) {

@@ -155,7 +155,7 @@
         TrackingService.RemoveDownload(id);
     }
 
-    private string GetStatusColorClass(DownloadStatus status) => status switch {
+    private static string GetStatusColorClass(DownloadStatus status) => status switch {
         DownloadStatus.Downloading => "text-blue-400",
         DownloadStatus.Debriding => "text-amber-400",
         DownloadStatus.Completed => "text-green-400",
@@ -165,7 +165,7 @@
         _ => "text-gray-300"
     };
 
-    private string GetStatusIcon(DownloadStatus status) => status switch {
+    private static string GetStatusIcon(DownloadStatus status) => status switch {
         DownloadStatus.Downloading => "fa-solid fa-arrow-down animate-bounce",
         DownloadStatus.Debriding => "fa-solid fa-wand-magic-sparkles animate-pulse",
         DownloadStatus.Completed => "fa-solid fa-check",
@@ -175,7 +175,7 @@
         _ => "fa-solid fa-clock"
     };
 
-    private string FormatBytes(long bytes) {
+    private static string FormatBytes(long bytes) {
         string[] units = { "o", "Ko", "Mo", "Go", "To" };
         int unit = 0;
         double size = bytes;
@@ -186,7 +186,7 @@
         return $"{size:0.##} {units[unit]}";
     }
 
-    private string FormatSpeed(double bytesPerSecond) {
+    private static string FormatSpeed(double bytesPerSecond) {
         return FormatBytes((long)bytesPerSecond) + "/s";
     }
 

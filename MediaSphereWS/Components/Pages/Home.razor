@@ -83,11 +83,9 @@
             shouldSearch = true;
         }
 
-        if (!string.IsNullOrWhiteSpace(TypeParam) && Enum.TryParse<MediaType>(TypeParam, true, out var parsedType)) {
-            if (SelectedMediaType != parsedType) {
-                SelectedMediaType = parsedType;
-                if (!string.IsNullOrWhiteSpace(SearchQuery)) shouldSearch = true;
-            }
+        if (!string.IsNullOrWhiteSpace(TypeParam) && Enum.TryParse<MediaType>(TypeParam, true, out var parsedType) && SelectedMediaType != parsedType) {
+            SelectedMediaType = parsedType;
+            if (!string.IsNullOrWhiteSpace(SearchQuery)) shouldSearch = true;
         }
 
         if (shouldSearch) {

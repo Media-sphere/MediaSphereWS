@@ -1,4 +1,4 @@
-﻿using HtmlAgilityPack;
+using HtmlAgilityPack;
 using MediaSphereCore.Enums;
 using MediaSphereCore.Helpers;
 using MediaSphereCore.Links;
@@ -37,28 +37,48 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
    }
 
    public async Task InitializeAsync() {
-      _pluginService.SaveConfig(this);
-      _logger.LogInformation("Initializing Wawacity plugin...");
       if (string.IsNullOrWhiteSpace(Config.BaseUrl)) {
          _logger.LogWarning("Wawacity plugin is not configured. Please provide a valid domain.");
          return;
       }
+      await CheckDomainAsync();
+      // Start periodic check in background
+      _ = Task.Run(async () => {
+         while (true) {
+            await Task.Delay(TimeSpan.FromHours(6));
+            await CheckDomainAsync();
+            _pluginService.SaveConfig(this);
+         }
+      });
+   }
+
+   private async Task CheckDomainAsync() {
       try {
-         HttpResponseMessage response = await _http.GetAsync(new Uri(Config.BaseUrl));
+         // Use a fresh HttpClient to bypass potential DNS caching in the shared service
+         using HttpClient client = new HttpClient(new SocketsHttpHandler {
+            PooledConnectionLifetime = TimeSpan.Zero // Force new connection
+         }) {
+            Timeout = TimeSpan.FromSeconds(30)
+         };
+         // Set User Agent as Wawacity blocks default/empty agents
+         client.DefaultRequestHeaders.Add("User-Agent", _http.UserAgent);
+
+         HttpResponseMessage response = await client.GetAsync(new Uri(Config.BaseUrl));
          if (response.IsSuccessStatusCode) {
             string currentUrl = response.RequestMessage!.RequestUri!.ToString();
             if (Config.BaseUrl != currentUrl) {
                _logger.LogInformation("Wawacity domain changed to : {domain}", currentUrl);
                Config.BaseUrl = currentUrl;
-               _pluginService.SaveConfig(this);
             }
-
             IsReady = true;
+         } else {
+            _logger.LogWarning("Wawacity check failed with status code: {StatusCode}", response.StatusCode);
+            IsReady = false;
          }
       } catch (Exception ex) {
-         _logger.LogError(ex, "Unable to get Wawacity");
+         _logger.LogError(ex, "Unable to check Wawacity domain");
+         IsReady = false;
       }
-
    }
 
    public async Task<IEnumerable<MediaBase>> GetLatestsAsync(MediaType type, string? subcatorie = null) {

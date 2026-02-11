@@ -1,14 +1,16 @@
-﻿@page "/settings"
+@page "/settings"
 @using MediaSphereCore.Plugins
 @using MediaSphereCore.Plugins.Sources
 @using MediaSphereCore.Plugins.Debriders
 @using MediaSphereCore.Services
 @using MediaSphereWS.Interfaces.Services
 @using MediaSphereWS.Models
+@using MediaSphereWS.Services
 @inject IEnumerable<ISourcePlugin> SourcePlugins
 @inject IEnumerable<IDebriderPlugin> DebriderPlugins
 @inject IPluginService PluginService
 @inject ISettingsService SettingsService
+@using MediaSphereWS.Infrastructure.Workers
 
 <PageTitle>Settings - MediaSphereWS</PageTitle>
 
@@ -16,10 +18,10 @@
 
 <div class="space-y-6">
     <div class="flex justify-between items-start gap-4">
-        <div class="flex-1">
+        <div class="flex-1 min-w-0">
             <h1 class="text-2xl sm:text-3xl font-bold text-white leading-tight">Settings</h1>
-            <p class="text-[11px] sm:text-sm text-gray-400 mt-0.5 sm:mt-1 flex items-center gap-1.5">
-                <i class="fa-solid fa-circle-info shrink-0"></i>
+            <p class="text-[11px] sm:text-sm text-gray-400 mt-0.5 sm:mt-1 flex items-start sm:items-center gap-1.5">
+                <i class="fa-solid fa-circle-info shrink-0 mt-0.5 sm:mt-0"></i>
                 <span class="leading-tight">Additional plugins can be installed from the marketplace.</span>
             </p>
         </div>
@@ -88,6 +90,34 @@
                         <span class="text-blue-400/80 block mt-1">
                             <i class="fa-solid fa-lightbulb mr-1"></i> Larger values are recommended for HDDs to reduce disk seeks by buffering more data before writing.
                         </span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-8 border-t border-gray-700">
+                <div class="max-w-2xl">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">User Agent Update URL</label>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="relative flex-grow">
+                            <input type="text"
+                                   class="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 pr-10 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors"
+                                   @bind="SettingsService.Settings.UserAgentUpdateUrl" placeholder="https://..." />
+                            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-gray-500">
+                                <i class="fa-solid fa-link"></i>
+                            </div>
+                        </div>
+                        <button class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-bold transition-all flex items-center justify-center gap-2 text-sm shrink-0"
+                                @onclick="TestUserAgentUpdate" disabled="@_isTestingUA">
+                            @if (_isTestingUA) {
+                                <i class="fa-solid fa-circle-notch animate-spin"></i>
+                            } else {
+                                <i class="fa-solid fa-arrows-rotate"></i>
+                            }
+                            <span>Test Update</span>
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-2">
+                        URL used to automatically update the Browser User Agent daily. Expects plain text with one agent per line (the last one will be used).
                     </p>
                 </div>
             </div>
@@ -172,6 +202,26 @@
             if (value >= 0 && value < _bufferSizes.Length) {
                 SettingsService.Settings.Downloader.BufferSize = _bufferSizes[value];
             }
+        }
+    }
+
+    private bool _isTestingUA = false;
+    private async Task TestUserAgentUpdate() {
+        if (string.IsNullOrWhiteSpace(SettingsService.Settings.UserAgentUpdateUrl)) {
+            _toast?.ShowToast("Please enter a valid URL first.", isError: true);
+            return;
+        }
+
+        _isTestingUA = true;
+
+        try {
+            string latestAgent = await UserAgentWorker.FetchLatestUserAgentAsync(SettingsService.Settings.UserAgentUpdateUrl);
+            SettingsService.Settings.UserAgent = latestAgent;
+            _toast?.ShowToast("User Agent updated successfully!");
+        } catch (Exception ex) {
+            _toast?.ShowToast($"Failed to update User Agent: {ex.Message}", isError: true);
+        } finally {
+            _isTestingUA = false;
         }
     }
 

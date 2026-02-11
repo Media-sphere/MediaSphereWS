@@ -76,7 +76,7 @@
     private object? ConfigObject { get; set; }
     private PropertyInfo[] ConfigProperties { get; set; } = Array.Empty<PropertyInfo>();
 
-    private string FormatVersion(string version) {
+    private static string FormatVersion(string version) {
         if (string.IsNullOrWhiteSpace(version)) return "0.0.0";
         var parts = version.Split('.');
         if (parts.Length >= 3) return string.Join(".", parts.Take(3));

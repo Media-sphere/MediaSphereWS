@@ -12,9 +12,8 @@ using System.Reflection;
 
 namespace NyaaSourcePlugin;
 
-public class Nyaa(IHttpService http, IPluginService pluginService, IVideoMediaInfoParserService mediaInfoParserService) : ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<NyaaConfig> {
+public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParserService) : ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<NyaaConfig> {
    private readonly IHttpService _http = http;
-   private readonly IPluginService _pluginService = pluginService;
    private readonly IVideoMediaInfoParserService _mediaInfoParserService = mediaInfoParserService;
 
    public string Name => "Nyaa.si";
@@ -33,7 +32,6 @@ public class Nyaa(IHttpService http, IPluginService pluginService, IVideoMediaIn
    }
 
    public Task InitializeAsync() {
-      _pluginService.SaveConfig(this);
       return Task.CompletedTask;
    }
 

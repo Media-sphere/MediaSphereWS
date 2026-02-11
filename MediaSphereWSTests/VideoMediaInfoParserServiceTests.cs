@@ -53,5 +53,6 @@ public class VideoMediaInfoParserServiceTests {
       Assert.Equal(audioLanguages.OrderBy(x => x), result.AudioLanguages.OrderBy(x => x));
       Assert.Equal(expectedQuality, result.Quality);
       Assert.Equal(expectedSubs.OrderBy(x => x), result.Subtitles.OrderBy(x => x));
+      Assert.Equal(expectedCodec, result.Codec);
    }
 }
