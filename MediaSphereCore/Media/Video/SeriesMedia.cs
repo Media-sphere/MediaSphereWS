@@ -13,10 +13,11 @@ public class SeriesMedia : VideoMedia {
 }
 
 public class SeasonInfo {
-   public int SeasonNumber { get; set; }
+   public int Number { get; set; }
    public List<EpisodeInfo> Episodes { get; set; } = [];
 }
 
 public class EpisodeInfo {
+   public int Number { get; set; }
    public List<MediaLink> Links { get; set; } = [];
 }

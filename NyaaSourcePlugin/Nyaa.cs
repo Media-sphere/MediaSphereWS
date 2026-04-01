@@ -39,7 +39,7 @@ public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParse
       string url = string.IsNullOrWhiteSpace(Config.User) ?
         "https://nyaa.si/?f=0&c=1_3" : $"https://nyaa.si/user/{Config.User}?f=0&c=1_3";
       string html = await _http.GetStringAsync(url);
-      return ProcessResult(html, type); // Pass mediaType
+      return ProcessResult(html, type);
    }
 
    public async Task<IEnumerable<MediaBase>> SearchAsync(string query, MediaType type, int limit = 20) {
@@ -48,20 +48,21 @@ public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParse
       string url = string.IsNullOrWhiteSpace(Config.User) ?
        "https://nyaa.si/?f=0&c=1_3" : $"https://nyaa.si/user/{Config.User}?f=0&c=1_3&q={Uri.EscapeDataString(query)}";
       string html = await _http.GetStringAsync(url);
-      return ProcessResult(html, type); // Pass mediaType
+      return ProcessResult(html, type, limit);
    }
 
    private bool IsVideoType(MediaType mediaType) {
       return mediaType == MediaType.Anime || mediaType == MediaType.Video || mediaType == MediaType.Episode;
    }
 
-   private List<MediaBase> ProcessResult(string htmlPage, MediaType mediaType, int limit = 20) { // Added mediaType parameter
-                                                                                                 // Analyse de la page HTML
+   private List<MediaBase> ProcessResult(string htmlPage, MediaType mediaType, int limit = 20) {
       HtmlDocument doc = HtmlHelper.LoadDocument(htmlPage);
       HtmlNodeCollection rows = doc.DocumentNode.SelectNodes("//table[contains(@class,'torrent-list')]/tbody/tr");
 
       if (rows == null)
          return [];
+
+      limit = 100;
 
       List<MediaBase> results = [];
       foreach (var row in rows.Take(limit)) {
@@ -84,33 +85,60 @@ public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParse
 
          if (IsVideoType(mediaType)) {
             VideoMediaInfo mediaInfo = _mediaInfoParserService.ParseMediaTitle(rawTitle, mediaType);
-            media = new EpisodeMedia {
-               SourceId = sourceId,
-               SourceName = Name,
-               Title = mediaInfo.Title, // Use parsed title
-               Year = mediaInfo.Year,
-               Quality = mediaInfo.Quality,
-               Codec= mediaInfo.Codec,
-               AudioLanguages = mediaInfo.AudioLanguages.ToList(),
-               Subtitles = mediaInfo.Subtitles.ToList(),
-               SeasonNumber = mediaInfo.Season ?? 0,
-               EpisodeNumber = mediaInfo.Episode ?? 0,
-               Links =
-                [
-                    new MediaLink {
+            // Check if it's a movie
+            if (mediaInfo.Season is null && mediaInfo.Episode is null) {
+               media = new MovieMedia {
+                  SourceId = sourceId,
+                  SourceName = Name,
+                  Title = mediaInfo.Title,
+                  Year = mediaInfo.Year,
+                  Quality = mediaInfo.Quality,
+                  Codec = mediaInfo.Codec,
+                  AudioLanguages = mediaInfo.AudioLanguages.ToList(),
+                  Subtitles = mediaInfo.Subtitles.ToList(),
+                  Links = [
+                     new MediaLink {
                         Url = magnetNode.GetAttributeValue("href", ""),
                         Protocol = LinkProtocol.Torrent,
                         TorrentType = TorrentLinkType.Magnet,
                         Size = sizeNode.InnerText.Trim()
-                    },
-                    new MediaLink {
+                     },
+                     new MediaLink {
                         Url = torrentNode.GetAttributeValue("href", ""),
                         Protocol = LinkProtocol.Torrent,
                         TorrentType = TorrentLinkType.TorrentFile,
                         Size = sizeNode.InnerText.Trim()
-                    }
-                ]
-            };
+                     }
+                  ]
+               };
+            } else {
+               media = new EpisodeMedia {
+                  SourceId = sourceId,
+                  SourceName = Name,
+                  Title = mediaInfo.Title, // Use parsed title
+                  Year = mediaInfo.Year,
+                  Quality = mediaInfo.Quality,
+                  Codec = mediaInfo.Codec,
+                  AudioLanguages = mediaInfo.AudioLanguages.ToList(),
+                  Subtitles = mediaInfo.Subtitles.ToList(),
+                  SeasonNumber = mediaInfo.Season ?? 0,
+                  EpisodeNumber = mediaInfo.Episode ?? 0,
+                  Links = [
+                     new MediaLink {
+                        Url = magnetNode.GetAttributeValue("href", ""),
+                        Protocol = LinkProtocol.Torrent,
+                        TorrentType = TorrentLinkType.Magnet,
+                        Size = sizeNode.InnerText.Trim()
+                     },
+                     new MediaLink {
+                        Url = torrentNode.GetAttributeValue("href", ""),
+                        Protocol = LinkProtocol.Torrent,
+                        TorrentType = TorrentLinkType.TorrentFile,
+                        Size = sizeNode.InnerText.Trim()
+                     }
+                   ]
+               };
+            }
          } else {
             // For non-video types, create a generic MediaBase or more specific non-video type
             throw new NotImplementedException();

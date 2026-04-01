@@ -53,18 +53,11 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
    private static partial Regex YearRegex();
 
    // Regex for season and episode
-   [GeneratedRegex(@"\bS(\d{1,2})E(\d{1,3})\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\bS?(\d{1,2})[EX](\d{1,4})V?(\d)?\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex SeasonEpisodeSxxExxRegex();
-   [GeneratedRegex(@"\b(\d{1,2})X(\d{1,3})\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-   private static partial Regex SeasonEpisodeAltRegex();
 
    [GeneratedRegex(@"\b(Slay3R|TyHD|Tsundere-Raws)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex SpecificReleaseGroupRegex();
-
-
-
-   [GeneratedRegex(@"\s*(\(|\[)[^)]*(\)|\])\s*$", RegexOptions.Compiled)]
-   private static partial Regex TrailingParenthesesBracketsRegex();
 
    [GeneratedRegex(@"[._-]", RegexOptions.Compiled)]
    private static partial Regex SeparatorToSpaceRegex();
@@ -78,9 +71,6 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
    [GeneratedRegex(@"\b(Episode|Part)\s*\d+\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex EpisodePartWordRegex();
 
-   [GeneratedRegex(@"\s+\d+$", RegexOptions.Compiled)]
-   private static partial Regex TrailingNumbersRegex();
-
    [GeneratedRegex(@"\b(WEB-DL|WEBRIP|WEB|HDR|SDR|5\.1|7\.1|DV|BDRIP|BLURAY|BRRIP|HDDVD|DVD|DVDRIP|XVID|DIVX|H264|H265|X264|X265|HEVC|AAC|AC3|DTS|EAC3|FLAC|MP3|XVID|REMUX|DUBBED|SUBBED|PROPER|REPACK|RERIP|UNRATED|EXTENDED|DIRECTORS CUT|CR|FANSUB|FW)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex GenericVideoTagsRegex();
 
@@ -92,6 +82,10 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
 
    [GeneratedRegex(@"\s*[\[\(]\s*$", RegexOptions.Compiled)]
    private static partial Regex TrailingOpeningBracketRegex();
+   [GeneratedRegex(@"\s+\d+$", RegexOptions.Compiled)]
+   private static partial Regex TrailingNumbersRegex();
+   [GeneratedRegex(@"\s*(\(|\[)[^)]*(\)|\])\s*$", RegexOptions.Compiled)]
+   private static partial Regex TrailingParenthesesBracketsRegex();
 
    public VideoMediaInfo ParseMediaTitle(string title, MediaType mediaType) {
       // Default value as per updated struct
@@ -197,16 +191,6 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
             if (int.TryParse(seasonEpisodeMatch.Groups[2].Value, out int episode)) {
                mediaInfo.Episode = episode;
             }
-         } else {
-            Match altSeasonEpisodeMatch = SeasonEpisodeAltRegex().Match(normalizedTitle);
-            if (altSeasonEpisodeMatch.Success) {
-               if (int.TryParse(altSeasonEpisodeMatch.Groups[1].Value, out int season)) {
-                  mediaInfo.Season = season;
-               }
-               if (int.TryParse(altSeasonEpisodeMatch.Groups[2].Value, out int episode)) {
-                  mediaInfo.Episode = episode;
-               }
-            }
          }
       }
 
@@ -218,7 +202,6 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
       // Regexes that mark the end of the title. Order matters.
       List<Regex> titleEndingRegexes = [
          SeasonEpisodeSxxExxRegex(),
-         SeasonEpisodeAltRegex(),
          SeasonWordRegex(),
          EpisodePartWordRegex(),
          YearRegex(),

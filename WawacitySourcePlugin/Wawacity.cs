@@ -89,9 +89,9 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
 
    public async Task<IEnumerable<MediaBase>> SearchAsync(string query, MediaType type, int limit = 20) {
       List<MediaBase> allResults = [];
-      int effectiveLimit = limit == 20 ? 60 : limit;
+      int effectiveLimit = limit == 20 ? 120 : limit;
 
-      for (int page = 1; page <= 3; page++) {
+      for (int page = 1; page <= 5; page++) {
          string url = $"{Config.BaseUrl}?search={query}&p={MapMediaTypeToFilterQueryStringKey(type)}&page={page}";
          try {
             string html = await _http.GetStringAsync(url);
