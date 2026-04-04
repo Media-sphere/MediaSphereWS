@@ -22,7 +22,7 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
 
    public string Name => "Wawacity";
    public string? Description => GetType().Assembly.GetCustomAttribute<AssemblyDescriptionAttribute>()?.Description;
-   public string Version => GetType().Assembly.GetName().Version?.ToString() ?? "1.0.0";
+   public string Version => GetType().Assembly.GetName().Version?.ToString()!;
    public bool IsReady { get; private set; } = false;
    public WawacityConfig Config { get; set; } = new WawacityConfig();
 
