@@ -1,0 +1,9 @@
+{
+  "id": "AllDebridPlugin",
+  "name": "AllDebrid",
+  "description": "AllDebrid supports torrents, direct downloads, and protected links.",
+  "type": "Debriders",
+  "version": "1.0.0",
+  "minServerVersion": "1.0.0",
+  "deprecated": false
+}

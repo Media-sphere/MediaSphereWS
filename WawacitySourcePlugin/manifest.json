@@ -1,0 +1,9 @@
+{
+  "id": "WawacitySourcePlugin",
+  "name": "Wawacity",
+  "description": "General source for various content via direct download using Wawacity.",
+  "type": "Sources",
+  "version": "1.0.1",
+  "minServerVersion": "1.0.0",
+  "deprecated": false
+}

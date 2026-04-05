@@ -26,6 +26,14 @@ jobs:
     - name: Test
       run: dotnet test --no-build --verbosity normal
 
+    - name: Run Observatory Sync
+      if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
+      env:
+        MARKETPLACE_REPO: ${{ secrets.MARKETPLACE_REPO }}
+        MARKETPLACE_PAT: ${{ secrets.MARKETPLACE_PAT }}
+      run: |
+        python observatory_sync.py
+
   publish-docker:
     needs: build-and-test
     # Ne s'exécute que sur master ou lors d'un tag, pas sur les Pull Requests
