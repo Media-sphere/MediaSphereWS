@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.IO.Compression;
 using McMaster.NETCore.Plugins;
 using MediaSphereCore.Plugins;
 using MediaSphereCore.Plugins.Debriders;
@@ -15,11 +16,53 @@ public static class DynamicPluginLoader {
       ILogger logger = loggerFactory.CreateLogger("DynamicPluginLoader");
       string pluginsBase(string type) => Path.Combine(AppContext.BaseDirectory, "Plugins", type);
       logger.LogInformation("Loading plugins...");
+
+      // On procède à la maintenance/mise à jour avant le chargement
+      ProcessPendingUpdates(pluginsBase("Sources"), logger);
+      ProcessPendingUpdates(pluginsBase("Debriders"), logger);
+
       // Chargement des Sources
       LoadAndRegisterPlugins<ISourcePlugin>(services, pluginsBase("Sources"), logger);
       // Chargement des Debriders
       LoadAndRegisterPlugins<IDebriderPlugin>(services, pluginsBase("Debriders"), logger);
       return services;
+   }
+
+   private static void ProcessPendingUpdates(string folderPath, ILogger logger) {
+      if (!Directory.Exists(folderPath)) return;
+
+      foreach (string pluginDir in Directory.GetDirectories(folderPath)) {
+         string[] zipFiles = Directory.GetFiles(pluginDir, "*.zip");
+         foreach (string zipPath in zipFiles) {
+            try {
+               logger.LogInformation("Found pending update for {PluginName}. Extracting {ZipName}...", Path.GetFileName(pluginDir), Path.GetFileName(zipPath));
+               
+               // Extraction du zip dans le dossier actuel (overwrite true)
+               using (ZipArchive archive = ZipFile.OpenRead(zipPath)) {
+                  foreach (ZipArchiveEntry entry in archive.Entries) {
+                     // On s'assure de ne pas sortir du dossier cible (sécurité)
+                     string destinationPath = Path.GetFullPath(Path.Combine(pluginDir, entry.FullName));
+                     if (!destinationPath.StartsWith(Path.GetFullPath(pluginDir), StringComparison.OrdinalIgnoreCase)) {
+                        continue;
+                     }
+
+                     if (string.IsNullOrEmpty(entry.Name)) {
+                        Directory.CreateDirectory(destinationPath);
+                     } else {
+                        Directory.CreateDirectory(Path.GetDirectoryName(destinationPath)!);
+                        entry.ExtractToFile(destinationPath, true);
+                     }
+                  }
+               }
+
+               // Suppression du zip après succès
+               File.Delete(zipPath);
+               logger.LogInformation("Update applied successfully for {PluginName}.", Path.GetFileName(pluginDir));
+            } catch (Exception ex) {
+               logger.LogError(ex, "Failed to apply update for plugin at {PluginDir}", pluginDir);
+            }
+         }
+      }
    }
 
    private static void LoadAndRegisterPlugins<TInterface>(IServiceCollection services, string folderPath, ILogger logger) where TInterface : class {
