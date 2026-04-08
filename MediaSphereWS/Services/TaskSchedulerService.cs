@@ -4,9 +4,9 @@ using System.Collections.Concurrent;
 namespace MediaSphereWS.Services;
 
 [RegisterSingleton]
-public sealed class PluginTaskScheduler(ILogger<PluginTaskScheduler> logger) : IPluginTaskScheduler, IDisposable {
+public sealed class TaskSchedulerService(ILogger<TaskSchedulerService> logger) : IPluginTaskScheduler, IDisposable {
    private readonly ConcurrentDictionary<string, CancellationTokenSource> _tasks = new();
-   private readonly ILogger<PluginTaskScheduler> _logger = logger;
+   private readonly ILogger<TaskSchedulerService> _logger = logger;
 
    public void ScheduleRecurring(string taskId, TimeSpan interval, Func<CancellationToken, Task> task, bool executeImmediately = true) {
       // Cancel existing task with same ID if any
