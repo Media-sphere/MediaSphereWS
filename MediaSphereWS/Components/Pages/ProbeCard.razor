@@ -1,0 +1,179 @@
+@using MediaSphereWS.Models
+
+<div class="bg-gray-800 rounded-2xl overflow-hidden border border-gray-700 transition-all group shadow-xl flex flex-col relative @GetStatusClasses()">
+    <!-- Top Section -->
+    <div class="h-32 bg-gradient-to-br from-gray-700 to-gray-800 relative p-6 flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 opacity-10 group-hover:opacity-20 transition-opacity bg-[url('/images/stars.png')]"></div>
+        
+        @if (!string.IsNullOrEmpty(Probe.LogoUrl) && !_imageError) {
+            <img src="@Probe.LogoUrl" class="h-20 w-20 object-contain relative z-10 drop-shadow-2xl rounded-xl bg-gray-900/50 p-1 @(Probe.IsRestartPending ? "animate-pulse" : "")"
+                 @onerror="OnImageError" />
+        } else {
+            <div class="relative z-10 flex flex-col items-center justify-center">
+                <div class="w-20 h-20 bg-blue-500/20 rounded-2xl flex items-center justify-center text-blue-400 border border-blue-500/30 shadow-inner @(Probe.IsRestartPending ? "animate-pulse" : "")">
+                    @if (Probe.Type == "Sources") {
+                        <i class="fa-solid fa-satellite text-4xl"></i>
+                    } else if (Probe.Type == "Debriders") {
+                        <i class="fa-solid fa-key text-4xl"></i>
+                    } else {
+                        <i class="fa-solid fa-microchip text-4xl"></i>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Status Badges -->
+        <div class="absolute top-3 right-3 flex gap-2">
+            @if (Probe.IsRestartPending) {
+                <span class="px-2 py-1 @GetBadgeClasses() text-[10px] font-bold uppercase tracking-wider rounded border flex items-center gap-1.5 shadow-lg">
+                    Restart Required
+                </span>
+            } else if (Probe.IsInstalled) {
+                <span class="px-2 py-1 bg-green-500/20 text-green-400 text-[10px] font-bold uppercase tracking-wider rounded border border-green-500/30 flex items-center gap-1.5">
+                    @if (Probe.IsReady) {
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                        </span>
+                    }
+                    @(Probe.IsReady ? "Active" : "Not Ready")
+                </span>
+            }
+        </div>
+        
+        <div class="absolute top-3 left-3">
+            <span class="px-2 py-1 bg-blue-500/20 text-blue-400 text-[10px] font-bold uppercase tracking-wider rounded border border-blue-500/30">
+                @Probe.Type
+            </span>
+        </div>
+
+        @if (Probe.IsInstalled && !Probe.IsRestartPending) {
+            <div class="absolute bottom-3 right-3 flex gap-2 z-20">
+                <button @onclick="() => OnConfigClick.InvokeAsync(Probe)" 
+                        title="Configure"
+                        class="w-8 h-8 bg-gray-900/80 hover:bg-gray-700 text-gray-400 hover:text-white rounded-lg flex items-center justify-center transition-all border border-gray-700 shadow-lg">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
+                <button @onclick="HandleUninstall" 
+                        title="Uninstall"
+                        class="w-8 h-8 bg-red-900/20 hover:bg-red-600 text-red-500 hover:text-white rounded-lg flex items-center justify-center transition-all border border-red-900/30 shadow-lg">
+                    <i class="fa-solid fa-trash-can"></i>
+                </button>
+            </div>
+        }
+    </div>
+
+    <!-- Content Section -->
+    <div class="p-5 flex-grow space-y-4">
+        <div>
+            <h3 class="text-white font-bold text-xl">@Probe.Name</h3>
+            <p class="text-gray-400 text-sm mt-2 line-clamp-2 leading-relaxed">@Probe.Description</p>
+        </div>
+
+        <div class="flex items-center justify-between text-xs pt-2 border-t border-gray-700/50">
+            <div class="space-y-1">
+                <div class="text-gray-500 uppercase tracking-tighter font-bold text-[9px]">Latest version</div>
+                <div class="text-gray-300 font-mono">@Probe.LatestVersion</div>
+            </div>
+            @if (Probe.IsInstalled || Probe.IsRestartPending) {
+                <div class="text-right space-y-1">
+                    <div class="text-gray-500 uppercase tracking-tighter font-bold text-[9px]">Installed</div>
+                    <div class="text-gray-300 font-mono @(Probe.HasUpdate ? "text-amber-400 font-bold" : "")">
+                        @(string.IsNullOrEmpty(Probe.InstalledVersion) ? "Pending" : Probe.InstalledVersion)
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Footer Actions -->
+    <div class="p-4 bg-gray-900/50 border-t border-gray-700/50 flex gap-2">
+        @if (Probe.IsRestartPending) {
+            <div class="flex-grow py-2.5 @GetFooterActionClasses() text-xs font-bold rounded-xl flex items-center justify-center gap-2 border">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                @GetPendingActionLabel()
+            </div>
+            @if (Probe.PendingAction == ProbePendingAction.Uninstall) {
+                <button @onclick="HandleCancelUninstall" title="Cancel uninstallation"
+                        class="px-4 py-2.5 bg-gray-700 hover:bg-gray-600 text-white rounded-xl transition-colors border border-gray-600">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+            }
+        } else if (Probe.HasUpdate) {
+            <button @onclick="() => OnUpdateClick.InvokeAsync(Probe)"
+                    class="flex-grow py-2.5 bg-amber-600 hover:bg-amber-500 text-white text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-900/20">
+                <i class="fa-solid fa-cloud-arrow-down"></i>
+                Update Probe
+            </button>
+        } else if (!Probe.IsInstalled) {
+            <button @onclick="() => OnUpdateClick.InvokeAsync(Probe)"
+                    class="flex-grow py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-blue-900/20">
+                <i class="fa-solid fa-rocket"></i>
+                Deploy Probe
+            </button>
+        } else {
+            <div class="flex-grow py-2.5 bg-gray-800/50 text-gray-500 text-xs font-bold rounded-xl flex items-center justify-center gap-2 border border-gray-700/50">
+                <i class="fa-solid fa-check"></i>
+                Up to date
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public required ProbeInfo Probe { get; set; }
+    [Parameter] public EventCallback<ProbeInfo> OnUpdateClick { get; set; }
+    [Parameter] public EventCallback<ProbeInfo> OnConfigClick { get; set; }
+    [Parameter] public EventCallback<ProbeInfo> OnUninstallClick { get; set; }
+    [Parameter] public EventCallback<ProbeInfo> OnCancelUninstallClick { get; set; }
+
+    private bool _imageError = false;
+
+    private void OnImageError() {
+        _imageError = true;
+    }
+
+    private string GetStatusClasses() {
+        if (!Probe.IsRestartPending) return "hover:border-blue-500/50";
+
+        return Probe.PendingAction switch {
+            ProbePendingAction.Uninstall => "ring-2 ring-red-500/50 border-red-500/30",
+            ProbePendingAction.Install => "ring-2 ring-green-500/50 border-green-500/30",
+            ProbePendingAction.Update => "ring-2 ring-amber-500/50 border-amber-500/30",
+            _ => "ring-2 ring-amber-500/50 border-amber-500/30"
+        };
+    }
+
+    private string GetBadgeClasses() {
+        return Probe.PendingAction switch {
+            ProbePendingAction.Uninstall => "bg-red-500/20 text-red-400 border-red-500/30",
+            ProbePendingAction.Install => "bg-green-500/20 text-green-400 border-green-500/30",
+            _ => "bg-amber-500/20 text-amber-400 border-amber-500/30"
+        };
+    }
+
+    private string GetFooterActionClasses() {
+        return Probe.PendingAction switch {
+            ProbePendingAction.Uninstall => "bg-red-900/20 text-red-400 border-red-500/20",
+            ProbePendingAction.Install => "bg-green-900/20 text-green-400 border-green-500/20",
+            _ => "bg-amber-900/20 text-amber-400 border-amber-500/20"
+        };
+    }
+
+    private async Task HandleUninstall() {
+        await OnUninstallClick.InvokeAsync(Probe);
+    }
+
+    private async Task HandleCancelUninstall() {
+        await OnCancelUninstallClick.InvokeAsync(Probe);
+    }
+
+    private string GetPendingActionLabel() {
+        return Probe.PendingAction switch {
+            ProbePendingAction.Install => "Pending Installation",
+            ProbePendingAction.Update => "Pending Update",
+            ProbePendingAction.Uninstall => "Pending Uninstallation",
+            _ => "Restart Required"
+        };
+    }
+}

@@ -1,73 +1,44 @@
-﻿@using System.Reflection
+@using System.Reflection
 @using MediaSphereCore.Plugins
 
-<div class="bg-gray-800 rounded-xl shadow-lg border border-gray-700 overflow-hidden flex flex-col">
-    <div class="bg-gray-900/80 p-5 border-b border-gray-700">
-        <div class="flex justify-between items-start mb-2">
-            <div class="flex items-baseline gap-2">
-                <h3 class="font-bold text-xl text-white">@Plugin.Name</h3>
-                <span class="text-xs text-gray-500 font-mono">- v@(FormatVersion(Plugin.Version))</span>
-            </div>
-            <div class="flex flex-col items-end gap-2">
-                @if (Plugin.IsReady) {
-                    <span class="flex items-center gap-1.5 px-2.5 py-1 bg-green-500/10 text-green-500 text-xs font-bold rounded-full border border-green-500/20">
-                        <span class="relative flex h-2 w-2">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-                        </span>
-                        READY
-                    </span>
-                } else {
-                    <span class="flex items-center gap-1.5 px-2.5 py-1 bg-red-500/10 text-red-500 text-xs font-bold rounded-full border border-red-500/20">
-                        <i class="fa-solid fa-triangle-exclamation"></i> NOT READY
-                    </span>
-                }
-            </div>
+<div class="space-y-6">
+    @if (ConfigObject != null) {
+        <div class="grid grid-cols-1 gap-5">
+            @foreach (var prop in ConfigProperties) {
+                <div class="flex flex-col gap-2">
+                    <label class="text-sm font-bold text-gray-300 flex items-center gap-2">
+                        @prop.Name
+                    </label>
+
+                    @if (prop.PropertyType == typeof(string)) {
+                        <input type="text"
+                               value="@prop.GetValue(ConfigObject)"
+                               @onchange="@(e => UpdateProperty(prop, e.Value))"
+                               class="bg-gray-900 border border-gray-700 focus:border-blue-500 rounded-xl px-4 py-3 text-white text-sm transition-all focus:ring-4 focus:ring-blue-500/10 outline-none w-full" />
+                    } else if (prop.PropertyType == typeof(int) || prop.PropertyType == typeof(long)) {
+                        <input type="number"
+                               value="@prop.GetValue(ConfigObject)"
+                               @onchange="@(e => UpdateProperty(prop, e.Value))"
+                               class="bg-gray-900 border border-gray-700 focus:border-blue-500 rounded-xl px-4 py-3 text-white text-sm transition-all focus:ring-4 focus:ring-blue-500/10 outline-none w-full" />
+                    } else if (prop.PropertyType == typeof(bool)) {
+                        <label class="relative inline-flex items-center cursor-pointer mt-1 w-max group">
+                            <input type="checkbox"
+                                   checked="@((bool)prop.GetValue(ConfigObject)!)"
+                                   @onchange="@(e => UpdateProperty(prop, e.Value))"
+                                   class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                            <span class="ms-3 text-sm font-medium text-gray-400 group-hover:text-gray-200 transition-colors">Enabled</span>
+                        </label>
+                    }
+                </div>
+            }
         </div>
-        @if (!string.IsNullOrWhiteSpace(Plugin.Description)) {
-            <p class="text-sm text-gray-400 line-clamp-2 italic">@Plugin.Description</p>
-        } else {
-            <p class="text-sm text-gray-500/50 italic">No description available for this plugin.</p>
-        }
-    </div>
-
-    <div class="p-6 space-y-5">
-        @if (ConfigObject != null) {
-            <div class="grid grid-cols-1 gap-4">
-                @foreach (var prop in ConfigProperties) {
-                    <div class="flex flex-col gap-1.5">
-                        <label class="text-sm font-semibold text-gray-300">@prop.Name</label>
-
-                        @if (prop.PropertyType == typeof(string)) {
-                            <input type="text"
-                                   value="@prop.GetValue(ConfigObject)"
-                                   @onchange="@(e => UpdateProperty(prop, e.Value))"
-                                   class="bg-gray-900/50 border border-gray-600 focus:border-blue-500 rounded-lg px-4 py-2.5 text-white text-sm transition-all focus:ring-2 focus:ring-blue-500/20 outline-none w-full" />
-                        } else if (prop.PropertyType == typeof(int) || prop.PropertyType == typeof(long)) {
-                            <input type="number"
-                                   value="@prop.GetValue(ConfigObject)"
-                                   @onchange="@(e => UpdateProperty(prop, e.Value))"
-                                   class="bg-gray-900/50 border border-gray-600 focus:border-blue-500 rounded-lg px-4 py-2.5 text-white text-sm transition-all focus:ring-2 focus:ring-blue-500/20 outline-none w-full" />
-                        } else if (prop.PropertyType == typeof(bool)) {
-                            <label class="relative inline-flex items-center cursor-pointer mt-1 w-max">
-                                <input type="checkbox"
-                                       checked="@((bool)prop.GetValue(ConfigObject)!)"
-                                       @onchange="@(e => UpdateProperty(prop, e.Value))"
-                                       class="sr-only peer">
-                                <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-800 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                                <span class="ms-3 text-sm font-medium text-gray-400">Enabled</span>
-                            </label>
-                        }
-                    </div>
-                }
-            </div>
-        } else {
-            <div class="flex flex-col items-center justify-center py-8 text-gray-500 space-y-3">
-                <i class="fa-solid fa-sliders text-3xl opacity-20"></i>
-                <div class="text-sm italic">No configuration required.</div>
-            </div>
-        }
-    </div>
+    } else {
+        <div class="flex flex-col items-center justify-center py-12 text-gray-500 space-y-4 bg-gray-900/30 rounded-2xl border border-gray-800 border-dashed">
+            <i class="fa-solid fa-sliders text-4xl opacity-20"></i>
+            <div class="text-sm italic font-medium">No configuration required for this probe.</div>
+        </div>
+    }
 </div>
 
 @code {
@@ -75,13 +46,6 @@
 
     private object? ConfigObject { get; set; }
     private PropertyInfo[] ConfigProperties { get; set; } = Array.Empty<PropertyInfo>();
-
-    private static string FormatVersion(string version) {
-        if (string.IsNullOrWhiteSpace(version)) return "0.0.0";
-        var parts = version.Split('.');
-        if (parts.Length >= 3) return string.Join(".", parts.Take(3));
-        return version + (parts.Length == 1 ? ".0.0" : ".0");
-    }
 
     protected override void OnInitialized() {
         var configurableInterface = Plugin.GetType().GetInterfaces()

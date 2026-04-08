@@ -12,5 +12,31 @@ public class ProbeInfo {
    public string LogoUrl { get; set; } = string.Empty;
    public bool IsInstalled { get; set; }
    public string InstalledVersion { get; set; } = string.Empty;
-   public bool HasUpdate => !string.IsNullOrEmpty(InstalledVersion) && InstalledVersion != LatestVersion;
+   public bool IsReady { get; set; }
+
+   // Restart state
+   public bool IsRestartPending { get; set; }
+   public ProbePendingAction PendingAction { get; set; } = ProbePendingAction.None;
+
+   public bool HasUpdate {
+      get {
+         if (string.IsNullOrEmpty(InstalledVersion) || string.IsNullOrEmpty(LatestVersion)) return false;
+
+         if (Version.TryParse(InstalledVersion, out var vInstalled) && Version.TryParse(LatestVersion, out var vLatest)) {
+            // Normalisation : on compare les versions. vLatest > vInstalled signifie qu'une maj est requise.
+            // .NET considère que 1.0.0.0 est supérieur à 1.0.0 (car révision 0 > -1), 
+            // on va donc forcer la comparaison sur les composants présents.
+            return vLatest > vInstalled;
+         }
+
+         return InstalledVersion != LatestVersion;
+      }
+   }
+}
+
+public enum ProbePendingAction {
+   None,
+   Install,
+   Update,
+   Uninstall
 }

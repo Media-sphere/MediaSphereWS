@@ -15,11 +15,18 @@ public static class DynamicPluginLoader {
       using ILoggerFactory loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
       ILogger logger = loggerFactory.CreateLogger("DynamicPluginLoader");
       string pluginsBase(string type) => Path.Combine(AppContext.BaseDirectory, "Plugins", type);
-      logger.LogInformation("Loading plugins...");
+      
+      logger.LogInformation("Processing plugin maintenance...");
 
-      // On procède à la maintenance/mise à jour avant le chargement
-      ProcessPendingUpdates(pluginsBase("Sources"), logger);
-      ProcessPendingUpdates(pluginsBase("Debriders"), logger);
+      // 1. Nettoyage des désinstallations
+      CleanupUninstalledPlugins(pluginsBase("Sources"), logger);
+      CleanupUninstalledPlugins(pluginsBase("Debriders"), logger);
+
+      // 2. Application des mises à jour
+      ApplyPendingUpdates(pluginsBase("Sources"), logger);
+      ApplyPendingUpdates(pluginsBase("Debriders"), logger);
+
+      logger.LogInformation("Loading plugins...");
 
       // Chargement des Sources
       LoadAndRegisterPlugins<ISourcePlugin>(services, pluginsBase("Sources"), logger);
@@ -28,7 +35,20 @@ public static class DynamicPluginLoader {
       return services;
    }
 
-   private static void ProcessPendingUpdates(string folderPath, ILogger logger) {
+   private static void CleanupUninstalledPlugins(string folderPath, ILogger logger) {
+      if (!Directory.Exists(folderPath)) return;
+
+      foreach (string pluginDir in Directory.GetDirectories(folderPath).Where(d => File.Exists(Path.Combine(d, ".uninstall")))) {
+         try {
+            logger.LogInformation("Cleaning up uninstalled plugin: {PluginName}", Path.GetFileName(pluginDir));
+            Directory.Delete(pluginDir, true);
+         } catch (Exception ex) {
+            logger.LogError(ex, "Failed to delete {PluginDir}. It may be in use.", pluginDir);
+         }
+      }
+   }
+
+   private static void ApplyPendingUpdates(string folderPath, ILogger logger) {
       if (!Directory.Exists(folderPath)) return;
 
       foreach (string pluginDir in Directory.GetDirectories(folderPath)) {
@@ -37,10 +57,8 @@ public static class DynamicPluginLoader {
             try {
                logger.LogInformation("Found pending update for {PluginName}. Extracting {ZipName}...", Path.GetFileName(pluginDir), Path.GetFileName(zipPath));
                
-               // Extraction du zip dans le dossier actuel (overwrite true)
                using (ZipArchive archive = ZipFile.OpenRead(zipPath)) {
                   foreach (ZipArchiveEntry entry in archive.Entries) {
-                     // On s'assure de ne pas sortir du dossier cible (sécurité)
                      string destinationPath = Path.GetFullPath(Path.Combine(pluginDir, entry.FullName));
                      if (!destinationPath.StartsWith(Path.GetFullPath(pluginDir), StringComparison.OrdinalIgnoreCase)) {
                         continue;
@@ -55,7 +73,6 @@ public static class DynamicPluginLoader {
                   }
                }
 
-               // Suppression du zip après succès
                File.Delete(zipPath);
                logger.LogInformation("Update applied successfully for {PluginName}.", Path.GetFileName(pluginDir));
             } catch (Exception ex) {

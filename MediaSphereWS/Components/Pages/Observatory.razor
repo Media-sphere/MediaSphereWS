@@ -1,0 +1,240 @@
+@page "/observatory"
+@using MediaSphereWS.Models
+@using MediaSphereWS.Interfaces.Services
+@using MediaSphereCore.Plugins
+@using MediaSphereCore.Plugins.Sources
+@using MediaSphereCore.Plugins.Debriders
+@using MediaSphereCore.Services
+@inject IObservatoryService ObservatoryService
+@inject IEnumerable<ISourcePlugin> SourcePlugins
+@inject IEnumerable<IDebriderPlugin> DebriderPlugins
+@inject IPluginService PluginService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Observatory - MediaSphere</PageTitle>
+
+<Toast @ref="_toast" />
+
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 px-2">
+        <div>
+            <h2 class="text-2xl font-bold text-white flex items-center gap-3">
+                <i class="fa-solid fa-satellite-dish text-blue-500"></i>
+                Observatory
+            </h2>
+            <p class="text-gray-400 text-sm mt-1">Discover, deploy, and manage your probes across the media universe.</p>
+        </div>
+        
+        <div class="flex items-center gap-3">
+            @if (_restartRequired) {
+                <div class="flex items-center gap-4 bg-amber-900/20 border border-amber-500/30 p-3 rounded-lg animate-pulse">
+                    <span class="text-amber-400 text-sm font-bold">
+                        <i class="fa-solid fa-triangle-exclamation mr-2"></i>
+                        Restart Required
+                    </span>
+                    <button @onclick="RestartServer" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded transition-colors shadow-lg">
+                        Restart Now
+                    </button>
+                </div>
+            }
+            <button @onclick="() => LoadProbes()" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-bold rounded border border-gray-700 transition-colors flex items-center gap-2">
+                <i class="fa-solid fa-arrows-rotate @(_loading ? "animate-spin" : "")"></i>
+                Refresh Almanac
+            </button>
+        </div>
+    </div>
+
+    @if (_loading && _probes == null) {
+        <div class="flex flex-col items-center justify-center py-20 gap-4">
+            <div class="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-gray-400">Scanning the almanac...</p>
+        </div>
+    } else if (_probes == null || !_probes.Any()) {
+        <div class="py-20 text-center bg-gray-800/30 rounded-xl border border-gray-700/50">
+            <i class="fa-solid fa-user-astronaut text-6xl text-gray-700 mb-4"></i>
+            <p class="text-gray-400 text-lg">No probes detected.</p>
+            <p class="text-gray-500 text-sm mt-2">Check your Observatory URLs in Settings.</p>
+        </div>
+    } else {
+        <!-- Installed Probes Section -->
+        <div class="space-y-4">
+            <h3 class="text-xl font-bold text-white flex items-center gap-3 px-2">
+                <span class="w-1 h-6 bg-green-500 rounded-full"></span>
+                Active Probes
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach (var probe in _probes.Where(p => p.IsInstalled || (p.IsRestartPending && p.PendingAction != ProbePendingAction.Install)).OrderBy(p => p.Name)) {
+                    <ProbeCard Probe="@probe" OnUpdateClick="DownloadUpdate" OnConfigClick="OpenConfig" OnUninstallClick="UninstallProbe" OnCancelUninstallClick="CancelUninstall" />
+                }
+            </div>
+        </div>
+
+        <!-- Available Probes Section -->
+        <div class="space-y-4 mt-10">
+            <h3 class="text-xl font-bold text-white flex items-center gap-3 px-2">
+                <span class="w-1 h-6 bg-blue-500 rounded-full"></span>
+                Available Probes
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @{
+                    var available = _probes.Where(p => !p.IsInstalled && (!p.IsRestartPending || p.PendingAction == ProbePendingAction.Install)).OrderBy(p => p.Name).ToList();
+                    if (!available.Any()) {
+                        <div class="col-span-full py-10 text-center bg-gray-800/20 rounded-xl border border-gray-700/30 text-gray-500 text-sm italic">
+                            All known probes are currently active in orbit.
+                        </div>
+                    } else {
+                        @foreach (var probe in available) {
+                            <ProbeCard Probe="@probe" OnUpdateClick="DownloadUpdate" />
+                        }
+                    }
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Config Modal -->
+    @if (_selectedPlugin != null) {
+        <div class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[150] flex items-center justify-center p-4" @onclick="CloseConfig">
+            <div class="bg-gray-800 border border-gray-700 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden" @onclick:stopPropagation>
+                <div class="p-5 border-b border-gray-700 flex justify-between items-center bg-gray-900/50">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-blue-500/10 rounded-lg flex items-center justify-center text-blue-400">
+                            <i class="fa-solid fa-gear"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">@_selectedPlugin.Name Configuration</h3>
+                            <p class="text-xs text-gray-400">Modify the parameters of this probe.</p>
+                        </div>
+                    </div>
+                    <button @onclick="CloseConfig" class="text-gray-500 hover:text-white transition-colors">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+                
+                <div class="flex-grow overflow-y-auto p-6">
+                    <MediaSphereWS.Components.Settings.PluginConfigCard Plugin="@_selectedPlugin" />
+                </div>
+
+                <div class="p-4 bg-gray-900/50 border-t border-gray-700 flex justify-end gap-3">
+                    <button @onclick="CloseConfig" class="px-6 py-2 text-gray-400 hover:text-white text-sm font-bold transition-colors">
+                        Cancel
+                    </button>
+                    <button @onclick="SaveConfig" class="px-8 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-blue-900/20">
+                        Save Configuration
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Restarting Overlay -->
+    @if (_isRestarting) {
+        <div class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[200] flex items-center justify-center p-6">
+            <div class="bg-gray-800 border border-gray-700 rounded-3xl p-8 max-w-sm w-full text-center space-y-6 shadow-2xl">
+                <div class="w-20 h-20 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto text-blue-400 text-3xl animate-pulse">
+                    <i class="fa-solid fa-power-off"></i>
+                </div>
+                <div class="space-y-2">
+                    <h3 class="text-2xl font-bold text-white">Restarting Server</h3>
+                    <p class="text-gray-400 text-sm">MediaSphere is shutting down to apply updates. Please wait a moment before refreshing.</p>
+                </div>
+                <div class="text-4xl font-mono font-bold text-blue-500">
+                    @_countdown
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<ProbeInfo>? _probes;
+    private bool _loading = true;
+    private bool _restartRequired = false;
+    private bool _isRestarting = false;
+    private int _countdown = 5;
+    private IPlugin? _selectedPlugin;
+    private Toast? _toast;
+
+    protected override async Task OnInitializedAsync() {
+        await LoadProbes(silent: true);
+    }
+
+    private async Task LoadProbes(bool silent = false) {
+        _loading = true;
+        StateHasChanged();
+        try {
+            _probes = await ObservatoryService.GetAvailableProbesAsync();
+            _restartRequired = _probes.Any(p => p.IsRestartPending);
+            if (!silent) _toast?.ShowToast("Almanac refreshed successfully!");
+        } catch (Exception ex) {
+            if (!silent) _toast?.ShowToast("Failed to refresh almanac.", isError: true);
+        } finally {
+            _loading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task DownloadUpdate(ProbeInfo probe) {
+        try {
+            await ObservatoryService.DownloadUpdateAsync(probe, probe.LatestVersion);
+            _restartRequired = true;
+            StateHasChanged();
+        } catch (Exception ex) {
+            _toast?.ShowToast("Failed to download update.", isError: true);
+        }
+    }
+
+    private async Task UninstallProbe(ProbeInfo probe) {
+        try {
+            await ObservatoryService.UninstallProbeAsync(probe);
+            _restartRequired = true;
+            StateHasChanged();
+        } catch (Exception ex) {
+            _toast?.ShowToast("Failed to mark probe for deletion.", isError: true);
+        }
+    }
+
+    private async Task CancelUninstall(ProbeInfo probe) {
+        try {
+            await ObservatoryService.CancelUninstallAsync(probe);
+            _restartRequired = _probes?.Any(p => p.IsRestartPending) ?? false;
+            StateHasChanged();
+        } catch (Exception ex) {
+            _toast?.ShowToast("Failed to cancel uninstallation.", isError: true);
+        }
+    }
+
+    private void OpenConfig(ProbeInfo probe) {
+        _selectedPlugin = GetAllLoadedPlugins().FirstOrDefault(p => p.GetType().Assembly.GetName().Name == probe.Id);
+    }
+
+    private void CloseConfig() {
+        _selectedPlugin = null;
+    }
+
+    private void SaveConfig() {
+        if (_selectedPlugin != null) {
+            PluginService.SaveConfig(_selectedPlugin);
+            _selectedPlugin = null;
+            _toast?.ShowToast("Configuration saved!");
+        }
+    }
+
+    private async Task RestartServer() {
+        _isRestarting = true;
+        StateHasChanged();
+        
+        while (_countdown > 0) {
+            await Task.Delay(1000);
+            _countdown--;
+            StateHasChanged();
+        }
+
+        ObservatoryService.RestartServer();
+    }
+
+    private IEnumerable<IPlugin> GetAllLoadedPlugins() {
+        return SourcePlugins.Cast<IPlugin>().Concat(DebriderPlugins.Cast<IPlugin>());
+    }
+}

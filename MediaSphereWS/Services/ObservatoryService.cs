@@ -4,86 +4,150 @@ using MediaSphereCore.Plugins.Debriders;
 using MediaSphereCore.Plugins;
 using System.Text.Json;
 using MediaSphereWS.Interfaces.Services;
+using MediaSphereCore.Services;
 
 namespace MediaSphereWS.Services;
 
 [RegisterSingleton]
-public class ObservatoryService(
-    ILogger<ObservatoryService> logger,
-    ISettingsService settingsService,
-    IHttpClientFactory httpClientFactory,
-    IEnumerable<ISourcePlugin> sourcePlugins,
-    IEnumerable<IDebriderPlugin> debriderPlugins,
-    IHostApplicationLifetime appLifetime) : IObservatoryService {
-   private readonly ILogger<ObservatoryService> _logger = logger;
-   private readonly ISettingsService _settingsService = settingsService;
-   private readonly IHttpClientFactory _httpClientFactory = httpClientFactory;
-   private readonly IEnumerable<ISourcePlugin> _sourcePlugins = sourcePlugins;
-   private readonly IEnumerable<IDebriderPlugin> _debriderPlugins = debriderPlugins;
-   private readonly IHostApplicationLifetime _appLifetime = appLifetime;
+public class ObservatoryService : IObservatoryService {
+   private readonly ILogger<ObservatoryService> _logger;
+   private readonly ISettingsService _settingsService;
+   private readonly IHttpClientFactory _httpClientFactory;
+   private readonly IEnumerable<ISourcePlugin> _sourcePlugins;
+   private readonly IEnumerable<IDebriderPlugin> _debriderPlugins;
+   private readonly IHostApplicationLifetime _appLifetime;
 
-   public void RestartServer() {
-      _logger.LogWarning("Shutdown requested via Observatory. Application will stop now.");
-      _appLifetime.StopApplication();
+   private List<ProbeInfo> _cachedProbes = [];
+   private readonly SemaphoreSlim _lock = new(1, 1);
+
+   public ObservatoryService(
+       ILogger<ObservatoryService> logger,
+       ISettingsService settingsService,
+       IHttpClientFactory httpClientFactory,
+       IEnumerable<ISourcePlugin> sourcePlugins,
+       IEnumerable<IDebriderPlugin> debriderPlugins,
+       IHostApplicationLifetime appLifetime,
+       IPluginTaskScheduler taskScheduler) {
+      _logger = logger;
+      _settingsService = settingsService;
+      _httpClientFactory = httpClientFactory;
+      _sourcePlugins = sourcePlugins;
+      _debriderPlugins = debriderPlugins;
+      _appLifetime = appLifetime;
+
+      // Planification de la mise à jour horaire
+      taskScheduler.ScheduleRecurring("ObservatoryAlmanacRefresh", TimeSpan.FromHours(1), async (ct) => {
+         await RefreshAlmanacAsync();
+      });
    }
 
+   public void RestartServer() => _appLifetime.StopApplication();
+
    public async Task<List<ProbeInfo>> GetAvailableProbesAsync() {
-      var allAvailableProbes = new List<ProbeInfo>();
+      if (_cachedProbes.Count == 0) {
+         await RefreshAlmanacAsync();
+      }
+      return _cachedProbes;
+   }
+
+   public async Task RefreshAlmanacAsync() {
+      await _lock.WaitAsync();
+      try {
+         var remoteProbes = await FetchAllRemoteProbesAsync();
+         _cachedProbes = SyncProbesWithLocalState(remoteProbes);
+      } finally {
+         _lock.Release();
+      }
+   }
+
+   private async Task<List<ProbeInfo>> FetchAllRemoteProbesAsync() {
+      var allProbes = new List<ProbeInfo>();
       using var client = _httpClientFactory.CreateClient();
 
-      foreach (var observatoryUrl in _settingsService.Settings.ObservatoryUrls) {
+      foreach (var url in _settingsService.Settings.ObservatoryUrls) {
          try {
-            var response = await client.GetAsync(observatoryUrl);
+            var response = await client.GetAsync(url);
             if (!response.IsSuccessStatusCode) continue;
 
-            string json = await response.Content.ReadAsStringAsync();
-            List<ProbeInfo>? probes = JsonSerializer.Deserialize<List<ProbeInfo>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            var probes = JsonSerializer.Deserialize<List<ProbeInfo>>(
+                await response.Content.ReadAsStringAsync(),
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
 
-            if (probes is null || probes.Count == 0) continue;
-            string baseUrl = observatoryUrl.Replace("/almanac.json", "");
+            if (probes is null) continue;
 
-            foreach (ProbeInfo? probe in probes) {
-               // Implicitly derive URLs
+            string baseUrl = url.Replace("/almanac.json", "");
+            foreach (var probe in probes) {
                probe.LogoUrl = $"{baseUrl}/probes/{probe.Type}/{probe.Id}/logo.png";
                foreach (var v in probe.Versions) {
                   v.DownloadUrl = $"{baseUrl}/probes/{probe.Type}/{probe.Id}/{v.Version}/{probe.Id}.zip";
                }
-
-               // Mark installation status
-               IPlugin? installed = GetAllLoadedPlugins().FirstOrDefault(p => p.GetType().Name == probe.Id);
-               if (installed is not null) {
-                  probe.IsInstalled = true;
-                  probe.InstalledVersion = installed.Version;
-               }
-
-               allAvailableProbes.Add(probe);
+               allProbes.Add(probe);
             }
          } catch (Exception ex) {
-            _logger.LogError(ex, "Failed to fetch almanac from {Url}", observatoryUrl);
+            _logger.LogError(ex, "Error fetching almanac from {Url}", url);
          }
       }
+      return allProbes;
+   }
 
-      return allAvailableProbes;
+   private List<ProbeInfo> SyncProbesWithLocalState(List<ProbeInfo> probes) {
+      var loadedPlugins = _sourcePlugins.Cast<IPlugin>().Concat(_debriderPlugins.Cast<IPlugin>()).ToList();
+
+      foreach (var probe in probes) {
+         // 1. État d'installation
+         var installed = loadedPlugins.FirstOrDefault(p => p.GetType().Assembly.GetName().Name == probe.Id);
+         if (installed != null) {
+            probe.IsInstalled = true;
+            probe.IsReady = installed.IsReady;
+            if (Version.TryParse(installed.Version, out var v)) {
+               probe.InstalledVersion = $"{v.Major}.{v.Minor}.{v.Build}";
+            }
+         }
+
+         // 2. État du disque (en attente de redémarrage)
+         string pluginDir = Path.Combine(AppContext.BaseDirectory, "Plugins", probe.Type, probe.Id);
+         if (Directory.Exists(pluginDir)) {
+            if (File.Exists(Path.Combine(pluginDir, ".uninstall"))) {
+               probe.IsRestartPending = true;
+               probe.PendingAction = ProbePendingAction.Uninstall;
+            } else if (Directory.GetFiles(pluginDir, "*.zip").Length != 0) {
+               probe.IsRestartPending = true;
+               probe.PendingAction = probe.IsInstalled ? ProbePendingAction.Update : ProbePendingAction.Install;
+            }
+         }
+      }
+      return probes;
+   }
+
+   public async Task UninstallProbeAsync(ProbeInfo probe) {
+      string targetDir = Path.Combine(AppContext.BaseDirectory, "Plugins", probe.Type, probe.Id);
+      if (!Directory.Exists(targetDir)) return;
+
+      await File.WriteAllTextAsync(Path.Combine(targetDir, ".uninstall"), "mark");
+
+      probe.IsRestartPending = true;
+      probe.PendingAction = ProbePendingAction.Uninstall;
+   }
+
+   public async Task CancelUninstallAsync(ProbeInfo probe) {
+      string path = Path.Combine(AppContext.BaseDirectory, "Plugins", probe.Type, probe.Id, ".uninstall");
+      if (File.Exists(path)) File.Delete(path);
+
+      probe.IsRestartPending = false;
+      probe.PendingAction = ProbePendingAction.None;
    }
 
    public async Task DownloadUpdateAsync(ProbeInfo probe, string version) {
-      ProbeVersion? versionInfo = probe.Versions.FirstOrDefault(v => v.Version == version) ??
-         throw new InvalidOperationException("Version not found in almanac.");
+      var vInfo = probe.Versions.FirstOrDefault(v => v.Version == version) ??
+         throw new InvalidOperationException("Version not found");
       string targetDir = Path.Combine(AppContext.BaseDirectory, "Plugins", probe.Type, probe.Id);
       Directory.CreateDirectory(targetDir);
 
-      string zipPath = Path.Combine(targetDir, $"{probe.Id}.zip");
+      using var client = _httpClientFactory.CreateClient();
+      var data = await client.GetByteArrayAsync(vInfo.DownloadUrl);
+      await File.WriteAllBytesAsync(Path.Combine(targetDir, $"{probe.Id}.zip"), data);
 
-      _logger.LogInformation("Downloading update for {ProbeId} v{Version} to {ZipPath}", probe.Id, version, zipPath);
-
-      using HttpClient client = _httpClientFactory.CreateClient();
-      byte[] data = await client.GetByteArrayAsync(versionInfo.DownloadUrl);
-      await File.WriteAllBytesAsync(zipPath, data);
-
-      _logger.LogInformation("Update for {ProbeId} downloaded successfully. Restart required to apply.", probe.Id);
-   }
-
-   private IEnumerable<IPlugin> GetAllLoadedPlugins() {
-      return _sourcePlugins.Cast<IPlugin>().Concat(_debriderPlugins.Cast<IPlugin>());
+      probe.IsRestartPending = true;
+      probe.PendingAction = probe.IsInstalled ? ProbePendingAction.Update : ProbePendingAction.Install;
    }
 }
