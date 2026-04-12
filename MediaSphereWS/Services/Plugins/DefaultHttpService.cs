@@ -4,7 +4,7 @@ using MediaSphereWS.Interfaces.Services;
 namespace MediaSphereWS.Services.Plugins;
 
 [RegisterSingleton]
-public class DefaultHttpService : IHttpService {
+public sealed class DefaultHttpService : IHttpService, IDisposable {
    private readonly HttpClient _client;
    private readonly ISettingsService _settingsService;
 
@@ -12,36 +12,28 @@ public class DefaultHttpService : IHttpService {
 
    public DefaultHttpService(ISettingsService settingsService) {
       _settingsService = settingsService;
-      _client = new HttpClient {
-         Timeout = TimeSpan.FromSeconds(30)
+      _client = new HttpClient(new UserAgentMessageHandler(settingsService)) {
+         Timeout = TimeSpan.FromSeconds(30),
       };
    }
 
-   /// <summary>
-   /// Met à jour le user-agent avant d'envoyer une requête
-   /// </summary>
-   private void EnsureUserAgent() {
-      _client.DefaultRequestHeaders.UserAgent.Clear();
-      _client.DefaultRequestHeaders.Add("User-Agent", _settingsService.Settings.UserAgent);
-   }
+   public async Task<HttpResponseMessage> GetAsync(string url) => await _client.GetAsync(url);
+   public async Task<HttpResponseMessage> GetAsync(Uri uri) => await _client.GetAsync(uri);
+   public async Task<byte[]> GetBytesAsync(string url) => await _client.GetByteArrayAsync(url);
+   public async Task<string> GetStringAsync(string url) => await _client.GetStringAsync(url);
 
-   public async Task<HttpResponseMessage> GetAsync(string url) {
-      EnsureUserAgent();
-      return await _client.GetAsync(url);
+   public void Dispose() {
+      _client?.Dispose();
    }
+}
 
-   public async Task<HttpResponseMessage> GetAsync(Uri uri) {
-      EnsureUserAgent();
-      return await _client.GetAsync(uri);
-   }
-
-   public async Task<byte[]> GetBytesAsync(string url) {
-      EnsureUserAgent();
-      return await _client.GetByteArrayAsync(url);
-   }
-
-   public async Task<string> GetStringAsync(string url) {
-      EnsureUserAgent();
-      return await _client.GetStringAsync(url);
+/// <summary>
+/// Garanti que le UserAgent est à jour pour chaque requête
+/// </summary>
+internal sealed class UserAgentMessageHandler(ISettingsService settingsService) : HttpClientHandler {
+   protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) {
+      request.Headers.UserAgent.Clear();
+      request.Headers.UserAgent.ParseAdd(settingsService.Settings.UserAgent);
+      return await base.SendAsync(request, cancellationToken);
    }
 }
