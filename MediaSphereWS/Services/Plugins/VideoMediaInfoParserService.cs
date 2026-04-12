@@ -9,11 +9,11 @@ namespace MediaSphereWS.Services;
 
 public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService {
    // Regex for quality
-   [GeneratedRegex(@"\b(4K|2160P?)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(4K|2160P?|ULTRA HD)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex Quality4KRegex();
    [GeneratedRegex(@"\b(FHD|1080P?)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex Quality1080pRegex();
-   [GeneratedRegex(@"\b(HD|720P|HDRIP?)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(HD|720P?|HDRIP)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex Quality720pRegex();
    [GeneratedRegex(@"\b(WEBRIP|DVDRIP|BDRIP)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex QualitySDRegex();
