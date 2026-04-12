@@ -1,12 +1,14 @@
 ﻿using System.Text.Json;
 
-namespace MediaSphereWS.Services.Plugins; 
+namespace MediaSphereWS.Services.Plugins;
+
+// TODO : Utiliser cette classe
 public class ConfigService {
    private static JsonSerializerOptions _jsonSerializerOptions = new JsonSerializerOptions { WriteIndented = true };
    private readonly string _configDirectory;
 
    public ConfigService(string basePath) {
-      _configDirectory = Path.Combine(basePath, "config");
+      _configDirectory = Path.Combine(basePath, "Configs");
       if (!Directory.Exists(_configDirectory))
          Directory.CreateDirectory(_configDirectory);
    }
