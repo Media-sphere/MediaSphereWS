@@ -18,6 +18,21 @@ public class ProbeInfo {
    public bool IsRestartPending { get; set; }
    public ProbePendingAction PendingAction { get; set; } = ProbePendingAction.None;
 
+   // Server context for compatibility
+   public string ServerVersion { get; set; } = string.Empty;
+
+   public bool IsCompatible {
+      get {
+         var latestVersionInfo = Versions.FirstOrDefault(v => v.Version == LatestVersion);
+         if (latestVersionInfo == null || string.IsNullOrEmpty(ServerVersion)) return true;
+
+         if (Version.TryParse(ServerVersion, out var vServer) && Version.TryParse(latestVersionInfo.MinServerVersion, out var vMin)) {
+            return vServer >= vMin;
+         }
+         return true;
+      }
+   }
+
    public bool HasUpdate {
       get {
          if (string.IsNullOrEmpty(InstalledVersion) || string.IsNullOrEmpty(LatestVersion)) return false;

@@ -24,12 +24,16 @@
 
         <!-- Status Badges -->
         <div class="absolute top-3 right-3 flex gap-2">
-            @if (Probe.IsRestartPending) {
+            @if (!Probe.IsCompatible) {
+                <span class="px-2 py-1 bg-red-500/20 text-red-400 text-[10px] font-bold uppercase tracking-wider rounded border border-red-500/30 shadow-lg">
+                    Not Compatible
+                </span>
+            } else if (Probe.IsRestartPending) {
                 <span class="px-2 py-1 @GetBadgeClasses() text-[10px] font-bold uppercase tracking-wider rounded border flex items-center gap-1.5 shadow-lg">
                     Restart Required
                 </span>
             } else if (Probe.IsInstalled) {
-                <span class="px-2 py-1 bg-green-500/20 text-green-400 text-[10px] font-bold uppercase tracking-wider rounded border border-green-500/30 flex items-center gap-1.5">
+                <span class="px-2 py-1 @(Probe.IsReady ? "bg-green-500/20 text-green-400 border-green-500/30" : "bg-red-500/20 text-red-400 border-red-500/30") text-[10px] font-bold uppercase tracking-wider rounded border flex items-center gap-1.5">
                     @if (Probe.IsReady) {
                         <span class="relative flex h-2 w-2">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
@@ -49,12 +53,12 @@
 
         @if (Probe.IsInstalled && !Probe.IsRestartPending) {
             <div class="absolute bottom-3 right-3 flex gap-2 z-20">
-                <button @onclick="() => OnConfigClick.InvokeAsync(Probe)" 
+                <button @onclick="() => OnConfigClick.InvokeAsync(Probe)"
                         title="Configure"
                         class="w-8 h-8 bg-gray-900/80 hover:bg-gray-700 text-gray-400 hover:text-white rounded-lg flex items-center justify-center transition-all border border-gray-700 shadow-lg">
                     <i class="fa-solid fa-gear"></i>
                 </button>
-                <button @onclick="HandleUninstall" 
+                <button @onclick="HandleUninstall"
                         title="Uninstall"
                         class="w-8 h-8 bg-red-900/20 hover:bg-red-600 text-red-500 hover:text-white rounded-lg flex items-center justify-center transition-all border border-red-900/30 shadow-lg">
                     <i class="fa-solid fa-trash-can"></i>
@@ -69,6 +73,17 @@
             <h3 class="text-white font-bold text-xl">@Probe.Name</h3>
             <p class="text-gray-400 text-sm mt-2 line-clamp-2 leading-relaxed">@Probe.Description</p>
         </div>
+
+        @if (!Probe.IsCompatible) {
+            var latestVersion = Probe.Versions.FirstOrDefault(v => v.Version == Probe.LatestVersion);
+            <div class="bg-red-900/20 border border-red-500/20 p-3 rounded-xl flex items-start gap-3">
+                <i class="fa-solid fa-triangle-exclamation text-red-400 mt-0.5"></i>
+                <p class="text-[11px] text-red-300 leading-tight">
+                    This version requires <strong>MediaSphere v@(latestVersion?.MinServerVersion)</strong> or higher.
+                    Your current version is <strong>v@(Probe.ServerVersion)</strong>.
+                </p>
+            </div>
+        }
 
         <div class="flex items-center justify-between text-xs pt-2 border-t border-gray-700/50">
             <div class="space-y-1">
@@ -101,13 +116,15 @@
             }
         } else if (Probe.HasUpdate) {
             <button @onclick="() => OnUpdateClick.InvokeAsync(Probe)"
-                    class="flex-grow py-2.5 bg-amber-600 hover:bg-amber-500 text-white text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-900/20">
+                    disabled="@(!Probe.IsCompatible)"
+                    class="flex-grow py-2.5 @(Probe.IsCompatible ? "bg-amber-600 hover:bg-amber-500" : "bg-gray-700 opacity-50 cursor-not-allowed") text-white text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-900/20">
                 <i class="fa-solid fa-cloud-arrow-down"></i>
                 Update Probe
             </button>
         } else if (!Probe.IsInstalled) {
             <button @onclick="() => OnUpdateClick.InvokeAsync(Probe)"
-                    class="flex-grow py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-blue-900/20">
+                    disabled="@(!Probe.IsCompatible)"
+                    class="flex-grow py-2.5 @(Probe.IsCompatible ? "bg-blue-600 hover:bg-blue-500" : "bg-gray-700 opacity-50 cursor-not-allowed") text-white text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-blue-900/20">
                 <i class="fa-solid fa-rocket"></i>
                 Deploy Probe
             </button>
@@ -134,6 +151,7 @@
     }
 
     private string GetStatusClasses() {
+        if (!Probe.IsCompatible) return "border-red-500/30";
         if (!Probe.IsRestartPending) return "hover:border-blue-500/50";
 
         return Probe.PendingAction switch {

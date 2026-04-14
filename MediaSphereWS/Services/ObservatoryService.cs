@@ -63,6 +63,9 @@ public class ObservatoryService : IObservatoryService {
       var allProbes = new List<ProbeInfo>();
       using var client = _httpClientFactory.CreateClient();
 
+      var serverVersion = typeof(ObservatoryService).Assembly.GetName().Version;
+      string serverVersionStr = serverVersion != null ? $"{serverVersion.Major}.{serverVersion.Minor}.{serverVersion.Build}" : "0.0.0";
+
       foreach (var url in _settingsService.Settings.ObservatoryUrls) {
          try {
             var response = await client.GetAsync(url);
@@ -76,6 +79,7 @@ public class ObservatoryService : IObservatoryService {
 
             string baseUrl = url.Replace("/almanac.json", "");
             foreach (var probe in probes) {
+               probe.ServerVersion = serverVersionStr;
                probe.LogoUrl = $"{baseUrl}/probes/{probe.Type}/{probe.Id}/logo.png";
                foreach (var v in probe.Versions) {
                   v.DownloadUrl = $"{baseUrl}/probes/{probe.Type}/{probe.Id}/{v.Version}/{probe.Id}.zip";
