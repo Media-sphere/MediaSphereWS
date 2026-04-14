@@ -13,12 +13,11 @@ using System.Reflection;
 
 namespace WawacitySourcePlugin;
 
-public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IHttpService http, IVideoMediaInfoParserService mediaInfoParserService, IPluginTaskScheduler taskScheduler) : ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<WawacityConfig> {
+public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IHttpService http, IVideoMediaInfoParserService mediaInfoParserService) : ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<WawacityConfig> {
    private readonly ILogger<Wawacity> _logger = logger;
    private readonly IPluginService _pluginService = pluginService;
    private readonly IHttpService _http = http;
    private readonly IVideoMediaInfoParserService _mediaInfoParserService = mediaInfoParserService;
-   private readonly IPluginTaskScheduler _taskScheduler = taskScheduler;
 
    public string Name => "Wawacity";
    public string? Description => GetType().Assembly.GetCustomAttribute<AssemblyDescriptionAttribute>()?.Description;
@@ -43,14 +42,14 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
          _logger.LogWarning("Wawacity plugin is not configured. Please provide a valid domain.");
          return;
       }
-      _taskScheduler.ScheduleRecurring($"{Name}_DomainCheck", TimeSpan.FromHours(6), async (ct) => {
-         await CheckDomainAsync();
+      _pluginService.ScheduleRecurring(this, "DomainCheck", TimeSpan.FromHours(6), async (ct) => {
+         await CheckDomainAsync(ct);
          _pluginService.SaveConfig(this);
       });
       return;
    }
 
-   private async Task CheckDomainAsync() {
+   private async Task CheckDomainAsync(CancellationToken ct) {
       try {
          // Use a fresh HttpClient to bypass potential DNS caching in the shared service
          using HttpClient client = new HttpClient(new SocketsHttpHandler {
@@ -61,7 +60,7 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
          // Set User Agent as Wawacity blocks default/empty agents
          client.DefaultRequestHeaders.Add("User-Agent", _http.UserAgent);
 
-         HttpResponseMessage response = await client.GetAsync(new Uri(Config.BaseUrl));
+         HttpResponseMessage response = await client.GetAsync(new Uri(Config.BaseUrl), ct);
          if (response.IsSuccessStatusCode) {
             string currentUrl = response.RequestMessage!.RequestUri!.ToString();
             // Normalize trailing slash

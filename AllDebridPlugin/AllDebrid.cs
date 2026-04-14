@@ -34,7 +34,6 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
    }
 
    public async Task InitializeAsync() {
-      _logger.LogInformation("Initializing AllDebrid plugin...");
       if (string.IsNullOrWhiteSpace(Config.ApiKey)) {
          _logger.LogWarning("AllDebrid plugin is not configured. Please provide an API key.");
          return;

@@ -4,7 +4,6 @@ using MediaSphereCore.Plugins.Debriders;
 using MediaSphereCore.Plugins;
 using System.Text.Json;
 using MediaSphereWS.Interfaces.Services;
-using MediaSphereCore.Services;
 
 namespace MediaSphereWS.Services;
 
@@ -27,7 +26,7 @@ public class ObservatoryService : IObservatoryService {
        IEnumerable<ISourcePlugin> sourcePlugins,
        IEnumerable<IDebriderPlugin> debriderPlugins,
        IHostApplicationLifetime appLifetime,
-       IPluginTaskScheduler taskScheduler) {
+       ITaskScheduler taskScheduler) {
       _logger = logger;
       _settingsService = settingsService;
       _httpClientFactory = httpClientFactory;
@@ -36,7 +35,7 @@ public class ObservatoryService : IObservatoryService {
       _appLifetime = appLifetime;
 
       // Planification de la mise à jour horaire
-      taskScheduler.ScheduleRecurring("ObservatoryAlmanacRefresh", TimeSpan.FromHours(1), async (ct) => {
+      taskScheduler.ScheduleRecurring("Observatory", "AlmanacRefresh", TimeSpan.FromHours(1), async (ct) => {
          await RefreshAlmanacAsync();
       });
    }

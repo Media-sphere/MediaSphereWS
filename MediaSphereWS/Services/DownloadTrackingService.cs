@@ -1,6 +1,4 @@
 using MediaSphereWS.Models;
-using MediaSphereWS.Infrastructure.Messaging;
-using Microsoft.AspNetCore.SignalR;
 using System.Collections.Concurrent;
 using MediaSphereWS.Interfaces.Services;
 
