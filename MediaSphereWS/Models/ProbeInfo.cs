@@ -7,7 +7,13 @@ public class ProbeInfo {
    public string Type { get; set; } = string.Empty; // "Sources" or "Debriders"
    public string LatestVersion { get; set; } = string.Empty;
    public List<ProbeVersion> Versions { get; set; } = [];
-   
+
+   // Always get the true latest version from the list
+   public string ActualLatestVersion => Versions
+      .Select(v => Version.TryParse(v.Version, out var ver) ? ver : new Version(0, 0))
+      .OrderByDescending(v => v)
+      .FirstOrDefault()?.ToString(3) ?? LatestVersion;
+
    // Derived properties for UI
    public string LogoUrl { get; set; } = string.Empty;
    public bool IsInstalled { get; set; }
@@ -23,7 +29,7 @@ public class ProbeInfo {
 
    public bool IsCompatible {
       get {
-         var latestVersionInfo = Versions.FirstOrDefault(v => v.Version == LatestVersion);
+         var latestVersionInfo = Versions.OrderByDescending(v => Version.TryParse(v.Version, out var ver) ? ver : new Version(0, 0)).FirstOrDefault();
          if (latestVersionInfo == null || string.IsNullOrEmpty(ServerVersion)) return true;
 
          if (Version.TryParse(ServerVersion, out var vServer) && Version.TryParse(latestVersionInfo.MinServerVersion, out var vMin)) {
@@ -35,16 +41,15 @@ public class ProbeInfo {
 
    public bool HasUpdate {
       get {
-         if (string.IsNullOrEmpty(InstalledVersion) || string.IsNullOrEmpty(LatestVersion)) return false;
+         if (string.IsNullOrEmpty(InstalledVersion)) return false;
+         var latest = ActualLatestVersion;
+         if (string.IsNullOrEmpty(latest)) return false;
 
-         if (Version.TryParse(InstalledVersion, out var vInstalled) && Version.TryParse(LatestVersion, out var vLatest)) {
-            // Normalisation : on compare les versions. vLatest > vInstalled signifie qu'une maj est requise.
-            // .NET considère que 1.0.0.0 est supérieur à 1.0.0 (car révision 0 > -1), 
-            // on va donc forcer la comparaison sur les composants présents.
+         if (Version.TryParse(InstalledVersion, out var vInstalled) && Version.TryParse(latest, out var vLatest)) {
             return vLatest > vInstalled;
          }
 
-         return InstalledVersion != LatestVersion;
+         return InstalledVersion != latest;
       }
    }
 }
