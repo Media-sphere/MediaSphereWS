@@ -178,7 +178,7 @@
 
     private async Task DownloadUpdate(ProbeInfo probe) {
         try {
-            await ObservatoryService.DownloadUpdateAsync(probe, probe.LatestVersion);
+            await ObservatoryService.DownloadUpdateAsync(probe, probe.LatestCompatibleVersion!.Version);
             _restartRequired = true;
             StateHasChanged();
         } catch (Exception) {

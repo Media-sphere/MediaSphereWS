@@ -94,12 +94,12 @@ public class ObservatoryService : IObservatoryService {
    }
 
    private List<ProbeInfo> SyncProbesWithLocalState(List<ProbeInfo> probes) {
-      var loadedPlugins = _sourcePlugins.Cast<IPlugin>().Concat(_debriderPlugins.Cast<IPlugin>()).ToList();
+      IEnumerable<IPlugin> loadedPlugins = _sourcePlugins.Cast<IPlugin>().Concat(_debriderPlugins.Cast<IPlugin>());
 
       foreach (var probe in probes) {
-         // 1. État d'installation
-         var installed = loadedPlugins.FirstOrDefault(p => p.GetType().Assembly.GetName().Name == probe.Id);
-         if (installed != null) {
+         // 1. Récupération des plugins installés
+         IPlugin? installed = loadedPlugins.FirstOrDefault(p => p.GetType().Assembly.GetName().Name == probe.Id);
+         if (installed is not null) {
             probe.IsInstalled = true;
             probe.IsReady = installed.IsReady;
             if (Version.TryParse(installed.Version, out var v)) {
@@ -107,7 +107,7 @@ public class ObservatoryService : IObservatoryService {
             }
          }
 
-         // 2. État du disque (en attente de redémarrage)
+         // 2. Récupération des états
          string pluginDir = Path.Combine(AppContext.BaseDirectory, "Plugins", probe.Type, probe.Id);
          if (Directory.Exists(pluginDir)) {
             if (File.Exists(Path.Combine(pluginDir, ".uninstall"))) {
@@ -116,6 +116,10 @@ public class ObservatoryService : IObservatoryService {
             } else if (Directory.GetFiles(pluginDir, "*.zip").Length != 0) {
                probe.IsRestartPending = true;
                probe.PendingAction = probe.IsInstalled ? ProbePendingAction.Update : ProbePendingAction.Install;
+            } else if (installed is null) {
+               // Le répertoire existe, pas de mise à jour/désinstallation en cours, mais le plugin n'est pas chargé
+               probe.IsInstalled = true;
+               probe.LoadError = true;
             }
          }
       }

@@ -1,6 +1,7 @@
 namespace MediaSphereWS.Models;
 
 public class ProbeInfo {
+   // --- Données brutes (JSON) ---
    public string Id { get; set; } = string.Empty;
    public string Name { get; set; } = string.Empty;
    public string Description { get; set; } = string.Empty;
@@ -8,50 +9,50 @@ public class ProbeInfo {
    public string LatestVersion { get; set; } = string.Empty;
    public List<ProbeVersion> Versions { get; set; } = [];
 
-   // Always get the true latest version from the list
-   public string ActualLatestVersion => Versions
-      .Select(v => Version.TryParse(v.Version, out var ver) ? ver : new Version(0, 0))
-      .OrderByDescending(v => v)
-      .FirstOrDefault()?.ToString(3) ?? LatestVersion;
-
-   // Derived properties for UI
+   // --- État et UI ---
    public string LogoUrl { get; set; } = string.Empty;
    public bool IsInstalled { get; set; }
    public string InstalledVersion { get; set; } = string.Empty;
    public bool IsReady { get; set; }
-
-   // Restart state
+   public bool LoadError { get; set; }
+   public string ServerVersion { get; set; } = string.Empty;
    public bool IsRestartPending { get; set; }
    public ProbePendingAction PendingAction { get; set; } = ProbePendingAction.None;
 
-   // Server context for compatibility
-   public string ServerVersion { get; set; } = string.Empty;
+   // --- Cache pour les versions locales/serveur ---
+   private Version? _parsedServerVersion;
+   private Version ParsedServerVersion => _parsedServerVersion ??= TryParseVersion(ServerVersion);
 
-   public bool IsCompatible {
-      get {
-         var latestVersionInfo = Versions.OrderByDescending(v => Version.TryParse(v.Version, out var ver) ? ver : new Version(0, 0)).FirstOrDefault();
-         if (latestVersionInfo == null || string.IsNullOrEmpty(ServerVersion)) return true;
+   private Version? _parsedInstalledVersion;
+   private Version ParsedInstalledVersion => _parsedInstalledVersion ??= TryParseVersion(InstalledVersion);
 
-         if (Version.TryParse(ServerVersion, out var vServer) && Version.TryParse(latestVersionInfo.MinServerVersion, out var vMin)) {
-            return vServer >= vMin;
-         }
-         return true;
-      }
-   }
+   // --- Logique métier ---
 
-   public bool HasUpdate {
-      get {
-         if (string.IsNullOrEmpty(InstalledVersion)) return false;
-         var latest = ActualLatestVersion;
-         if (string.IsNullOrEmpty(latest)) return false;
+   /// <summary>
+   /// Trouve la version la plus récente qui :
+   /// 1. N'est pas dépréciée
+   /// 2. Est compatible avec le serveur actuel
+   /// </summary>
+   public ProbeVersion? LatestCompatibleVersion => Versions
+       .Where(v => !v.Deprecated && ParsedServerVersion >= v.ParsedMinServer)
+       .OrderByDescending(v => v.ParsedVersion)
+       .FirstOrDefault();
 
-         if (Version.TryParse(InstalledVersion, out var vInstalled) && Version.TryParse(latest, out var vLatest)) {
-            return vLatest > vInstalled;
-         }
+   public bool IsCompatible => LatestCompatibleVersion != null;
 
-         return InstalledVersion != latest;
-      }
-   }
+   /// <summary>
+   /// Indique si une version compatible plus récente que celle installée existe.
+   /// </summary>
+   public bool HasUpdate => IsInstalled && LatestCompatibleVersion != null && LatestCompatibleVersion.ParsedVersion > ParsedInstalledVersion;
+
+   /// <summary>
+   /// Indique si la dernière version absolue est incompatible et qu'aucune 
+   /// mise à jour compatible n'est possible par rapport à la version installée.
+   /// </summary>
+   public bool HasIncompatibleUpdateOnly => LatestVersion != LatestCompatibleVersion?.Version && LatestCompatibleVersion?.Version == InstalledVersion;
+
+   private static Version TryParseVersion(string v) =>
+       Version.TryParse(v, out var result) ? result : new Version(0, 0);
 }
 
 public enum ProbePendingAction {
