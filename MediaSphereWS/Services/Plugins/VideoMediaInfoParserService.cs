@@ -13,7 +13,7 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
    private static partial Regex Quality4KRegex();
    [GeneratedRegex(@"\b(FHD|1080P?)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex Quality1080pRegex();
-   [GeneratedRegex(@"\b(HD|720P?|HDRIP)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(HD|720P?)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex Quality720pRegex();
    [GeneratedRegex(@"\b(WEBRIP|DVDRIP|BDRIP)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex QualitySDRegex();
@@ -71,7 +71,7 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
    [GeneratedRegex(@"\b(Episode|Part)\s*\d+\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex EpisodePartWordRegex();
 
-   [GeneratedRegex(@"\b(WEB-DL|WEBRIP|WEB|HDR|SDR|5\.1|7\.1|DV|BDRIP|BLURAY|BRRIP|HDDVD|DVD|DVDRIP|XVID|DIVX|H264|H265|X264|X265|HEVC|AAC|AC3|DTS|EAC3|FLAC|MP3|XVID|REMUX|DUBBED|SUBBED|PROPER|REPACK|RERIP|UNRATED|EXTENDED|DIRECTORS CUT|CR|FANSUB|FW)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(WEB-DL|WEBRIP|WEB|HDR|SDR|5\.1|7\.1|DV|BDRIP|BLURAY|BLU-RAY|BRRIP|HDLIGHT|HDRIP|HDDVD|DVD|DVDRIP|XVID|DIVX|H264|H265|X264|X265|HEVC|AAC|AC3|DTS|EAC3|FLAC|MP3|XVID|REMUX|DUBBED|SUBBED|PROPER|REPACK|RERIP|UNRATED|EXTENDED|DIRECTORS CUT|CR|FANSUB|FW)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex GenericVideoTagsRegex();
 
    [GeneratedRegex(@"\b(mkv|mp4|avi|srt)$", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
@@ -80,12 +80,12 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
    [GeneratedRegex(@"\s*[-_. ]\s*", RegexOptions.Compiled)]
    private static partial Regex LeftoverDelimitersRegex();
 
-   [GeneratedRegex(@"\s*[\[\(]\s*$", RegexOptions.Compiled)]
-   private static partial Regex TrailingOpeningBracketRegex();
-   [GeneratedRegex(@"\s+\d+$", RegexOptions.Compiled)]
-   private static partial Regex TrailingNumbersRegex();
-   [GeneratedRegex(@"\s*(\(|\[)[^)]*(\)|\])\s*$", RegexOptions.Compiled)]
-   private static partial Regex TrailingParenthesesBracketsRegex();
+   //[GeneratedRegex(@"\s*[\[\(]\s*$", RegexOptions.Compiled)]
+   //private static partial Regex TrailingOpeningBracketRegex();
+   //[GeneratedRegex(@"\s+\d+$", RegexOptions.Compiled)]
+   //private static partial Regex TrailingNumbersRegex();
+   //[GeneratedRegex(@"\s*(\(|\[)[^)]*(\)|\])\s*$", RegexOptions.Compiled)]
+   //private static partial Regex TrailingParenthesesBracketsRegex();
 
    public VideoMediaInfo ParseMediaTitle(string title, MediaType mediaType) {
       // Default value as per updated struct
