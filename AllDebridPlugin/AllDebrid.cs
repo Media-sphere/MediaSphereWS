@@ -30,7 +30,9 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
       _httpService = httpService;
       _client = new AllDebridNETClient(Config.Agent, Config.ApiKey);
       _retryPolicy = Policy.Handle<AllDebridException>(ex => ex.ErrorCode.Equals("REDIRECTOR_ERROR"))
-         .WaitAndRetryAsync(10, _ => TimeSpan.FromSeconds(5));
+         .WaitAndRetryAsync(retryCount: 10, _ => TimeSpan.FromSeconds(5), onRetry: (exception, timeSpan, retryCount, context) => {
+            //_logger.LogWarning("Retry {RetryCount}", retryCount);
+         });
    }
 
    public async Task InitializeAsync() {
@@ -129,7 +131,6 @@ public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, 
             _logger.LogInformation("Unlocking protected link: {Url}", link.Url);
             // ICI : On veut faire la politique de retry, uniquement sur le redirectorAsync car c'est le seul qui peux causer des soucis
             List<string> redirectorResult = await _retryPolicy.ExecuteAsync(async () => {
-               // TODO : Logger le nombre d'essaies
                return await _client.Links.RedirectorAsync(link.Url);
             });
 
