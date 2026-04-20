@@ -58,7 +58,10 @@ public class DownloadWorker(
          }
 
          filePath = Path.Combine(item.TargetPath, fileName);
-         using var downloader = new Downloader(item.Link.Url, filePath, _settingsService.Settings.Downloader);
+
+         // On clone les settings pour éviter que le downloader ne modifie les réglages globaux
+         DownloaderSettings downloadSettings = FastCloner.FastCloner.DeepClone(_settingsService.Settings.Downloader)!;
+         using Downloader downloader = new Downloader(item.Link.Url, filePath, downloadSettings);
 
          // On crééer notre TCS pour attendre la fin du download
          var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
