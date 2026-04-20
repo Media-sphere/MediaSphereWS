@@ -70,14 +70,14 @@
     </div>
 
     <!-- Content Section -->
-    <div class="p-5 flex-grow space-y-4">
-        <div>
+    <div class="p-5 flex-grow flex flex-col">
+        <div class="mb-4">
             <h3 class="text-white font-bold text-xl">@Probe.Name</h3>
             <p class="text-gray-400 text-sm mt-2 line-clamp-2 leading-relaxed">@Probe.Description</p>
         </div>
 
         @if (Probe.LoadError) {
-            <div class="bg-red-900/20 border border-red-500/20 p-3 rounded-xl flex items-start gap-3">
+            <div class="bg-red-900/20 border border-red-500/20 p-3 rounded-xl flex items-start gap-3 mb-4">
                 <i class="fa-solid fa-circle-exclamation text-red-400 mt-0.5"></i>
                 <p class="text-[11px] text-red-300 leading-tight">
                     This probe failed to load. This may be due to a corrupted installation or missing dependencies.
@@ -85,14 +85,14 @@
             </div>
         } else if (Probe.HasIncompatibleUpdateOnly) {
             var latestVer = Probe.Versions.FirstOrDefault(v => v.Version == Probe.LatestVersion);
-            <div class="bg-amber-900/20 border border-amber-500/20 p-3 rounded-xl flex items-start gap-3">
+            <div class="bg-amber-900/20 border border-amber-500/20 p-3 rounded-xl flex items-start gap-3 mb-4">
                 <i class="fa-solid fa-circle-info text-amber-400 mt-0.5"></i>
                 <p class="text-[11px] text-amber-300 leading-tight">
-                    Version <strong>v@Probe.LatestVersion</strong> is available but requires <strong>MediaSphere v@(latestVer?.MinServerVersion)</strong>.
+                    Version <strong>v@(Probe.LatestVersion)</strong> is available but requires <strong>MediaSphere v@(latestVer?.MinServerVersion)</strong>.
                 </p>
             </div>
         } else if (!Probe.IsInstalled && !Probe.IsCompatible) {
-            <div class="bg-red-900/20 border border-red-500/20 p-3 rounded-xl flex items-start gap-3">
+            <div class="bg-red-900/20 border border-red-500/20 p-3 rounded-xl flex items-start gap-3 mb-4">
                 <i class="fa-solid fa-triangle-exclamation text-red-400 mt-0.5"></i>
                 <p class="text-[11px] text-red-300 leading-tight">
                     No compatible version found for your server (v@Probe.ServerVersion).
@@ -100,16 +100,24 @@
             </div>
         }
 
-        <div class="flex items-center justify-between text-xs pt-2 border-t border-gray-700/50">
+        <div class="flex items-center justify-between text-xs pt-2 border-t border-gray-700/50 mt-auto">
             <div class="space-y-1">
-                <div class="text-gray-500 uppercase tracking-tighter font-bold text-[9px]">Target Version</div>
-                <div class="text-gray-300 font-mono">@(Probe.LatestCompatibleVersion?.Version ?? "None")</div>
+                <div class="text-gray-500 uppercase tracking-tighter font-bold text-[9px]">Latest version</div>
+                <div class="text-gray-300 font-mono flex items-center gap-2">
+                    @if (Probe.LatestCompatibleVersion != null && Probe.LatestVersion != Probe.LatestCompatibleVersion.Version) {
+                        <span class="line-through opacity-50">@Probe.LatestVersion</span>
+                        <i class="fa-solid fa-arrow-right-long text-[10px] opacity-70"></i>
+                        <span class="text-blue-400 font-bold">@Probe.LatestCompatibleVersion.Version</span>
+                    } else {
+                        <span>@Probe.LatestVersion</span>
+                    }
+                </div>
             </div>
             @if (Probe.IsInstalled || Probe.IsRestartPending) {
                 <div class="text-right space-y-1">
                     <div class="text-gray-500 uppercase tracking-tighter font-bold text-[9px]">Installed</div>
                     <div class="text-gray-300 font-mono @(Probe.HasUpdate ? "text-amber-400 font-bold" : "")">
-                        @(string.IsNullOrEmpty(Probe.InstalledVersion) ? "Pending" : Probe.InstalledVersion)
+                        @(string.IsNullOrEmpty(Probe.InstalledVersion) ? "Unknown" : Probe.InstalledVersion)
                     </div>
                 </div>
             }
@@ -129,6 +137,11 @@
                     <i class="fa-solid fa-rotate-left"></i>
                 </button>
             }
+        } else if (Probe.LoadError) {
+            <div class="flex-grow py-2.5 bg-red-900/20 text-red-400 text-xs font-bold rounded-xl flex items-center justify-center gap-2 border border-red-500/20">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                Load Failed
+            </div>
         } else if (Probe.HasUpdate) {
             <button @onclick="() => OnUpdateClick.InvokeAsync(Probe)"
                     class="flex-grow py-2.5 bg-amber-600 hover:bg-amber-500 text-white text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-900/20">
