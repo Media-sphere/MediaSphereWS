@@ -3,7 +3,7 @@
   "name": "AllDebrid",
   "description": "AllDebrid supports torrents, direct downloads, and protected links.",
   "type": "Debriders",
-  "version": "1.0.0",
-  "minServerVersion": "1.0.0",
+  "version": "1.0.1",
+  "minServerVersion": "1.1.",
   "deprecated": false
 }
