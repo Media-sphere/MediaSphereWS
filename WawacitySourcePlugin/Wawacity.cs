@@ -170,9 +170,8 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
          HtmlDocument doc = HtmlHelper.LoadDocument(html);
          HtmlNode? synopsisNode = doc.DocumentNode.SelectSingleNode("//*[@id=\"detail-page\"]/div[3]/div[2]/p[1]");
          media.Description = WebUtility.HtmlDecode(synopsisNode?.InnerText.Trim());
-         var links = ParseLinks(doc);
+         List<MediaLink> links = ParseLinks(doc);
          media.Links = links;
-
          return [media];
       } catch (Exception ex) {
          _logger.LogError(ex, "Error fetching details for {SourceId}", media.SourceId);

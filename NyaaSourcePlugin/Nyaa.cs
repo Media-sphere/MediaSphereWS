@@ -59,7 +59,7 @@ public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParse
       HtmlDocument doc = HtmlHelper.LoadDocument(htmlPage);
       HtmlNodeCollection rows = doc.DocumentNode.SelectNodes("//table[contains(@class,'torrent-list')]/tbody/tr");
 
-      if (rows == null)
+      if (rows is null)
          return [];
 
       limit = 100;

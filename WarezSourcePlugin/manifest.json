@@ -1,0 +1,9 @@
+{
+  "id": "WarezSourcePlugin",
+  "name": "Warez-Torrent",
+  "description": "General source for various content via torrent",
+  "type": "Sources",
+  "version": "1.0.0",
+  "minServerVersion": "1.1.3",
+  "deprecated": false
+}
