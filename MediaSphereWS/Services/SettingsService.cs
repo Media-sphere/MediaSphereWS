@@ -28,6 +28,12 @@ public class SettingsService : ISettingsService {
          var section = _configuration.GetSection(AppSettings.SectionName);
          if (section.Exists()) {
             _settings = section.Get<AppSettings>() ?? new AppSettings();
+            
+            // Deduplicate URLs to prevent issues with default values combined with loaded ones
+            _settings.ObservatoryUrls = _settings.ObservatoryUrls
+               .Where(url => !string.IsNullOrWhiteSpace(url))
+               .Distinct()
+               .ToList();
          }
       } catch (Exception ex) {
          _logger.LogError(ex, "Failed to load settings from configuration");

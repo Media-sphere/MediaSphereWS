@@ -66,7 +66,7 @@ public class ObservatoryService : IObservatoryService {
       var serverVersion = typeof(ObservatoryService).Assembly.GetName().Version;
       string serverVersionStr = serverVersion != null ? $"{serverVersion.Major}.{serverVersion.Minor}.{serverVersion.Build}" : "0.0.0";
 
-      foreach (var url in _settingsService.Settings.ObservatoryUrls) {
+      foreach (var url in _settingsService.Settings.ObservatoryUrls.Distinct()) {
          try {
             var response = await client.GetAsync(url);
             if (!response.IsSuccessStatusCode) continue;
@@ -79,6 +79,9 @@ public class ObservatoryService : IObservatoryService {
 
             string baseUrl = url.Replace("/almanac.json", "");
             foreach (var probe in probes) {
+               // Avoid adding the same probe ID multiple times (from different almanacs)
+               if (allProbes.Any(p => p.Id == probe.Id)) continue;
+
                probe.ServerVersion = serverVersionStr;
                probe.LogoUrl = $"{baseUrl}/probes/{probe.Type}/{probe.Id}/logo.png";
                foreach (var v in probe.Versions) {
