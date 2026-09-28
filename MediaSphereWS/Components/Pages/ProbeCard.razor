@@ -83,6 +83,29 @@
                     This probe failed to load. This may be due to a corrupted installation or missing dependencies.
                 </p>
             </div>
+        } else if (Probe.IsPluginDeprecated) {
+            <div class="bg-amber-900/20 border border-amber-500/30 p-3 rounded-xl flex items-start gap-3 mb-4">
+                <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-0.5"></i>
+                <p class="text-[11px] text-amber-300 leading-tight">
+                    @(Probe.IsInstalled 
+                        ? "This plugin is no longer maintained and has been deprecated. It is recommended to uninstall it." 
+                        : "This plugin is no longer maintained and is no longer available for deployment.")
+                </p>
+            </div>
+        } else if (Probe.IsInstalledVersionDeprecated) {
+            <div class="bg-amber-900/20 border border-amber-500/30 p-3 rounded-xl flex items-start gap-3 mb-4">
+                <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-0.5"></i>
+                <p class="text-[11px] text-amber-300 leading-tight">
+                    @if (Probe.HasUpdate) {
+                        <span>Your installed version (v@(Probe.InstalledVersion)) is deprecated. A newer version (v@(Probe.LatestCompatibleVersion?.Version)) is available — please update.</span>
+                    } else if (Probe.HasIncompatibleUpdateOnly) {
+                        var latestVer = Probe.Versions.FirstOrDefault(v => v.Version == Probe.LatestVersion);
+                        <span>Your installed version (v@(Probe.InstalledVersion)) is deprecated. Version <strong>v@(Probe.LatestVersion)</strong> is available but requires <strong>MediaSphere v@(latestVer?.MinServerVersion)</strong>.</span>
+                    } else {
+                        <span>Your installed version (v@(Probe.InstalledVersion)) is deprecated and no longer supported.</span>
+                    }
+                </p>
+            </div>
         } else if (Probe.HasIncompatibleUpdateOnly) {
             var latestVer = Probe.Versions.FirstOrDefault(v => v.Version == Probe.LatestVersion);
             <div class="bg-amber-900/20 border border-amber-500/20 p-3 rounded-xl flex items-start gap-3 mb-4">
@@ -148,6 +171,17 @@
                 <i class="fa-solid fa-cloud-arrow-down"></i>
                 Update Probe
             </button>
+        } else if (Probe.IsPluginDeprecated && !Probe.IsInstalled) {
+            <button disabled
+                    class="flex-grow py-2.5 bg-gray-700/40 text-gray-500 text-sm font-bold rounded-xl border border-gray-700/50 flex items-center justify-center gap-2 cursor-not-allowed">
+                <i class="fa-solid fa-ban"></i>
+                Deprecated
+            </button>
+        } else if (Probe.IsDeprecated && Probe.IsInstalled) {
+            <div class="flex-grow py-2.5 bg-amber-900/20 text-amber-400 text-xs font-bold rounded-xl flex items-center justify-center gap-2 border border-amber-500/20">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                Deprecated
+            </div>
         } else if (!Probe.IsInstalled) {
             <button @onclick="() => OnUpdateClick.InvokeAsync(Probe)"
                     disabled="@(!Probe.IsCompatible)"
@@ -179,6 +213,7 @@
 
     private string GetStatusClasses() {
         if (Probe.LoadError) return "border-red-500/30";
+        if (Probe.IsDeprecated) return "border-amber-500/30";
         if (!Probe.IsCompatible && !Probe.IsInstalled) return "border-red-500/30";
         if (!Probe.IsRestartPending) return "hover:border-blue-500/50";
 

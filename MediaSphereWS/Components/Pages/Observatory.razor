@@ -38,7 +38,7 @@
                     </button>
                 </div>
             }
-            <button @onclick="() => LoadProbes()" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-bold rounded border border-gray-700 transition-colors flex items-center gap-2">
+            <button @onclick="() => LoadProbes(forceRefresh: true)" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-bold rounded border border-gray-700 transition-colors flex items-center gap-2">
                 <i class="fa-solid fa-arrows-rotate @(_loading ? "animate-spin" : "")"></i>
                 Refresh Almanac
             </button>
@@ -161,10 +161,13 @@
         await LoadProbes(silent: true);
     }
 
-    private async Task LoadProbes(bool silent = false) {
+    private async Task LoadProbes(bool silent = false, bool forceRefresh = false) {
         _loading = true;
         StateHasChanged();
         try {
+            if (forceRefresh) {
+                await ObservatoryService.RefreshAlmanacAsync();
+            }
             _probes = await ObservatoryService.GetAvailableProbesAsync();
             _restartRequired = _probes.Any(p => p.IsRestartPending);
             if (!silent) _toast?.ShowToast("Almanac refreshed successfully!");
