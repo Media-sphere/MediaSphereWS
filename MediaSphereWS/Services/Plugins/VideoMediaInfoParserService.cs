@@ -1,4 +1,4 @@
-﻿using MediaSphereCore.Media.Video;
+using MediaSphereCore.Media.Video;
 using MediaSphereCore.Services;
 using System.Text.RegularExpressions;
 using MediaSphereCore.Enums;
@@ -21,7 +21,7 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
    // Regex for codec
    [GeneratedRegex(@"\b(h264|x264|h 264|x 264)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex H264CodecRegex();
-   [GeneratedRegex(@"\b(h265|x265|h 265|x 265|HVEC)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(h265|x265|h 265|x 265|HEVC)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex H265CodecRegex();
    [GeneratedRegex(@"\bAV1\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex AV1CodecRegex();
@@ -52,11 +52,17 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
    [GeneratedRegex(@"\b(19|20)\d{2}\b", RegexOptions.Compiled)]
    private static partial Regex YearRegex();
 
-   // Regex for season and episode
-   [GeneratedRegex(@"\bS?(\d{1,2})[EX](\d{1,4})V?(\d)?\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-   private static partial Regex SeasonEpisodeSxxExxRegex();
+   // Unified regex for season and episode (supports S01E04, 02x04, 03x05, s03x05, EP1180, Episode 1180, etc.)
+   [GeneratedRegex(@"(?:\bS?(\d{1,2})[EX]|\b(?:EPISODE|EP)\s*[-._ ]?|\bE(?=\d))(\d{1,4})V?(\d)?\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   private static partial Regex SeasonEpisodeRegex();
 
-   [GeneratedRegex(@"\b(Slay3R|TyHD|Tsundere-Raws)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(Season|S\d{1,2})\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   private static partial Regex SeasonWordRegex();
+
+   [GeneratedRegex(@"\b(Episode|Part)\s*\d+\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   private static partial Regex EpisodePartWordRegex();
+
+   [GeneratedRegex(@"\b(Slay3R|TyHD|Tsundere[-_ ]?Raws)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex SpecificReleaseGroupRegex();
 
    [GeneratedRegex(@"[._-]", RegexOptions.Compiled)]
@@ -65,27 +71,36 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
    [GeneratedRegex(@"\s+", RegexOptions.Compiled)]
    private static partial Regex MultipleSpacesRegex();
 
-   [GeneratedRegex(@"\b(Season|S\d{1,2})\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-   private static partial Regex SeasonWordRegex();
-
-   [GeneratedRegex(@"\b(Episode|Part)\s*\d+\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
-   private static partial Regex EpisodePartWordRegex();
-
-   [GeneratedRegex(@"\b(WEB-DL|WEBRIP|WEB|HDR|SDR|5\.1|7\.1|DV|BDRIP|BLURAY|BLU-RAY|BRRIP|HDLIGHT|HDRIP|HDDVD|DVD|DVDRIP|XVID|DIVX|H264|H265|X264|X265|HEVC|AAC|AC3|DTS|EAC3|FLAC|MP3|XVID|REMUX|DUBBED|SUBBED|PROPER|REPACK|RERIP|UNRATED|EXTENDED|DIRECTORS CUT|CR|FANSUB|FW)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(WEB-DL|WEBRIP|WEB|HDR|SDR|5\.1|7\.1|DV|BDRIP|BLURAY|BLU-RAY|BRRIP|HDLIGHT|HDRIP|HDDVD|DVD|DVDRIP|XVID|DIVX|H264|H265|X264|X265|HEVC|AAC|AC3|DTS|EAC3|FLAC|MP3|REMUX|DUBBED|SUBBED|PROPER|REPACK|RERIP|UNRATED|EXTENDED|DIRECTORS CUT|CR|FANSUB|FW)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex GenericVideoTagsRegex();
 
    [GeneratedRegex(@"\b(mkv|mp4|avi|srt)$", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex FileExtensionRegex();
 
-   [GeneratedRegex(@"\s*[-_. ]\s*", RegexOptions.Compiled)]
-   private static partial Regex LeftoverDelimitersRegex();
-
-   //[GeneratedRegex(@"\s*[\[\(]\s*$", RegexOptions.Compiled)]
-   //private static partial Regex TrailingOpeningBracketRegex();
-   //[GeneratedRegex(@"\s+\d+$", RegexOptions.Compiled)]
-   //private static partial Regex TrailingNumbersRegex();
-   //[GeneratedRegex(@"\s*(\(|\[)[^)]*(\)|\])\s*$", RegexOptions.Compiled)]
-   //private static partial Regex TrailingParenthesesBracketsRegex();
+   private static readonly Regex[] TitleEndingRegexes = [
+      SeasonEpisodeRegex(),
+      SeasonWordRegex(),
+      EpisodePartWordRegex(),
+      YearRegex(),
+      Quality4KRegex(),
+      Quality1080pRegex(),
+      Quality720pRegex(),
+      QualitySDRegex(),
+      H264CodecRegex(),
+      H265CodecRegex(),
+      AV1CodecRegex(),
+      TrueFrenchRegex(),
+      VFQRegex(),
+      VostfrRegex(),
+      VoRegex(),
+      MultiRegex(),
+      SubFrenchRegex(),
+      SubEngRegex(),
+      SubtitleTagRegex(),
+      GenericVideoTagsRegex(),
+      SpecificReleaseGroupRegex(),
+      FileExtensionRegex()
+   ];
 
    public VideoMediaInfo ParseMediaTitle(string title, MediaType mediaType) {
       // Default value as per updated struct
@@ -123,23 +138,23 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
          mediaInfo.Codec = VideoCodec.Unknown;
       }
 
-         // --- Parse Audio Languages ---
-         bool isTrueFrench = TrueFrenchRegex().IsMatch(normalizedTitle);
+      // --- Parse Audio Languages ---
+      bool isTrueFrench = TrueFrenchRegex().IsMatch(normalizedTitle);
       bool isVFQ = VFQRegex().IsMatch(normalizedTitle);
       bool isVF = VFRegex().IsMatch(normalizedTitle);
       bool isVostfr = VostfrRegex().IsMatch(normalizedTitle);
       bool isVo = VoRegex().IsMatch(normalizedTitle);
       bool isMulti = MultiRegex().IsMatch(normalizedTitle);
 
-      if (isTrueFrench) {
+      if (isTrueFrench && !mediaInfo.AudioLanguages.Contains(AudioLanguage.VFF)) {
          mediaInfo.AudioLanguages.Add(AudioLanguage.VFF);
       }
 
-      if (isVFQ) { 
+      if (isVFQ && !mediaInfo.AudioLanguages.Contains(AudioLanguage.VQF)) { 
          mediaInfo.AudioLanguages.Add(AudioLanguage.VQF);
       }
 
-      if (isVF) {
+      if (isVF && !mediaInfo.AudioLanguages.Contains(AudioLanguage.VF)) {
          mediaInfo.AudioLanguages.Add(AudioLanguage.VF);
       }
 
@@ -150,7 +165,7 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
             mediaInfo.Subtitles.Add(SubtitleLanguage.French);
       }
 
-      if (isVo) {
+      if (isVo && !mediaInfo.AudioLanguages.Contains(AudioLanguage.VO)) {
          mediaInfo.AudioLanguages.Add(AudioLanguage.VO);
       }
 
@@ -158,7 +173,7 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
          mediaInfo.IsMulti = true;
          if (!mediaInfo.AudioLanguages.Contains(AudioLanguage.VO))
             mediaInfo.AudioLanguages.Add(AudioLanguage.VO);
-         if (!isVF && !isVFQ && !isTrueFrench) { // Si aucune langue n'est présente alors on dit que c'est VF  (on sait pas quelle vf)
+         if (!isVF && !isVFQ && !isTrueFrench && !mediaInfo.AudioLanguages.Contains(AudioLanguage.VF)) { // Si aucune langue n'est présente alors on dit que c'est VF (on sait pas quelle vf)
             mediaInfo.AudioLanguages.Add(AudioLanguage.VF);
          }
          if (!mediaInfo.Subtitles.Contains(SubtitleLanguage.French))
@@ -183,50 +198,27 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
 
       // --- Parse Season and Episode (conditional on mediaType) ---
       if (mediaType == MediaType.Series || mediaType == MediaType.Episode || mediaType == MediaType.Anime) {
-         Match seasonEpisodeMatch = SeasonEpisodeSxxExxRegex().Match(normalizedTitle);
+         Match seasonEpisodeMatch = SeasonEpisodeRegex().Match(normalizedTitle);
          if (seasonEpisodeMatch.Success) {
-            if (int.TryParse(seasonEpisodeMatch.Groups[1].Value, out int season)) {
+            if (seasonEpisodeMatch.Groups[1].Success && int.TryParse(seasonEpisodeMatch.Groups[1].Value, out int season)) {
                mediaInfo.Season = season;
+            } else {
+               // Season is optional (e.g. anime like One Piece EP1180) -> default to season 1
+               mediaInfo.Season = 1;
             }
+
             if (int.TryParse(seasonEpisodeMatch.Groups[2].Value, out int episode)) {
                mediaInfo.Episode = episode;
             }
          }
       }
 
-      // --- Extract Title based on user's advice ---
+      // --- Extract Title based on metadata tags ---
       // The title starts at the beginning and ends when the first metadata tag is found.
       int titleEndIndex = title.Length;
       string tempRawTitle = title; 
 
-      // Regexes that mark the end of the title. Order matters.
-      List<Regex> titleEndingRegexes = [
-         SeasonEpisodeSxxExxRegex(),
-         SeasonWordRegex(),
-         EpisodePartWordRegex(),
-         YearRegex(),
-         Quality4KRegex(),
-         Quality1080pRegex(),
-         Quality720pRegex(),
-         QualitySDRegex(),
-         H264CodecRegex(),
-         H265CodecRegex(),
-         AV1CodecRegex(),
-         TrueFrenchRegex(),
-         VFQRegex(),
-         VostfrRegex(),
-         VoRegex(),
-         MultiRegex(),
-         SubFrenchRegex(),
-         SubEngRegex(),
-         SubtitleTagRegex(),
-         GenericVideoTagsRegex(),
-         SpecificReleaseGroupRegex(), 
-         // ReleaseGroupPatternRegex() is excluded because it's too aggressive and matches title words
-         FileExtensionRegex()
-      ];
-
-      foreach (Regex regex in titleEndingRegexes) {
+      foreach (Regex regex in TitleEndingRegexes) {
          Match match = regex.Match(tempRawTitle);
          if (match.Success && match.Index > 0 && match.Index < titleEndIndex) {
             titleEndIndex = match.Index;
@@ -236,18 +228,16 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
       // Smart backtrack: if the cut point is preceded by an opening bracket/parenthesis (possibly with spaces),
       // cut *before* that bracket instead.
       // Example: "Title [Tag]" -> Tag found at index X. We want to cut before '['.
-      
-      // Look backwards from titleEndIndex
       int backtrackIndex = titleEndIndex - 1;
       while (backtrackIndex >= 0 && char.IsWhiteSpace(title[backtrackIndex])) {
-          backtrackIndex--;
+         backtrackIndex--;
       }
 
       if (backtrackIndex >= 0) {
-          char c = title[backtrackIndex];
-          if (c == '[' || c == '(' || c == '{' || c == '-') {
-              titleEndIndex = backtrackIndex;
-          }
+         char c = title[backtrackIndex];
+         if (c == '[' || c == '(' || c == '{' || c == '-') {
+            titleEndIndex = backtrackIndex;
+         }
       }
 
       // Extract the title part
@@ -255,8 +245,6 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
 
       // Clean up common delimiters and multiple spaces within the extracted title
       extractedTitle = SeparatorToSpaceRegex().Replace(extractedTitle, " ");
-      extractedTitle = MultipleSpacesRegex().Replace(extractedTitle, " ");
-      extractedTitle = LeftoverDelimitersRegex().Replace(extractedTitle, " "); 
       extractedTitle = MultipleSpacesRegex().Replace(extractedTitle, " ");
 
       mediaInfo.Title = extractedTitle.Trim();

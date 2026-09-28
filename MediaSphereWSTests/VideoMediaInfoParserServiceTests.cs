@@ -39,7 +39,7 @@ public class VideoMediaInfoParserServiceTests {
    [InlineData("Scum of the Brave S01E04 VOSTFR 720p WEB x264 AAC -Tsundere-Raws (CR) (Yuusha no Kuzu) ", "Scum of the Brave", 1, 4, null, false, new[] { AudioLanguage.VO }, VideoQualityLevel.HD, new[] { SubtitleLanguage.French }, VideoCodec.H264)]
    [InlineData("To Your Eternity S03E16 MULTi 1080p WEB x264 AAC -Tsundere-Raws (CR) (VF, FRENCH, VOSTFR, Fumetsu no Anata e Season 3, To Your Eternity Season 3)", "To Your Eternity", 3, 16, null, true, new[] { AudioLanguage.VO, AudioLanguage.VF }, VideoQualityLevel.FHD, new[] { SubtitleLanguage.French, SubtitleLanguage.English }, VideoCodec.H264)]
    [InlineData("Tis Time for Torture, Princess 02x04 VOSTFR 1080p WEB x264 AAC -Tsundere-Raws (CR)", "Tis Time for Torture, Princess", 2, 4, null, false, new[] { AudioLanguage.VO }, VideoQualityLevel.FHD, new[] { SubtitleLanguage.French }, VideoCodec.H264)]
-
+   [InlineData("One Piece EP1180 SUBFRENCH 1080p CR WEB-DL AAC2.0 x264-Tsundere-Raws (VOSTFR)", "One Piece",1,1180,null,false, new[] { AudioLanguage.VO }, VideoQualityLevel.FHD, new[] { SubtitleLanguage.French }, VideoCodec.H264)]
    public void ParseEpisodeMediaTitle_ShouldParseInfos(string rawTitle, string expectedTitle, int expectedSeasonNumber, int expectedEpisodeNumber, int? expectedYear, bool isMulti, ICollection<AudioLanguage> audioLanguages, VideoQualityLevel expectedQuality, ICollection<SubtitleLanguage> expectedSubs, VideoCodec expectedCodec) {
       // Act   
       var result = _parser.ParseMediaTitle(rawTitle, MediaType.Episode);
