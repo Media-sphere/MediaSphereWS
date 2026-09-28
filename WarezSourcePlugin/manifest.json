@@ -5,5 +5,5 @@
   "type": "Sources",
   "version": "1.0.0",
   "minServerVersion": "1.1.3",
-  "deprecated": false
+  "deprecated": true
 }
