@@ -87,11 +87,11 @@ def sync():
         
         # Check if version already exists
         probe_entry = next((p for p in almanac if p["id"] == probe_id), None)
-        version_exists = False
+        version_entry = None
         if probe_entry:
-            version_exists = any(v["version"] == version for v in probe_entry["versions"])
+            version_entry = next((v for v in probe_entry["versions"] if v["version"] == version), None)
         
-        if not version_exists:
+        if not version_entry:
             print(f"New version detected for {probe_id}: {version}")
             
             if not build_probe(probe_dir):
@@ -145,7 +145,31 @@ def sync():
             
             updated = True
         else:
-            print(f"{probe_id} version {version} already exists. Skipping.")
+            # Version already exists: update metadata if changed in manifest
+            metadata_changed = False
+            new_deprecated = manifest.get("deprecated", False)
+            if version_entry.get("deprecated", False) != new_deprecated:
+                print(f"Updating 'deprecated' for {probe_id} v{version}: {version_entry.get('deprecated', False)} -> {new_deprecated}")
+                version_entry["deprecated"] = new_deprecated
+                metadata_changed = True
+
+            new_min_server = manifest.get("minServerVersion")
+            if new_min_server and version_entry.get("minServerVersion") != new_min_server:
+                print(f"Updating 'minServerVersion' for {probe_id} v{version}: {version_entry.get('minServerVersion')} -> {new_min_server}")
+                version_entry["minServerVersion"] = new_min_server
+                metadata_changed = True
+
+            for field in ["name", "description", "type"]:
+                if field in manifest and probe_entry.get(field) != manifest[field]:
+                    print(f"Updating '{field}' for {probe_id}: '{probe_entry.get(field)}' -> '{manifest[field]}'")
+                    probe_entry[field] = manifest[field]
+                    metadata_changed = True
+
+            if metadata_changed:
+                print(f"Metadata updated for {probe_id} v{version}.")
+                updated = True
+            else:
+                print(f"{probe_id} version {version} already up to date. Skipping.")
 
     if updated:
         with open(ALMANAC_FILE, 'w') as f:
