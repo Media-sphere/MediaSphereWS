@@ -8,18 +8,12 @@ using MediaSphereCore.Plugins;
 using MediaSphereCore.Plugins.Sources;
 using MediaSphereCore.Services;
 using System.Net;
-using System.Reflection;
 
 namespace NyaaSourcePlugin;
 
-public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParserService) : ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<NyaaConfig> {
+public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParserService) : PluginBase, ISourcePlugin, IConfigurablePlugin<NyaaConfig> {
    private readonly IHttpService _http = http;
    private readonly IVideoMediaInfoParserService _mediaInfoParserService = mediaInfoParserService;
-
-   public string Name => "Nyaa.si";
-   public string? Description => GetType().Assembly.GetCustomAttribute<AssemblyDescriptionAttribute>()?.Description;
-   public string Version => GetType().Assembly.GetName().Version?.ToString()!;
-   public bool IsReady => true;
    public NyaaConfig Config { get; set; } = new NyaaConfig();
    public bool CanGetLatests(MediaType mediaType) => true;
    public bool CanSearch(MediaType mediaType) => true;
@@ -29,10 +23,6 @@ public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParse
       yield return MediaType.Music;
       yield return MediaType.Video;
       yield return MediaType.Software;
-   }
-
-   public Task InitializeAsync() {
-      return Task.CompletedTask;
    }
 
    public async Task<IEnumerable<MediaBase>> GetLatestsAsync(MediaType type, string? subcatorie = null) {

@@ -1,5 +1,4 @@
-﻿using System.Reflection;
-using AllDebridNET;
+﻿using AllDebridNET;
 using MediaSphereCore.Links;
 using MediaSphereCore.Media;
 using MediaSphereCore.Media.Video;
@@ -12,13 +11,8 @@ using Polly.Retry;
 
 namespace AllDebridPlugin;
 
-public class AllDebrid : IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, IAsyncInitializable {
-   public string Name => "AllDebrid";
-   public string? Description => GetType().Assembly.GetCustomAttribute<AssemblyDescriptionAttribute>()?.Description;
-   public string Version => GetType().Assembly.GetName().Version?.ToString()!;
-   public bool IsReady { get; private set; } = false;
+public class AllDebrid : PluginBase, IDebriderPlugin, IConfigurablePlugin<AllDebridConfig>, IAsyncInitializable {
    public AllDebridConfig Config { get; set; } = new AllDebridConfig();
-
    private readonly ILogger<AllDebrid> _logger;
    private readonly IHttpService _httpService;
    private AllDebridNETClient _client;

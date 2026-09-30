@@ -54,6 +54,11 @@
         @if (Probe.IsInstalled && !Probe.IsRestartPending) {
             <div class="absolute bottom-3 right-3 flex gap-2 z-20">
                 @if (!Probe.LoadError) {
+                    <button @onclick="() => OnRestartClick.InvokeAsync(Probe)"
+                            title="Restart probe"
+                            class="w-8 h-8 bg-gray-900/80 hover:bg-gray-700 text-gray-400 hover:text-white rounded-lg flex items-center justify-center transition-all border border-gray-700 shadow-lg">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </button>
                     <button @onclick="() => OnConfigClick.InvokeAsync(Probe)"
                             title="Configure"
                             class="w-8 h-8 bg-gray-900/80 hover:bg-gray-700 text-gray-400 hover:text-white rounded-lg flex items-center justify-center transition-all border border-gray-700 shadow-lg">
@@ -154,12 +159,10 @@
                 <i class="fa-solid fa-clock-rotate-left"></i>
                 @GetPendingActionLabel()
             </div>
-            @if (Probe.PendingAction == ProbePendingAction.Uninstall) {
-                <button @onclick="HandleCancelUninstall" title="Cancel uninstallation"
-                        class="px-4 py-2.5 bg-gray-700 hover:bg-gray-600 text-white rounded-xl transition-colors border border-gray-600">
-                    <i class="fa-solid fa-rotate-left"></i>
-                </button>
-            }
+            <button @onclick="HandleCancelPendingAction" title="Cancel pending action"
+                    class="px-4 py-2.5 bg-gray-700 hover:bg-gray-600 text-white rounded-xl transition-colors border border-gray-600">
+                <i class="fa-solid fa-rotate-left"></i>
+            </button>
         } else if (Probe.LoadError) {
             <div class="flex-grow py-2.5 bg-red-900/20 text-red-400 text-xs font-bold rounded-xl flex items-center justify-center gap-2 border border-red-500/20">
                 <i class="fa-solid fa-circle-exclamation"></i>
@@ -203,7 +206,8 @@
     [Parameter] public EventCallback<ProbeInfo> OnUpdateClick { get; set; }
     [Parameter] public EventCallback<ProbeInfo> OnConfigClick { get; set; }
     [Parameter] public EventCallback<ProbeInfo> OnUninstallClick { get; set; }
-    [Parameter] public EventCallback<ProbeInfo> OnCancelUninstallClick { get; set; }
+    [Parameter] public EventCallback<ProbeInfo> OnRestartClick { get; set; }
+    [Parameter] public EventCallback<ProbeInfo> OnCancelPendingActionClick { get; set; }
 
     private bool _imageError = false;
 
@@ -245,8 +249,8 @@
         await OnUninstallClick.InvokeAsync(Probe);
     }
 
-    private async Task HandleCancelUninstall() {
-        await OnCancelUninstallClick.InvokeAsync(Probe);
+    private async Task HandleCancelPendingAction() {
+        await OnCancelPendingActionClick.InvokeAsync(Probe);
     }
 
     private string GetPendingActionLabel() {

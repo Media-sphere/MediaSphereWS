@@ -4,6 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <AssemblyTitle>Wawacity</AssemblyTitle>
     <Version>1.0.3</Version>
     <Description>General source for various content via direct download using Wawacity.</Description>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>

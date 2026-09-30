@@ -1,5 +1,6 @@
 using MediaSphereWS.Components;
 using MediaSphereWS.Infrastructure;
+using MediaSphereWS.Interfaces.Services;
 using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -24,5 +25,10 @@ app.UseAntiforgery();
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
+
+// Permet de lancer le chargement des plugins
+app.Services.GetRequiredService<IPluginLifecycleService>();
+// Lance la tâche de mise à jour de l'almanac
+app.Services.GetRequiredService<IObservatoryService>();
 
 await app.RunAsync();

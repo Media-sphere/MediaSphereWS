@@ -2,14 +2,13 @@
 @using MediaSphereWS.Models
 @using MediaSphereWS.Interfaces.Services
 @using MediaSphereCore.Plugins
-@using MediaSphereCore.Plugins.Sources
-@using MediaSphereCore.Plugins.Debriders
 @using MediaSphereCore.Services
 @inject IObservatoryService ObservatoryService
-@inject IEnumerable<ISourcePlugin> SourcePlugins
-@inject IEnumerable<IDebriderPlugin> DebriderPlugins
+@inject IPluginLifecycleService PluginLifecycleService
+@inject IEnumerable<IPlugin> LoadedPlugins
 @inject IPluginService PluginService
 @inject NavigationManager NavigationManager
+@implements IDisposable
 
 <PageTitle>Observatory - MediaSphere</PageTitle>
 
@@ -65,7 +64,7 @@
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach (var probe in _probes.Where(p => p.IsInstalled || (p.IsRestartPending && p.PendingAction != ProbePendingAction.Install)).OrderBy(p => p.Name)) {
-                    <ProbeCard Probe="@probe" OnUpdateClick="DownloadUpdate" OnConfigClick="OpenConfig" OnUninstallClick="UninstallProbe" OnCancelUninstallClick="CancelUninstall" />
+                    <ProbeCard @key="probe.Id" Probe="@probe" OnUpdateClick="DownloadUpdate" OnConfigClick="OpenConfig" OnRestartClick="RestartProbe" OnUninstallClick="UninstallProbe" OnCancelPendingActionClick="CancelPendingAction" />
                 }
             </div>
         </div>
@@ -85,7 +84,7 @@
                         </div>
                     } else {
                         @foreach (var probe in available) {
-                            <ProbeCard Probe="@probe" OnUpdateClick="DownloadUpdate" />
+                            <ProbeCard @key="probe.Id" Probe="@probe" OnUpdateClick="DownloadUpdate" OnCancelPendingActionClick="CancelPendingAction" />
                         }
                     }
                 }
@@ -158,7 +157,19 @@
     private Toast? _toast;
 
     protected override async Task OnInitializedAsync() {
+        PluginLifecycleService.OnPluginStatusChanged += OnPluginStatusChangedHandler;
         await LoadProbes(silent: true);
+    }
+
+    private async void OnPluginStatusChangedHandler(IPlugin plugin) {
+        await InvokeAsync(async () => {
+            _probes = await ObservatoryService.GetAvailableProbesAsync();
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose() {
+        PluginLifecycleService.OnPluginStatusChanged -= OnPluginStatusChangedHandler;
     }
 
     private async Task LoadProbes(bool silent = false, bool forceRefresh = false) {
@@ -180,12 +191,17 @@
     }
 
     private async Task DownloadUpdate(ProbeInfo probe) {
+        if (probe.LatestCompatibleVersion == null) {
+            _toast?.ShowToast("No compatible version found for your server.", isError: true);
+            return;
+        }
         try {
-            await ObservatoryService.DownloadUpdateAsync(probe, probe.LatestCompatibleVersion!.Version);
+            await ObservatoryService.DownloadUpdateAsync(probe, probe.LatestCompatibleVersion.Version);
             _restartRequired = true;
+            _toast?.ShowToast(probe.IsInstalled ? "Update downloaded, restart required." : "Probe downloaded, restart required.");
             StateHasChanged();
         } catch (Exception) {
-            _toast?.ShowToast("Failed to download update.", isError: true);
+            _toast?.ShowToast("Failed to download probe.", isError: true);
         }
     }
 
@@ -193,28 +209,44 @@
         try {
             await ObservatoryService.UninstallProbeAsync(probe);
             _restartRequired = true;
+            _toast?.ShowToast("Probe marked for uninstallation, restart required.");
             StateHasChanged();
         } catch (Exception) {
             _toast?.ShowToast("Failed to mark probe for deletion.", isError: true);
         }
     }
 
-    private async Task CancelUninstall(ProbeInfo probe) {
+    private async Task CancelPendingAction(ProbeInfo probe) {
         try {
-            await ObservatoryService.CancelUninstallAsync(probe);
+            await ObservatoryService.CancelPendingActionAsync(probe);
             _restartRequired = _probes?.Any(p => p.IsRestartPending) ?? false;
+            _toast?.ShowToast("Pending action cancelled.");
             StateHasChanged();
         } catch (Exception) {
-            _toast?.ShowToast("Failed to cancel uninstallation.", isError: true);
+            _toast?.ShowToast("Failed to cancel pending action.", isError: true);
         }
     }
 
     private void OpenConfig(ProbeInfo probe) {
-        _selectedPlugin = GetAllLoadedPlugins().FirstOrDefault(p => p.GetType().Assembly.GetName().Name == probe.Id);
+        _selectedPlugin = LoadedPlugins.FirstOrDefault(p =>
+            string.Equals(p.GetType().Assembly.GetName().Name, probe.Id, StringComparison.OrdinalIgnoreCase));
+        if (_selectedPlugin == null) {
+            _toast?.ShowToast("This probe is not currently loaded or configurable.", isError: true);
+        }
     }
 
     private void CloseConfig() {
         _selectedPlugin = null;
+    }
+
+    private async Task RestartProbe(ProbeInfo probe) {
+        _toast?.ShowToast($"Restarting {probe.Name}...");
+        bool success = await PluginLifecycleService.RestartPluginAsync(probe.Id);
+        if (success) {
+            _toast?.ShowToast($"{probe.Name} restarted successfully!");
+        } else {
+            _toast?.ShowToast($"Failed to restart {probe.Name}.", isError: true);
+        }
     }
 
     private void SaveConfig() {
@@ -236,9 +268,5 @@
         }
 
         ObservatoryService.RestartServer();
-    }
-
-    private IEnumerable<IPlugin> GetAllLoadedPlugins() {
-        return SourcePlugins.Cast<IPlugin>().Concat(DebriderPlugins.Cast<IPlugin>());
     }
 }

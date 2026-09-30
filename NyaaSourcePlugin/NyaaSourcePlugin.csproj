@@ -4,7 +4,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.2</Version>
+    <AssemblyTitle>Nyaa.si</AssemblyTitle>
+    <Version>1.0.3</Version>
     <Description>Torrent source specialized in anime and Japanese media (Nyaa.si).</Description>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>

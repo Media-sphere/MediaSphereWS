@@ -124,12 +124,14 @@ public static class DynamicPluginLoader {
             // Chargement de l'assembly
             Assembly assembly = loader.LoadDefaultAssembly();
 
-            // Recherche des types implémentant l'interface (Garde ton code d'enregistrement final)
+            // Recherche du type concret qui implémente l'interface
             Type? pluginType = assembly.GetTypes()
                .FirstOrDefault(t => typeof(TInterface).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract);
 
             if (pluginType is not null) {
-               services.AddSingleton(typeof(TInterface), pluginType);
+               services.AddSingleton(pluginType);
+               services.AddSingleton(typeof(TInterface), sp => sp.GetRequiredService(pluginType));
+               services.AddSingleton(typeof(IPlugin), sp => sp.GetRequiredService(pluginType));
                logger.LogInformation("Registered {InterfaceName}: {PluginType} from {DllName}", typeof(TInterface).Name, pluginType.Name, Path.GetFileName(pluginLocation));
             } else {
                logger.LogWarning("No implementation of {InterfaceName} found in {DllName}.", typeof(TInterface).Name, Path.GetFileName(pluginLocation));

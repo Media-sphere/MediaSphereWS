@@ -1,4 +1,4 @@
-﻿using HtmlAgilityPack;
+using HtmlAgilityPack;
 using MediaSphereCore.Enums;
 using MediaSphereCore.Helpers;
 using MediaSphereCore.Links;
@@ -9,20 +9,14 @@ using MediaSphereCore.Plugins.Sources;
 using MediaSphereCore.Services;
 using Microsoft.Extensions.Logging;
 using System.Net;
-using System.Reflection;
 
 namespace WawacitySourcePlugin;
 
-public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IHttpService http, IVideoMediaInfoParserService mediaInfoParserService) : ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<WawacityConfig> {
+public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IHttpService http, IVideoMediaInfoParserService mediaInfoParserService) : PluginBase, ISourcePlugin, IAsyncInitializable, IConfigurablePlugin<WawacityConfig> {
    private readonly ILogger<Wawacity> _logger = logger;
    private readonly IPluginService _pluginService = pluginService;
    private readonly IHttpService _http = http;
    private readonly IVideoMediaInfoParserService _mediaInfoParserService = mediaInfoParserService;
-
-   public string Name => "Wawacity";
-   public string? Description => GetType().Assembly.GetCustomAttribute<AssemblyDescriptionAttribute>()?.Description;
-   public string Version => GetType().Assembly.GetName().Version?.ToString()!;
-   public bool IsReady { get; private set; } = false;
    public WawacityConfig Config { get; set; } = new WawacityConfig();
 
    public bool CanGetLatests(MediaType mediaType) => true;
