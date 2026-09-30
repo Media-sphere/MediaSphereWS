@@ -3,7 +3,7 @@
   "name": "Wawacity",
   "description": "General source for various content via direct download using Wawacity.",
   "type": "Sources",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "minServerVersion": "1.2.0",
   "deprecated": false
 }

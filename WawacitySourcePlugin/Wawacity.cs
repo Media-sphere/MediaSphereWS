@@ -77,21 +77,31 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
    public async Task<IEnumerable<MediaBase>> GetLatestsAsync(MediaType type, string? subcatorie = null) {
       string url = $"{Config.BaseUrl}?p={MapMediaTypeToFilterQueryStringKey(type)}&no-bluray";
       string html = await _http.GetStringAsync(url);
-      return ProcessResult(html, type);
+      HtmlDocument doc = HtmlHelper.LoadDocument(html);
+      return ProcessResult(doc, type);
    }
 
    public async Task<IEnumerable<MediaBase>> SearchAsync(string query, MediaType type, int limit = 20) {
       List<MediaBase> allResults = [];
       int effectiveLimit = limit == 20 ? 120 : limit;
+      int totalPages = 1;
 
-      for (int page = 1; page <= 5; page++) {
+      for (int page = 1; page <= totalPages && allResults.Count < effectiveLimit; page++) {
          string url = $"{Config.BaseUrl}?search={query}&p={MapMediaTypeToFilterQueryStringKey(type)}&page={page}";
          try {
             string html = await _http.GetStringAsync(url);
-            var results = ProcessResult(html, type, effectiveLimit - allResults.Count);
-            if (results.Count == 0) break;
-            allResults.AddRange(results);
-            if (allResults.Count >= effectiveLimit) break;
+            HtmlDocument doc = HtmlHelper.LoadDocument(html);
+            List<MediaBase> pageResults = ProcessResult(doc, type, effectiveLimit - allResults.Count);
+
+            if (!pageResults.Any()) {
+               break;
+            }
+
+            if (page == 1) {
+               totalPages = GetTotalPages(doc);
+            }
+
+            allResults.AddRange(pageResults);
          } catch (Exception ex) {
             _logger.LogError(ex, "Error searching Wawacity page {page} for {query}", page, query);
             break;
@@ -100,14 +110,28 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
       return allResults;
    }
 
+   private static int GetTotalPages(HtmlDocument doc) {
+      HtmlNode? paginationUl = doc.DocumentNode.SelectSingleNode(".//ul[normalize-space(@class)='pagination']");
+      if (paginationUl == null) return 1;
+
+      HtmlNodeCollection? aNodes = paginationUl.SelectNodes(".//a");
+      if (aNodes != null && aNodes.Count >= 3) {
+         // L'avant-dernier <a> est le numéro de la dernière page disponible
+         string text = WebUtility.HtmlDecode(aNodes[aNodes.Count - 2].InnerText.Trim());
+         if (int.TryParse(text, out int pages) && pages > 0) {
+            return pages;
+         }
+      }
+      return 1;
+   }
+
    private bool IsVideoType(MediaType mediaType) {
       return mediaType == MediaType.Movie || mediaType == MediaType.Series || mediaType == MediaType.Anime || mediaType == MediaType.Episode || mediaType == MediaType.Video;
    }
 
-   private List<MediaBase> ProcessResult(string htmlPage, MediaType mediaType, int limit = 20) {
-      HtmlDocument doc = HtmlHelper.LoadDocument(htmlPage);
-      HtmlNodeCollection? blocks = doc.DocumentNode.SelectNodes(".//*[contains(concat(\" \",normalize-space(@class),\" \"),\" wa-sub-block \")][contains(concat(\" \",normalize-space(@class),\" \"),\" wa-post-detail-item \")]");
+   private List<MediaBase> ProcessResult(HtmlDocument doc, MediaType mediaType, int limit = 20) {
       List<MediaBase> results = [];
+      HtmlNodeCollection? blocks = GetBlocks(doc);
       if (blocks == null) return results;
 
       foreach (var block in blocks.Take(limit)) {
@@ -142,6 +166,10 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
          results.Add(media);
       }
       return results;
+   }
+
+   private static HtmlNodeCollection? GetBlocks(HtmlDocument doc) {
+      return doc.DocumentNode.SelectNodes(".//*[contains(concat(\" \",normalize-space(@class),\" \"),\" wa-sub-block \")][contains(concat(\" \",normalize-space(@class),\" \"),\" wa-post-detail-item \")]");
    }
 
    private static string MapMediaTypeToFilterQueryStringKey(MediaType mediaType) {
