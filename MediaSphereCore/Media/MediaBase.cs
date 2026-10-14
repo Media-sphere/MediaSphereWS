@@ -1,4 +1,4 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 using MediaSphereCore.Enums;
 using MediaSphereCore.Links;
 using MediaSphereCore.Media.Video;
@@ -49,6 +49,11 @@ public abstract class MediaBase {
    /// Description ou synopsis du média.
    /// </summary>
    public string? Description { get; set; }
+
+   /// <summary>
+   /// Taille approximative du fichier (ex: "1.4 GiB", "700 Mo"), fournie à titre indicatif par la source.
+   /// </summary>
+   public string? Size { get; set; }
 
    /// <summary>
    /// Liens associés au média (directs, torrents...).
