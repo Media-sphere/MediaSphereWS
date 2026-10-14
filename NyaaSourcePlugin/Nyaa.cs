@@ -1,4 +1,4 @@
-﻿using HtmlAgilityPack;
+using HtmlAgilityPack;
 using MediaSphereCore.Enums;
 using MediaSphereCore.Helpers;
 using MediaSphereCore.Links;
@@ -47,7 +47,7 @@ public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParse
 
    private List<MediaBase> ProcessResult(string htmlPage, MediaType mediaType, int limit = 20) {
       HtmlDocument doc = HtmlHelper.LoadDocument(htmlPage);
-      HtmlNodeCollection rows = doc.DocumentNode.SelectNodes("//table[contains(@class,'torrent-list')]/tbody/tr");
+      HtmlNodeCollection? rows = doc.DocumentNode.SelectNodes("//table[contains(@class,'torrent-list')]/tbody/tr");
 
       if (rows is null)
          return [];
@@ -57,14 +57,14 @@ public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParse
       List<MediaBase> results = [];
       foreach (var row in rows.Take(limit)) {
          // Title is in the 2nd td, in an 'a' tag that is not for comments
-         HtmlNode titleNode = row.SelectSingleNode(".//td[2]/a[not(contains(@class, 'comments'))]");
+         HtmlNode? titleNode = row.SelectSingleNode(".//td[2]/a[not(contains(@class, 'comments'))]");
 
          // Links for magnet and torrent file
-         HtmlNode magnetNode = row.SelectSingleNode(".//a[contains(@href,'magnet')]");
-         HtmlNode torrentNode = row.SelectSingleNode(".//a[contains(@href,'.torrent')]");
+         HtmlNode? magnetNode = row.SelectSingleNode(".//a[contains(@href,'magnet')]");
+         HtmlNode? torrentNode = row.SelectSingleNode(".//a[contains(@href,'.torrent')]");
 
          // Size is in the 4th td
-         HtmlNode sizeNode = row.SelectSingleNode(".//td[4]");
+         HtmlNode? sizeNode = row.SelectSingleNode(".//td[4]");
 
          if (titleNode == null || magnetNode == null || torrentNode == null || sizeNode == null)
             continue;
@@ -86,18 +86,17 @@ public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParse
                   Codec = mediaInfo.Codec,
                   AudioLanguages = mediaInfo.AudioLanguages.ToList(),
                   Subtitles = mediaInfo.Subtitles.ToList(),
+                  Size = sizeNode.InnerText.Trim(),
                   Links = [
                      new MediaLink {
                         Url = magnetNode.GetAttributeValue("href", ""),
                         Protocol = LinkProtocol.Torrent,
-                        TorrentType = TorrentLinkType.Magnet,
-                        Size = sizeNode.InnerText.Trim()
+                        TorrentType = TorrentLinkType.Magnet
                      },
                      new MediaLink {
                         Url = torrentNode.GetAttributeValue("href", ""),
                         Protocol = LinkProtocol.Torrent,
-                        TorrentType = TorrentLinkType.TorrentFile,
-                        Size = sizeNode.InnerText.Trim()
+                        TorrentType = TorrentLinkType.TorrentFile
                      }
                   ]
                };
@@ -113,18 +112,17 @@ public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParse
                   Subtitles = mediaInfo.Subtitles.ToList(),
                   SeasonNumber = mediaInfo.Season ?? 0,
                   EpisodeNumber = mediaInfo.Episode ?? 0,
+                  Size = sizeNode.InnerText.Trim(),
                   Links = [
                      new MediaLink {
                         Url = magnetNode.GetAttributeValue("href", ""),
                         Protocol = LinkProtocol.Torrent,
-                        TorrentType = TorrentLinkType.Magnet,
-                        Size = sizeNode.InnerText.Trim()
+                        TorrentType = TorrentLinkType.Magnet
                      },
                      new MediaLink {
                         Url = torrentNode.GetAttributeValue("href", ""),
                         Protocol = LinkProtocol.Torrent,
-                        TorrentType = TorrentLinkType.TorrentFile,
-                        Size = sizeNode.InnerText.Trim()
+                        TorrentType = TorrentLinkType.TorrentFile
                      }
                    ]
                };

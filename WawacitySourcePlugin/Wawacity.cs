@@ -134,10 +134,10 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
       HtmlNodeCollection? blocks = GetBlocks(doc);
       if (blocks == null) return results;
 
-      foreach (var block in blocks.Take(limit)) {
-         HtmlNode titleNode = block.SelectSingleNode(".//*[contains(concat(\" \",normalize-space(@class),\" \"),\" wa-sub-block-title \")]/a");
-         HtmlNode imageNode = block.SelectSingleNode(".//img");
-         HtmlNode yearNode = block.SelectSingleNode(".//li[4]/b");
+      foreach (HtmlNode block in blocks.Take(limit)) {
+         HtmlNode? titleNode = block.SelectSingleNode(".//*[contains(concat(\" \",normalize-space(@class),\" \"),\" wa-sub-block-title \")]/a");
+         HtmlNode? imageNode = block.SelectSingleNode(".//img");
+         HtmlNode? yearNode = block.SelectSingleNode(".//li[4]/b");
 
          if (titleNode == null || imageNode == null) continue;
 
@@ -153,7 +153,7 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
                Title = mediaInfo.Title,
                Year = int.Parse(rawYear),
                SourceId = sourceId,
-               Image = $"{Config.BaseUrl}{imageNode.Attributes["src"].Value.TrimStart('/')}",
+               Image = $"{Config.BaseUrl}{imageNode.Attributes["src"]?.Value?.TrimStart('/')}",
                SourceName = Name,
                Quality = mediaInfo.Quality,
                AudioLanguages = mediaInfo.AudioLanguages.ToList(),
