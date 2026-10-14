@@ -132,7 +132,9 @@
             <div class="space-y-1">
                 <div class="text-gray-500 uppercase tracking-tighter font-bold text-[9px]">Latest version</div>
                 <div class="text-gray-300 font-mono flex items-center gap-2">
-                    @if (Probe.LatestCompatibleVersion != null && Probe.LatestVersion != Probe.LatestCompatibleVersion.Version) {
+                    @if (Probe.LatestCompatibleVersion != null 
+                        && Probe.LatestVersion != Probe.LatestCompatibleVersion.Version
+                        && Probe.InstalledVersion != Probe.LatestCompatibleVersion.Version) {
                         <span class="line-through opacity-50">@Probe.LatestVersion</span>
                         <i class="fa-solid fa-arrow-right-long text-[10px] opacity-70"></i>
                         <span class="text-blue-400 font-bold">@Probe.LatestCompatibleVersion.Version</span>
