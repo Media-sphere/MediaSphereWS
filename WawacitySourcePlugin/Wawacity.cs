@@ -135,7 +135,7 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
       if (blocks == null) return results;
 
       foreach (HtmlNode block in blocks.Take(limit)) {
-         HtmlNode? titleNode = block.SelectSingleNode(".//*[contains(concat(\" \",normalize-space(@class),\" \"),\" wa-sub-block-title \")]/a");
+         HtmlNode? titleNode = block.SelectSingleNode(".//*[contains(concat(' ',normalize-space(@class),' '),' wa-sub-block-title ')]/a");
          HtmlNode? imageNode = block.SelectSingleNode(".//img");
          HtmlNode? yearNode = block.SelectSingleNode(".//li[4]/b");
 
@@ -169,7 +169,7 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
    }
 
    private static HtmlNodeCollection? GetBlocks(HtmlDocument doc) {
-      return doc.DocumentNode.SelectNodes(".//*[contains(concat(\" \",normalize-space(@class),\" \"),\" wa-sub-block \")][contains(concat(\" \",normalize-space(@class),\" \"),\" wa-post-detail-item \")]");
+      return doc.DocumentNode.SelectNodes(".//*[contains(concat(' ',normalize-space(@class),' '),' wa-sub-block ')][contains(concat(' ',normalize-space(@class),' '),' wa-post-detail-item ')]");
    }
 
    private static string MapMediaTypeToFilterQueryStringKey(MediaType mediaType) {
@@ -190,10 +190,19 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
       try {
          string html = await _http.GetStringAsync(url);
          HtmlDocument doc = HtmlHelper.LoadDocument(html);
-         HtmlNode? synopsisNode = doc.DocumentNode.SelectSingleNode("//*[@id=\"detail-page\"]/div[3]/div[2]/p[1]");
+         HtmlNode? synopsisNode = doc.DocumentNode.SelectSingleNode("//*[@id='detail-page']/div[3]/div[2]/p[1]");
          media.Description = WebUtility.HtmlDecode(synopsisNode?.InnerText.Trim());
-         List<MediaLink> links = ParseLinks(doc);
-         media.Links = links;
+
+         HtmlNodeCollection? linkRows = doc.DocumentNode.SelectNodes("//table[@id='DDLLinks']//*[contains(@class,'link-row')]");
+         HtmlNode? sizeNode = linkRows?.FirstOrDefault()?.SelectSingleNode(".//td[3]");
+         if (sizeNode is not null) {
+            string size = WebUtility.HtmlDecode(sizeNode.InnerText.Trim()).Replace('\u00A0', ' ').Trim();
+            if (!string.IsNullOrEmpty(size)) {
+               media.Size = size;
+            }
+         }
+
+         media.Links = ParseLinks(linkRows);
          return [media];
       } catch (Exception ex) {
          _logger.LogError(ex, "Error fetching details for {SourceId}", media.SourceId);
@@ -201,12 +210,13 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
       }
    }
 
-   private List<MediaLink> ParseLinks(HtmlDocument doc) {
+   private static List<MediaLink> ParseLinks(HtmlNodeCollection? linkRows) {
+      if (linkRows is null) return [];
       List<MediaLink> results = [];
-      HtmlNodeCollection? linkNodes = doc.DocumentNode.SelectNodes("//table[@id=\"DDLLinks\"]//tr[position() > 1]//a");
-      if (linkNodes is not null) {
-         foreach (HtmlNode linkNode in linkNodes) {
-            string href = linkNode.GetAttributeValue("href", "");
+      foreach (HtmlNode row in linkRows) {
+         HtmlNode? linkNode = row.SelectSingleNode(".//a");
+         string href = linkNode?.GetAttributeValue("href", "") ?? "";
+         if (!string.IsNullOrWhiteSpace(href)) {
             results.Add(new MediaLink {
                Url = href,
                Protocol = LinkProtocol.Direct,
