@@ -38,7 +38,7 @@ public class SourcePluginService(IEnumerable<ISourcePlugin> sourcePlugins, IMedi
    }
 
    public async Task<IEnumerable<MediaBase>> GetMediaDetailsAsync(MediaBase media) {
-      var plugin = _sourcePlugins.FirstOrDefault(p => p.Name == media.SourceName);
+      ISourcePlugin? plugin = _sourcePlugins.FirstOrDefault(p => p.Name == media.SourceName);
       if (plugin == null || !plugin.IsReady) {
          return [media];
       }
