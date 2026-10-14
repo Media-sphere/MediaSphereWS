@@ -5,12 +5,14 @@ using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
 
+AppPaths.EnsureDirectoriesCreated();
+
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddHttpClient();
 builder.Services.AutoRegister();
 builder.Services.AddDataProtection()
-    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(AppContext.BaseDirectory, "Keys")))
+    .PersistKeysToFileSystem(new DirectoryInfo(AppPaths.KeysDir))
     .SetApplicationName("MediaSphere");
 builder.Services.Configure<HostOptions>(options => {
    options.ShutdownTimeout = TimeSpan.FromSeconds(5);

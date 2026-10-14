@@ -14,7 +14,7 @@ public static class DynamicPluginLoader {
    public static IServiceCollection AddDynamicPlugins(this IServiceCollection services) {
       using ILoggerFactory loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
       ILogger logger = loggerFactory.CreateLogger("DynamicPluginLoader");
-      string pluginsBase(string type) => Path.Combine(AppContext.BaseDirectory, "Plugins", type);
+      string pluginsBase(string type) => Path.Combine(AppPaths.PluginsDir, type);
       
       logger.LogInformation("Processing plugin maintenance...");
 

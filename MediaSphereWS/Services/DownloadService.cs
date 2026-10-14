@@ -1,7 +1,8 @@
-﻿using MediaSphereCore.Media;
+using MediaSphereCore.Media;
 using MediaSphereCore.Enums;
 using MediaSphereWS.Infrastructure.Messaging;
 using MediaSphereWS.Models;
+using MediaSphereWS.Infrastructure;
 using MediaSphereWS.Interfaces.Services;
 
 namespace MediaSphereWS.Services;
@@ -50,8 +51,7 @@ public class DownloadService(
    }
 
    private static string EnsureDownloadDirectory(MediaType type) {
-      string baseDir = Path.Combine(AppContext.BaseDirectory, "Medias");
-      string typeDir = Path.Combine(baseDir, type.ToString());
+      string typeDir = Path.Combine(AppPaths.MediasDir, type.ToString());
 
       if (!Directory.Exists(typeDir)) {
          Directory.CreateDirectory(typeDir);

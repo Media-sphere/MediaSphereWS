@@ -1,13 +1,14 @@
 using System.Text.Json;
 using MediaSphereCore.Plugins;
 using MediaSphereCore.Services;
+using MediaSphereWS.Infrastructure;
 
 namespace MediaSphereWS.Services.Plugins;
 
 [RegisterSingleton]
 public class PluginConfigService(ILogger<PluginConfigService> logger) : IPluginConfigService {
    private readonly ILogger<PluginConfigService> _logger = logger;
-   private readonly string _configsPath = Path.Combine(AppContext.BaseDirectory, "Configs");
+   private readonly string _configsPath = AppPaths.ConfigsDir;
    private static readonly JsonSerializerOptions _jsonOptions = new() { WriteIndented = true };
 
    public void SaveConfig(IPlugin plugin) {

@@ -177,7 +177,7 @@
         StateHasChanged();
         try {
             if (forceRefresh) {
-                await ObservatoryService.RefreshAlmanacAsync();
+                await ObservatoryService.RefreshAlmanacAsync(CancellationToken.None);
             }
             _probes = await ObservatoryService.GetAvailableProbesAsync();
             _restartRequired = _probes.Any(p => p.IsRestartPending);
