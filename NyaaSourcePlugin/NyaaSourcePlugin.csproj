@@ -22,7 +22,7 @@
     <ItemGroup>
       <PluginFiles Include="$(OutputPath)*.dll;$(OutputPath)*.deps.json" Exclude="$(OutputPath)MediaSphereCore.dll" />
     </ItemGroup>
-    <Copy SourceFiles="@(PluginFiles)" DestinationFolder="..\MediaSphereWS\bin\$(Configuration)\$(TargetFramework)\Plugins\Sources\$(MSBuildProjectName)" />
+    <Copy SourceFiles="@(PluginFiles)" DestinationFolder="..\MediaSphereWS\bin\$(Configuration)\$(TargetFramework)\Data\Plugins\Sources\$(MSBuildProjectName)" />
   </Target>
 
 </Project>
