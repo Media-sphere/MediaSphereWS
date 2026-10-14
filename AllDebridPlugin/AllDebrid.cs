@@ -1,4 +1,4 @@
-﻿using AllDebridNET;
+using AllDebridNET;
 using MediaSphereCore.Links;
 using MediaSphereCore.Media;
 using MediaSphereCore.Media.Video;
@@ -15,13 +15,15 @@ public class AllDebrid : PluginBase, IDebriderPlugin, IConfigurablePlugin<AllDeb
    public AllDebridConfig Config { get; set; } = new AllDebridConfig();
    private readonly ILogger<AllDebrid> _logger;
    private readonly IHttpService _httpService;
+   private readonly IPluginService _pluginService;
    private AllDebridNETClient _client;
    private readonly AsyncRetryPolicy _retryPolicy;
    private Hosts _supportedHosts = new();
 
-   public AllDebrid(ILogger<AllDebrid> logger, IHttpService httpService) {
+   public AllDebrid(ILogger<AllDebrid> logger, IHttpService httpService, IPluginService pluginService) {
       _logger = logger;
       _httpService = httpService;
+      _pluginService = pluginService;
       _client = new AllDebridNETClient(Config.Agent, Config.ApiKey);
       _retryPolicy = Policy.Handle<AllDebridException>(ex => ex.ErrorCode.Equals("REDIRECTOR_ERROR"))
          .WaitAndRetryAsync(retryCount: 10, _ => TimeSpan.FromSeconds(5), onRetry: (exception, timeSpan, retryCount, context) => {
@@ -41,6 +43,9 @@ public class AllDebrid : PluginBase, IDebriderPlugin, IConfigurablePlugin<AllDeb
          return;
       }
       await UpdateHostCacheAsync();
+
+      // Schedule periodic magnet / torrent cleanup
+      _pluginService.ScheduleRecurring(this, "MagnetCleanup", TimeSpan.FromHours(12), CleanupOldMagnetsAsync);
    }
 
    public bool CanDebride(MediaLink link) {
@@ -87,9 +92,9 @@ public class AllDebrid : PluginBase, IDebriderPlugin, IConfigurablePlugin<AllDeb
             MagnetAddResult? magnetAddResult;
             if (link.TorrentType is TorrentLinkType.TorrentFile) {
                byte[] torrentFile = await _httpService.GetBytesAsync(link.Url);
-               magnetAddResult = await _client.Magnet.UploadFileAsync(torrentFile);
+               magnetAddResult = await UploadWithFallbackAsync(async () => await _client.Magnet.UploadFileAsync(torrentFile, ct), ct);
             } else {
-               magnetAddResult = await _client.Magnet.UploadMagnetAsync(link.Url);
+               magnetAddResult = await UploadWithFallbackAsync(async () => await _client.Magnet.UploadMagnetAsync(link.Url, ct), ct);
             }
             // TODO : A tester
             if (magnetAddResult is null)
@@ -221,5 +226,63 @@ public class AllDebrid : PluginBase, IDebriderPlugin, IConfigurablePlugin<AllDeb
 
       // Non trouvé dans la liste fournie
       return false;
+   }
+
+   private async Task<MagnetAddResult?> UploadWithFallbackAsync(Func<Task<MagnetAddResult?>> uploadFunc, CancellationToken ct) {
+      try {
+         return await uploadFunc();
+      } catch (Exception ex) {
+         _logger.LogWarning(ex, "Failed to upload torrent/magnet to AllDebrid. Running emergency cleanup in case account limit was reached...");
+         await CleanupOldMagnetsAsync(ct);
+         return await uploadFunc();
+      }
+   }
+
+   private async Task CleanupOldMagnetsAsync(CancellationToken ct = default) {
+      if (string.IsNullOrWhiteSpace(Config.ApiKey)) return;
+
+      try {
+         _logger.LogInformation("Checking AllDebrid magnets count for cleanup (limit: {Threshold})...", Config.MaxMagnetCount);
+         List<Magnet> allMagnets = await _client.Magnet.StatusAllAsync(status: null, ct);
+         if (allMagnets == null || allMagnets.Count <= Config.MaxMagnetCount) {
+            _logger.LogInformation("AllDebrid magnet count is {Count}/{Threshold}. No cleanup needed.", allMagnets?.Count ?? 0, Config.MaxMagnetCount);
+            return;
+         }
+
+         int excessCount = allMagnets.Count - Config.MaxMagnetCount;
+         _logger.LogInformation("AllDebrid magnet count ({Count}) exceeds threshold ({Threshold}). Purging {Excess} oldest completed/error magnets...", allMagnets.Count, Config.MaxMagnetCount, excessCount);
+
+         // On ne supprime que les torrents terminés ou en erreur (StatusCode >= 4)
+         // StatusCode < 4 correspond aux torrents en cours (in queue, downloading, compressing, uploading)
+         var candidates = allMagnets
+            .Where(m => m.StatusCode.HasValue && m.StatusCode.Value >= 4)
+            .OrderBy(m => m.UploadDate ?? 0)
+            .ThenBy(m => m.Id)
+            .Take(excessCount)
+            .ToList();
+
+         if (candidates.Count == 0) {
+            _logger.LogWarning("Cannot cleanup magnets: no completed or failed magnets available for deletion.");
+            return;
+         }
+
+         int deletedCount = 0;
+         foreach (var magnet in candidates) {
+            if (ct.IsCancellationRequested) break;
+            try {
+               await _client.Magnet.DeleteAsync(magnet.Id.ToString(), ct);
+               deletedCount++;
+               await Task.Delay(100, ct); // Rate limit protection
+            } catch (Exception ex) {
+               _logger.LogWarning(ex, "Failed to delete magnet {Id} ({Filename})", magnet.Id, magnet.Filename);
+            }
+         }
+
+         _logger.LogInformation("Successfully deleted {DeletedCount} old magnets from AllDebrid.", deletedCount);
+      } catch (OperationCanceledException) {
+         _logger.LogInformation("AllDebrid magnet cleanup was cancelled.");
+      } catch (Exception ex) {
+         _logger.LogError(ex, "An error occurred during AllDebrid magnet cleanup.");
+      }
    }
 }
