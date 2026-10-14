@@ -3,7 +3,7 @@
   "name": "Nyaa.si",
   "description": "Torrent source specialized in anime and Japanese media (Nyaa.si).",
   "type": "Sources",
-  "version": "1.0.4",
-  "minServerVersion": "1.2.1",
+  "version": "1.0.5",
+  "minServerVersion": "1.2.3",
   "deprecated": false
 }
