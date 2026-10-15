@@ -1,4 +1,4 @@
-﻿using HtmlAgilityPack;
+using HtmlAgilityPack;
 using MediaSphereCore.Enums;
 using MediaSphereCore.Helpers;
 using MediaSphereCore.Links;
@@ -50,7 +50,7 @@ public class Warez(ILogger<Warez> logger, IPluginService pluginService, IHttpSer
       return ProcessResult(html, type);
    }
 
-   public async Task<IEnumerable<MediaBase>> GetMediaDetailsAsync(MediaBase media) {
+   public async Task<MediaBase> GetMediaDetailsAsync(MediaBase media) {
       string url = $"{Config.BaseUrl}/detail/{media.SourceId}";
       try {
          string html = await _http.GetStringAsync(url);
@@ -76,10 +76,10 @@ public class Warez(ILogger<Warez> logger, IPluginService pluginService, IHttpSer
                Url = $"{Config.BaseUrl}{torrentNode.Attributes["href"].Value}"
             });
          }
-         return [media];
+         return media;
       } catch (Exception ex) {
          _logger.LogError(ex, "Error fetching details for {SourceId}", media.SourceId);
-         return [media];
+         return media;
       }
    }
 

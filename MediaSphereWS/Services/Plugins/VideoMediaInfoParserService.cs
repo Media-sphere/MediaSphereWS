@@ -26,6 +26,16 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
    [GeneratedRegex(@"\bAV1\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex AV1CodecRegex();
 
+   // Regex for release types
+   [GeneratedRegex(@"\b(HDLIGHT|4KLIGHT|LIGHT)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   private static partial Regex ReleaseLightRegex();
+   [GeneratedRegex(@"\b(REMUX|BLURAY|BLU-RAY)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   private static partial Regex ReleaseBluRayRegex();
+   [GeneratedRegex(@"\b(WEB-DL|WEBDL|WEB\.DL)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   private static partial Regex ReleaseWebDlRegex();
+   [GeneratedRegex(@"\b(WEBRIP|WEB-RIP|BDRIP)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   private static partial Regex ReleaseRipRegex();
+
    // Regex for audio languages
    [GeneratedRegex(@"\b(TRUEFRENCH|VFF|VF2)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex TrueFrenchRegex();
@@ -136,6 +146,19 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
          mediaInfo.Codec = VideoCodec.AV1;
       } else {
          mediaInfo.Codec = VideoCodec.Unknown;
+      }
+
+      // --- Parse Release Type ---
+      if (ReleaseLightRegex().IsMatch(normalizedTitle)) {
+         mediaInfo.ReleaseType = VideoReleaseType.Light;
+      } else if (ReleaseBluRayRegex().IsMatch(normalizedTitle)) {
+         mediaInfo.ReleaseType = VideoReleaseType.BluRay;
+      } else if (ReleaseWebDlRegex().IsMatch(normalizedTitle)) {
+         mediaInfo.ReleaseType = VideoReleaseType.WebDl;
+      } else if (ReleaseRipRegex().IsMatch(normalizedTitle)) {
+         mediaInfo.ReleaseType = VideoReleaseType.Rip;
+      } else {
+         mediaInfo.ReleaseType = VideoReleaseType.Unknown;
       }
 
       // --- Parse Audio Languages ---

@@ -61,6 +61,11 @@ public abstract class MediaBase {
    public List<MediaLink> Links { get; set; } = [];
 
    /// <summary>
+   /// Déclinaisons / variantes du média (ex: différentes qualités, sources de release, langues).
+   /// </summary>
+   public List<MediaBase> Variants { get; set; } = [];
+
+   /// <summary>
    /// Métadonnées supplémentaires propres à la source.
    /// Au cas où, je ne sais pas encore comment ça va être utilisé
    /// </summary>

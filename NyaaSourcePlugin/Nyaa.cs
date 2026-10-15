@@ -83,6 +83,7 @@ public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParse
                   Title = mediaInfo.Title,
                   Year = mediaInfo.Year,
                   Quality = mediaInfo.Quality,
+                  ReleaseType = mediaInfo.ReleaseType,
                   Codec = mediaInfo.Codec,
                   AudioLanguages = mediaInfo.AudioLanguages.ToList(),
                   Subtitles = mediaInfo.Subtitles.ToList(),
@@ -107,6 +108,7 @@ public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParse
                   Title = mediaInfo.Title, // Use parsed title
                   Year = mediaInfo.Year,
                   Quality = mediaInfo.Quality,
+                  ReleaseType = mediaInfo.ReleaseType,
                   Codec = mediaInfo.Codec,
                   AudioLanguages = mediaInfo.AudioLanguages.ToList(),
                   Subtitles = mediaInfo.Subtitles.ToList(),
@@ -142,9 +144,9 @@ public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParse
       return "";
    }
 
-   public Task<IEnumerable<MediaBase>> GetMediaDetailsAsync(MediaBase media) {
+   public Task<MediaBase> GetMediaDetailsAsync(MediaBase media) {
       // Pour Nyaa, on a déjà les infos (magnets) dans la recherche.
-      return Task.FromResult<IEnumerable<MediaBase>>([media]);
+      return Task.FromResult(media);
    }
 }
 

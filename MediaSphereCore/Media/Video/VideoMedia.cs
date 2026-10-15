@@ -1,4 +1,4 @@
-﻿using MediaSphereCore.Enums;
+using MediaSphereCore.Enums;
 
 namespace MediaSphereCore.Media.Video; 
 public abstract class VideoMedia : MediaBase {
@@ -18,7 +18,12 @@ public abstract class VideoMedia : MediaBase {
    /// <summary>
    /// Codec utilisé pour encoder la vidéo
    /// </summary>
-   public VideoCodec Codec { get; set; }
+   public VideoCodec Codec { get; set; } = VideoCodec.Unknown;
+
+   /// <summary>
+   /// Type ou source de release (WebDl, WebRip, BluRay, Light, Unknown)
+   /// </summary>
+   public VideoReleaseType ReleaseType { get; set; } = VideoReleaseType.Unknown;
 
    /// <summary>
    /// Indique si la release est Multi (plus d’une langue audio).

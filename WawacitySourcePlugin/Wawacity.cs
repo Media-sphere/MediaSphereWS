@@ -156,6 +156,7 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
                Image = $"{Config.BaseUrl}{imageNode.Attributes["src"]?.Value?.TrimStart('/')}",
                SourceName = Name,
                Quality = mediaInfo.Quality,
+               ReleaseType = mediaInfo.ReleaseType,
                AudioLanguages = mediaInfo.AudioLanguages.ToList(),
                Subtitles = mediaInfo.Subtitles.ToList()
             };
@@ -185,7 +186,7 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
       };
    }
 
-   public async Task<IEnumerable<MediaBase>> GetMediaDetailsAsync(MediaBase media) {
+   public async Task<MediaBase> GetMediaDetailsAsync(MediaBase media) {
       string url = $"{Config.BaseUrl}{media.SourceId}";
       try {
          string html = await _http.GetStringAsync(url);
@@ -203,10 +204,10 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
          }
 
          media.Links = ParseLinks(linkRows);
-         return [media];
+         return media;
       } catch (Exception ex) {
          _logger.LogError(ex, "Error fetching details for {SourceId}", media.SourceId);
-         return [media];
+         return media;
       }
    }
 

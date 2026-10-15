@@ -10,17 +10,17 @@ public class VideoMediaInfoParserServiceTests {
    [Theory]
    // J'en rajouterais d'autres au fur et à mesure
    // Quand un film est multi, on est sur que il y a forcément les sous-tritres dans les deux langues
-   [InlineData("Hamnet.2025.MULTi.VFQ.2160p.HDR.DV.WEB-DL.H265-Slay3R.mkv", "Hamnet", 2025, true, new[] { AudioLanguage.VQF, AudioLanguage.VO }, VideoQualityLevel.UHD, new[] { SubtitleLanguage.French, SubtitleLanguage.English }, VideoCodec.H265)]
-   [InlineData("Hamnet.2025.MULTi.VFQ.1080p.WEB-DL.H264-Slay3R.mkv", "Hamnet", 2025, true, new[] { AudioLanguage.VQF, AudioLanguage.VO }, VideoQualityLevel.FHD, new[] { SubtitleLanguage.French, SubtitleLanguage.English }, VideoCodec.H264)]
-   [InlineData("Hamnet.2025.Multi.Vfq.720P.WEBRIP.mkv", "Hamnet", 2025, true, new[] { AudioLanguage.VQF, AudioLanguage.VO }, VideoQualityLevel.HD, new[] { SubtitleLanguage.French, SubtitleLanguage.English }, VideoCodec.Unknown)]
-   [InlineData("Hamnet.2025.Multi.Vfq.WEBRIP.mp4", "Hamnet", 2025, true, new[] { AudioLanguage.VQF, AudioLanguage.VO }, VideoQualityLevel.SD, new[] { SubtitleLanguage.French, SubtitleLanguage.English }, VideoCodec.Unknown)]
-   [InlineData("Oppenheimer.2023.FRENCH.BDRip.x264.mkv", "Oppenheimer", 2023, false, new[] { AudioLanguage.VF }, VideoQualityLevel.SD, new SubtitleLanguage[] { }, VideoCodec.H264)] // Mais attention des fois ça peut être du VQF, il faut préviligier le VFF ou TRUEFRENCH pour être sur
-   [InlineData("Oppenheimer.2023.MULTi.VFF.HDR.2160p.WEB.H265-FW.mkv", "Oppenheimer", 2023, true, new[] { AudioLanguage.VFF, AudioLanguage.VO }, VideoQualityLevel.UHD, new[] { SubtitleLanguage.French, SubtitleLanguage.English }, VideoCodec.H265)]
-   [InlineData("Oppenheimer.2023.FANSUB.VOSTFR.BDRip.H264.mkv", "Oppenheimer", 2023, false, new[] { AudioLanguage.VO }, VideoQualityLevel.SD, new[] { SubtitleLanguage.French }, VideoCodec.H264)]
-   [InlineData("Jurassic.World.Rebirth.2025.MULTi.VFF.SDR.2160p.WEBrip.EAC3.5.1.x265-TyHD.mkv", "Jurassic World Rebirth", 2025, true, new[] { AudioLanguage.VFF, AudioLanguage.VO }, VideoQualityLevel.UHD, new[] { SubtitleLanguage.French, SubtitleLanguage.English }, VideoCodec.H265)]
-   [InlineData("La Femme de ménage [WEB-DL 4K] - MULTI (FRENCH)", "La Femme de ménage", null, true, new[] { AudioLanguage.VF, AudioLanguage.VO }, VideoQualityLevel.UHD, new[] { SubtitleLanguage.French, SubtitleLanguage.English }, VideoCodec.Unknown)]
-   [InlineData("Worldbreaker [WEBRIP] - VOSTFR", "Worldbreaker", null, false, new[] { AudioLanguage.VO }, VideoQualityLevel.SD, new[] { SubtitleLanguage.French }, VideoCodec.Unknown)]
-   public void ParseMovieMediaTitle_ShouldParseInfos(string rawTitle, string expectedTitle, int? expectedYear, bool isMulti, ICollection<AudioLanguage> audioLanguages, VideoQualityLevel expectedQuality, ICollection<SubtitleLanguage> expectedSubs, VideoCodec expectedCodec) {
+   [InlineData("Hamnet.2025.MULTi.VFQ.2160p.HDR.DV.WEB-DL.H265-Slay3R.mkv", "Hamnet", 2025, true, new[] { AudioLanguage.VQF, AudioLanguage.VO }, VideoQualityLevel.UHD, new[] { SubtitleLanguage.French, SubtitleLanguage.English }, VideoCodec.H265, VideoReleaseType.WebDl)]
+   [InlineData("Hamnet.2025.MULTi.VFQ.1080p.WEB-DL.H264-Slay3R.mkv", "Hamnet", 2025, true, new[] { AudioLanguage.VQF, AudioLanguage.VO }, VideoQualityLevel.FHD, new[] { SubtitleLanguage.French, SubtitleLanguage.English }, VideoCodec.H264, VideoReleaseType.WebDl)]
+   [InlineData("Hamnet.2025.Multi.Vfq.720P.WEBRIP.mkv", "Hamnet", 2025, true, new[] { AudioLanguage.VQF, AudioLanguage.VO }, VideoQualityLevel.HD, new[] { SubtitleLanguage.French, SubtitleLanguage.English }, VideoCodec.Unknown, VideoReleaseType.Rip)]
+   [InlineData("Hamnet.2025.Multi.Vfq.WEBRIP.mp4", "Hamnet", 2025, true, new[] { AudioLanguage.VQF, AudioLanguage.VO }, VideoQualityLevel.SD, new[] { SubtitleLanguage.French, SubtitleLanguage.English }, VideoCodec.Unknown, VideoReleaseType.Rip)]
+   [InlineData("Oppenheimer.2023.FRENCH.BDRip.x264.mkv", "Oppenheimer", 2023, false, new[] { AudioLanguage.VF }, VideoQualityLevel.SD, new SubtitleLanguage[] { }, VideoCodec.H264, VideoReleaseType.Rip)] // Mais attention des fois ça peut être du VQF, il faut préviligier le VFF ou TRUEFRENCH pour être sur
+   [InlineData("Oppenheimer.2023.MULTi.VFF.HDR.2160p.WEB.H265-FW.mkv", "Oppenheimer", 2023, true, new[] { AudioLanguage.VFF, AudioLanguage.VO }, VideoQualityLevel.UHD, new[] { SubtitleLanguage.French, SubtitleLanguage.English }, VideoCodec.H265, VideoReleaseType.Unknown)]
+   [InlineData("Oppenheimer.2023.FANSUB.VOSTFR.BDRip.H264.mkv", "Oppenheimer", 2023, false, new[] { AudioLanguage.VO }, VideoQualityLevel.SD, new[] { SubtitleLanguage.French }, VideoCodec.H264, VideoReleaseType.Rip)]
+   [InlineData("Jurassic.World.Rebirth.2025.MULTi.VFF.SDR.2160p.WEBrip.EAC3.5.1.x265-TyHD.mkv", "Jurassic World Rebirth", 2025, true, new[] { AudioLanguage.VFF, AudioLanguage.VO }, VideoQualityLevel.UHD, new[] { SubtitleLanguage.French, SubtitleLanguage.English }, VideoCodec.H265, VideoReleaseType.Rip)]
+   [InlineData("La Femme de ménage [WEB-DL 4K] - MULTI (FRENCH)", "La Femme de ménage", null, true, new[] { AudioLanguage.VF, AudioLanguage.VO }, VideoQualityLevel.UHD, new[] { SubtitleLanguage.French, SubtitleLanguage.English }, VideoCodec.Unknown, VideoReleaseType.WebDl)]
+   [InlineData("Worldbreaker [WEBRIP] - VOSTFR", "Worldbreaker", null, false, new[] { AudioLanguage.VO }, VideoQualityLevel.SD, new[] { SubtitleLanguage.French }, VideoCodec.Unknown, VideoReleaseType.Rip)]
+   public void ParseMovieMediaTitle_ShouldParseInfos(string rawTitle, string expectedTitle, int? expectedYear, bool isMulti, ICollection<AudioLanguage> audioLanguages, VideoQualityLevel expectedQuality, ICollection<SubtitleLanguage> expectedSubs, VideoCodec expectedCodec,VideoReleaseType expectedReleaseType) {
       // Act
       var result = _parser.ParseMediaTitle(rawTitle, MediaType.Movie);
 
@@ -32,6 +32,7 @@ public class VideoMediaInfoParserServiceTests {
       Assert.Equal(expectedQuality, result.Quality);
       Assert.Equal(expectedSubs.OrderBy(x => x), result.Subtitles.OrderBy(x => x));
       Assert.Equal(expectedCodec, result.Codec);
+      Assert.Equal(expectedReleaseType, result.ReleaseType);
    }
 
    [Theory]

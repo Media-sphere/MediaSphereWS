@@ -1,4 +1,4 @@
-﻿using MediaSphereCore.Enums;
+using MediaSphereCore.Enums;
 using MediaSphereCore.Media;
 
 /// <summary>
@@ -45,10 +45,10 @@ public interface ISourcePlugin : IPlugin {
 
    /// <summary>
    /// Récupère les détails complets d'un média.
-   /// Si le média fourni a déjà toutes les infos (ex: Nyaa), on peut le retourner directement (ou une liste le contenant).
-   /// Sinon, on va chercher sur la source les différentes versions/qualités disponibles pour ce média.
+   /// Si le média fourni a déjà toutes les infos (ex: Nyaa), on peut le retourner directement.
+   /// Les variantes éventuelles peuvent être assignées dans la propriété Variants du média retourné.
    /// </summary>
    /// <param name="media">Le média partiel récupéré lors d'une recherche ou des dernières sorties.</param>
-   /// <returns>Une liste de versions complètes du média.</returns>
-   Task<IEnumerable<MediaBase>> GetMediaDetailsAsync(MediaBase media);
+   /// <returns>Le média enrichi de ses détails et variantes éventuelles.</returns>
+   Task<MediaBase> GetMediaDetailsAsync(MediaBase media);
 }
