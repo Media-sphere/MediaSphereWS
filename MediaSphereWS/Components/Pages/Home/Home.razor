@@ -3,7 +3,6 @@
 @using MediaSphereCore.Media
 @using MediaSphereWS.Components.Shared
 @using MediaSphereWS.Interfaces.Services
-@using MediaSphereWS.Services
 @inject ISourcePluginService SourceService
 @inject NavigationManager NavigationManager
 
@@ -16,36 +15,10 @@
                  OnClear="() => ClearSearch(true)" />
 
     @if (!string.IsNullOrWhiteSpace(ActiveSearchQuery)) {
-        <div class="space-y-6">
-            <div class="flex items-center justify-between px-2">
-                <h2 class="text-2xl font-bold text-white flex items-center gap-3">
-                    <span class="w-1.5 h-8 bg-blue-500 rounded-full"></span>
-                    Search results for "@ActiveSearchQuery"
-                </h2>
-                <button @onclick="() => ClearSearch(true)" class="text-sm text-gray-400 hover:text-white flex items-center gap-2">
-                    <i class="fa-solid fa-arrow-left"></i> Back to Home
-                </button>
-            </div>
-
-            @if (IsSearching) {
-                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
-                    @for (int i = 0; i < 12; i++) {
-                        <div class="aspect-[2/3] bg-gray-800 rounded-lg animate-pulse"></div>
-                    }
-                </div>
-            } else if (SearchResults != null && SearchResults.Any()) {
-                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
-                    @foreach (var item in SearchResults) {
-                        <MediaCard Media="@item" OnClick="OpenDetails" />
-                    }
-                </div>
-            } else {
-                <div class="py-20 text-center">
-                    <i class="fa-solid fa-box-open text-6xl text-gray-700 mb-4"></i>
-                    <p class="text-gray-500 text-lg">No results found for your search.</p>
-                </div>
-            }
-        </div>
+        <SearchResults Query="@ActiveSearchQuery"
+                       SelectedMediaType="@SelectedMediaType"
+                       OnBackToHome="() => ClearSearch(true)"
+                       OnMediaClick="OpenDetails" />
     } else {
         <MediaCarousel Title="Latest Movies" Items="@LatestMovies" IsLoading="@IsLoadingMovies" OnClick="OpenDetails" />
         <MediaCarousel Title="Latest Anime" Items="@LatestAnime" IsLoading="@IsLoadingAnime" OnClick="OpenDetails" />
@@ -64,8 +37,6 @@
     private string SearchQuery = "";
     private string ActiveSearchQuery = "";
     private MediaType SelectedMediaType = MediaType.Movie;
-    private IEnumerable<MediaBase>? SearchResults;
-    private bool IsSearching = false;
 
     private IEnumerable<MediaBase>? LatestMovies;
     private IEnumerable<MediaBase>? LatestAnime;
@@ -75,22 +46,17 @@
     private bool ShowDetails = false;
     private MediaBase? SelectedMedia;
 
-    protected override async Task OnParametersSetAsync() {
-        bool shouldSearch = false;
-
+    protected override void OnParametersSet() {
         if (!string.IsNullOrWhiteSpace(Query) && Query != ActiveSearchQuery) {
             SearchQuery = Query;
-            shouldSearch = true;
+            ActiveSearchQuery = Query;
         }
 
-        if (!string.IsNullOrWhiteSpace(TypeParam) && Enum.TryParse<MediaType>(TypeParam, true, out var parsedType) && SelectedMediaType != parsedType) {
+        if (!string.IsNullOrWhiteSpace(TypeParam) && Enum.TryParse<MediaType>(TypeParam, true, out var parsedType)) {
             SelectedMediaType = parsedType;
-            if (!string.IsNullOrWhiteSpace(SearchQuery)) shouldSearch = true;
         }
 
-        if (shouldSearch) {
-            await PerformSearch(false);
-        } else if (string.IsNullOrWhiteSpace(Query) && !string.IsNullOrWhiteSpace(ActiveSearchQuery)) {
+        if (string.IsNullOrWhiteSpace(Query) && !string.IsNullOrWhiteSpace(ActiveSearchQuery)) {
             ClearSearch(false);
         }
     }
@@ -101,19 +67,20 @@
 
         if (!string.IsNullOrWhiteSpace(Query)) {
             SearchQuery = Query;
+            ActiveSearchQuery = Query;
             if (Enum.TryParse<MediaType>(TypeParam, true, out var parsedType)) {
                 SelectedMediaType = parsedType;
             }
-            await PerformSearch(false);
         }
 
         await Task.WhenAll(t1, t2);
     }
 
-    private async Task HandleSearch((string query, MediaType type) args) {
+    private void HandleSearch((string query, MediaType type) args) {
         SearchQuery = args.query;
         SelectedMediaType = args.type;
-        await PerformSearch(true);
+        ActiveSearchQuery = args.query;
+        UpdateUrl();
     }
 
     private void UpdateUrl() {
@@ -124,37 +91,9 @@
         NavigationManager.NavigateTo(uri);
     }
 
-    private async Task PerformSearch(bool updateUrl) {
-        if (string.IsNullOrWhiteSpace(SearchQuery)) {
-            ClearSearch(updateUrl);
-            return;
-        }
-
-        if (updateUrl) {
-            UpdateUrl();
-        }
-
-        ActiveSearchQuery = SearchQuery;
-        IsSearching = true;
-        SearchResults = null;
-        StateHasChanged();
-
-        try {
-            SearchResults = await SourceService.SearchAsync(ActiveSearchQuery, SelectedMediaType);
-            SearchResults = SearchResults.OrderByDescending(m => m.Year).ToList();
-        } catch (Exception ex) {
-            Console.WriteLine($"Error during search: {ex.Message}");
-            SearchResults = Enumerable.Empty<MediaBase>();
-        } finally {
-            IsSearching = false;
-            StateHasChanged();
-        }
-    }
-
     private void ClearSearch(bool updateUrl) {
         SearchQuery = "";
         ActiveSearchQuery = "";
-        SearchResults = null;
         if (updateUrl) {
             UpdateUrl();
         }

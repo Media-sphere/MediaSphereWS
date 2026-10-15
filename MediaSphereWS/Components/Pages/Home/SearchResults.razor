@@ -1,0 +1,152 @@
+@using MediaSphereCore.Enums
+@using MediaSphereCore.Media
+@using MediaSphereWS.Interfaces.Services
+@inject ISourcePluginService SourceService
+
+<div class="space-y-6">
+    <!-- Search Header -->
+    <div class="flex items-center justify-between px-2">
+        <h2 class="text-2xl font-bold text-white flex items-center gap-3">
+            <span class="w-1.5 h-8 bg-blue-500 rounded-full"></span>
+            Search results for "@Query"
+        </h2>
+        <button @onclick="OnBackToHome" class="text-sm text-gray-400 hover:text-white flex items-center gap-2 transition-colors">
+            <i class="fa-solid fa-arrow-left"></i> Back to Home
+        </button>
+    </div>
+
+    @if (SourceSections.Count == 0 && _isSearching) {
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 pt-2">
+            @for (int i = 0; i < 6; i++) {
+                <div class="aspect-[2/3] bg-gray-800/70 rounded-lg animate-pulse"></div>
+            }
+        </div>
+    } else if (SourceSections.Count == 0) {
+        <div class="py-20 text-center">
+            <i class="fa-solid fa-box-open text-6xl text-gray-700 mb-4"></i>
+            <p class="text-gray-500 text-lg">No search sources available for this media type.</p>
+        </div>
+    } else {
+        <div class="space-y-6">
+            @foreach (var section in SourceSections) {
+                <div class="border border-gray-700/60 bg-gray-800/40 rounded-xl overflow-hidden shadow-sm transition-all duration-200">
+                    <!-- Section Header -->
+                    <button @onclick="() => section.IsCollapsed = !section.IsCollapsed"
+                            class="w-full flex items-center justify-between p-4 bg-gray-800/80 hover:bg-gray-750 transition-colors text-left select-none">
+                        <div class="flex items-center gap-3">
+                            <span class="w-2.5 h-2.5 rounded-full @(section.IsLoading ? "bg-amber-400 animate-pulse" : (section.Items.Any() ? "bg-green-500" : "bg-gray-500"))"></span>
+                            <h3 class="text-lg font-bold text-white tracking-wide">@section.SourceName</h3>
+                            @if (section.IsLoading) {
+                                <div class="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin ml-2"></div>
+                            } else {
+                                <span class="text-xs px-2.5 py-0.5 rounded-full font-medium @(section.Items.Any() ? "bg-blue-600/30 text-blue-300 border border-blue-500/30" : "bg-gray-700 text-gray-400")">
+                                    @section.Items.Count @(section.Items.Count <= 1 ? "result" : "results")
+                                </span>
+                            }
+                        </div>
+                        <div class="flex items-center gap-2 text-gray-400 hover:text-white text-xs transition-colors">
+                            <i class="fa-solid fa-chevron-down transition-transform duration-200 @(section.IsCollapsed ? "-rotate-90" : "")"></i>
+                        </div>
+                    </button>
+
+                    <!-- Section Body -->
+                    @if (!section.IsCollapsed) {
+                        <div class="p-4 pt-2">
+                            @if (section.IsLoading) {
+                                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 pt-2">
+                                    @for (int i = 0; i < 6; i++) {
+                                        <div class="aspect-[2/3] bg-gray-800/70 rounded-lg animate-pulse"></div>
+                                    }
+                                </div>
+                            } else if (section.Items.Any()) {
+                                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 pt-2">
+                                    @foreach (var item in section.Items) {
+                                        <MediaCard Media="@item" OnClick="OnMediaClick" />
+                                    }
+                                </div>
+                            } else {
+                                <div class="py-8 text-center text-gray-500 text-sm">
+                                    <i class="fa-solid fa-folder-open text-2xl text-gray-600 mb-2"></i>
+                                    <p>No results found on @section.SourceName.</p>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+    }
+</div>
+
+@code {
+    [Parameter] public string Query { get; set; } = string.Empty;
+    [Parameter] public MediaType SelectedMediaType { get; set; } = MediaType.Movie;
+    [Parameter] public EventCallback OnBackToHome { get; set; }
+    [Parameter] public EventCallback<MediaBase> OnMediaClick { get; set; }
+
+    private List<SourceSectionState> SourceSections = [];
+    private bool _isSearching = false;
+    private string? _lastExecutedQuery;
+    private MediaType? _lastExecutedType;
+
+    public class SourceSectionState {
+        public string SourceName { get; set; } = string.Empty;
+        public bool IsLoading { get; set; } = true;
+        public bool IsCollapsed { get; set; } = false;
+        public List<MediaBase> Items { get; set; } = [];
+        public string? Error { get; set; }
+    }
+
+    protected override async Task OnParametersSetAsync() {
+        if (!string.IsNullOrWhiteSpace(Query) && (Query != _lastExecutedQuery || SelectedMediaType != _lastExecutedType)) {
+            _lastExecutedQuery = Query;
+            _lastExecutedType = SelectedMediaType;
+            await ExecuteSearchAsync();
+        }
+    }
+
+    private async Task ExecuteSearchAsync() {
+        _isSearching = true;
+
+        var availableSources = SourceService.GetAvailableSearchSources(SelectedMediaType).ToList();
+        SourceSections = availableSources.Select(name => new SourceSectionState {
+            SourceName = name,
+            IsLoading = true,
+            IsCollapsed = false,
+            Items = []
+        }).ToList();
+
+        StateHasChanged();
+
+        var searchTasks = SourceSections.Select(async section => {
+            try {
+                var results = await SourceService.SearchSourceAsync(section.SourceName, Query, SelectedMediaType);
+                section.Items = results.ToList();
+                if (section.Items.Count == 0) {
+                    section.IsCollapsed = true;
+                }
+            } catch (Exception ex) {
+                Console.WriteLine($"Error searching {section.SourceName}: {ex.Message}");
+                section.Error = ex.Message;
+                section.IsCollapsed = true;
+            } finally {
+                section.IsLoading = false;
+                SortSections();
+                await InvokeAsync(StateHasChanged);
+            }
+        });
+
+        await Task.WhenAll(searchTasks);
+        _isSearching = false;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void SortSections() {
+        SourceSections = SourceSections
+            .OrderByDescending(s => s.Items.Count)
+            .ThenBy(s => s.IsLoading ? 0 : 1)
+            .ThenBy(s => s.SourceName)
+            .ToList();
+    }
+}

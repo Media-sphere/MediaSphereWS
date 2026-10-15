@@ -1,0 +1,57 @@
+@page "/settings"
+@using MediaSphereCore.Plugins
+@using MediaSphereCore.Plugins.Sources
+@using MediaSphereCore.Plugins.Debriders
+@using MediaSphereCore.Services
+@using MediaSphereWS.Interfaces.Services
+@using MediaSphereWS.Models
+@using MediaSphereWS.Services
+@inject ISettingsService SettingsService
+
+<PageTitle>Settings - MediaSphere</PageTitle>
+
+<Toast @ref="_toast" />
+
+<div class="space-y-6">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 px-2">
+        <div>
+            <h2 class="text-2xl font-bold text-white flex items-center gap-3">
+                <i class="fa-solid fa-gear text-blue-500"></i>
+                Settings
+            </h2>
+            <p class="text-gray-400 text-sm mt-1">Configure your server preferences and observatory sources.</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <button class="px-6 py-2 bg-green-600 hover:bg-green-500 text-white rounded-lg font-bold transition-all flex items-center gap-2 shadow-lg shadow-green-900/20 text-xs"
+                    @onclick="SaveAll">
+                <i class="fa-solid fa-floppy-disk"></i> Save Changes
+            </button>
+        </div>
+    </div>
+
+    <!-- General Configuration Subcomponent -->
+    <GeneralSettings OnNotify="HandleNotify" />
+
+    <!-- Media Preferences Subcomponent -->
+    <MediaPreferences />
+
+    <!-- Observatory Configuration Subcomponent -->
+    <ObservatorySettings />
+</div>
+
+@code {
+    private Toast? _toast;
+
+    private void HandleNotify((string Message, bool IsError) args) {
+        _toast?.ShowToast(args.Message, isError: args.IsError);
+    }
+
+    private void SaveAll() {
+        try {
+            SettingsService.SaveSettings();
+            _toast?.ShowToast("Settings saved successfully!");
+        } catch (Exception ex) {
+            _toast?.ShowToast($"Error saving settings: {ex.Message}", isError: true);
+        }
+    }
+}

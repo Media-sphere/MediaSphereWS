@@ -1,0 +1,49 @@
+@using MediaSphereWS.Interfaces.Services
+@inject ISettingsService SettingsService
+
+<!-- Observatory Configuration -->
+<div class="flex items-center justify-between px-2 mb-4 mt-10">
+    <h2 class="text-xl font-bold text-white flex items-center gap-3">
+        <span class="w-1 h-6 bg-blue-500 rounded-full"></span>
+        Observatories
+    </h2>
+</div>
+
+<div class="bg-gray-800 rounded-xl border border-gray-700 shadow-lg mb-10 overflow-hidden">
+    <div class="p-6 space-y-4">
+        <div class="flex items-center justify-between">
+            <label class="text-sm font-medium text-gray-300">Observatory URLs</label>
+            <button class="text-xs font-bold text-blue-400 hover:text-blue-300 transition-colors" @onclick="AddObservatoryUrl">
+                <i class="fa-solid fa-plus mr-1"></i> Add URL
+            </button>
+        </div>
+        
+        @for (int i = 0; i < SettingsService.Settings.ObservatoryUrls.Count; i++) {
+            int index = i;
+            <div class="flex gap-2">
+                <input type="text"
+                       class="flex-grow bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors"
+                       @bind="SettingsService.Settings.ObservatoryUrls[index]" />
+                <button class="w-10 h-10 bg-red-900/20 text-red-500 hover:bg-red-900/40 rounded-lg transition-colors border border-red-900/30"
+                        @onclick="() => RemoveObservatoryUrl(index)">
+                    <i class="fa-solid fa-trash-can"></i>
+                </button>
+            </div>
+        }
+        <p class="text-xs text-gray-400 mt-2">
+            URLs pointing to `almanac.json` files. These are used to discover and deploy new probes across the universe.
+        </p>
+    </div>
+</div>
+
+@code {
+    private void AddObservatoryUrl() {
+        SettingsService.Settings.ObservatoryUrls.Add("https://");
+    }
+
+    private void RemoveObservatoryUrl(int index) {
+        if (index >= 0 && index < SettingsService.Settings.ObservatoryUrls.Count) {
+            SettingsService.Settings.ObservatoryUrls.RemoveAt(index);
+        }
+    }
+}

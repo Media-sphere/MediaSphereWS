@@ -1,0 +1,188 @@
+@using MediaSphereWS.Interfaces.Services
+@using MediaSphereWS.Infrastructure.Workers
+@inject ISettingsService SettingsService
+
+<!-- General Settings -->
+<div class="flex items-center justify-between px-2 mb-4">
+    <h2 class="text-xl font-bold text-white flex items-center gap-3">
+        <span class="w-1 h-6 bg-blue-500 rounded-full"></span>
+        General Configuration
+    </h2>
+</div>
+
+<div class="bg-gray-800 rounded-xl border border-gray-700 shadow-lg mb-10 overflow-hidden">
+    <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Downloader Settings -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label class="text-sm font-medium text-gray-300">Parallel Connections</label>
+                    <span id="parallel-display" class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs font-bold">@SettingsService.Settings.Downloader.Parallel</span>
+                </div>
+                <div class="relative flex items-center">
+                    <input type="range" min="1" max="16" step="1"
+                           class="custom-slider w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                           style="--value: @((SettingsService.Settings.Downloader.Parallel - 1) * 100 / 15)%"
+                           value="@SettingsService.Settings.Downloader.Parallel"
+                           @onchange="@(e => SettingsService.Settings.Downloader.Parallel = int.Parse(e.Value?.ToString() ?? "1"))"
+                           oninput="updateSliderDisplay(this, 'parallel-display', 1, 16)" />
+                </div>
+                <div class="flex justify-between text-[10px] text-gray-500 mt-1 px-1">
+                    <span>1</span>
+                    <span>16</span>
+                </div>
+                <p class="text-xs text-gray-400 mt-2">
+                    Number of simultaneous connections to download a file.
+                    <span class="text-amber-500/80 block mt-1">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i> For HDD, high values may cause fragmentation and slowdowns. 8 or higher is recommended for SSD.
+                    </span>
+                </p>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label class="text-sm font-medium text-gray-300">Buffer Size (Bytes)</label>
+                    <span id="buffer-display" class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs font-bold">@SettingsService.Settings.Downloader.BufferSize</span>
+                </div>
+                <div class="relative flex items-center">
+                    <input type="range" min="0" max="3" step="1"
+                           class="custom-slider w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                           style="--value: @(BufferSizeIndex * 100 / 3)%"
+                           value="@BufferSizeIndex"
+                           @onchange="OnBufferSizeChanged"
+                           oninput="updateBufferDisplay(this)" />
+                </div>
+                <div class="flex justify-between text-[10px] text-gray-500 mt-1 px-1">
+                    <span>1024</span>
+                    <span>2048</span>
+                    <span>4096</span>
+                    <span>8192</span>
+                </div>
+                <p class="text-xs text-gray-400 mt-2">
+                    Size of the memory buffer used during download. Increase the size improves performance but increases RAM usage.
+                    <span class="text-blue-400/80 block mt-1">
+                        <i class="fa-solid fa-lightbulb mr-1"></i> Larger values are recommended for HDDs to reduce disk seeks by buffering more data before writing.
+                    </span>
+                </p>
+            </div>
+        </div>
+
+        <div class="mt-8 pt-8 border-t border-gray-700">
+            <div class="max-w-2xl">
+                <label class="block text-sm font-medium text-gray-300 mb-2">User Agent Update URL</label>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-grow">
+                        <input type="text"
+                               class="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 pr-10 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors"
+                               @bind="SettingsService.Settings.UserAgentUpdateUrl" placeholder="https://..." />
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-gray-500">
+                            <i class="fa-solid fa-link"></i>
+                        </div>
+                    </div>
+                    <button class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-bold transition-all flex items-center justify-center gap-2 text-sm shrink-0"
+                            @onclick="TestUserAgentUpdate" disabled="@_isTestingUA">
+                        @if (_isTestingUA) {
+                            <i class="fa-solid fa-circle-notch animate-spin"></i>
+                        } else {
+                            <i class="fa-solid fa-arrows-rotate"></i>
+                        }
+                        <span>Test Update</span>
+                    </button>
+                </div>
+                <p class="text-xs text-gray-400 mt-2">
+                    URL used to automatically update the Browser User Agent daily. Expects plain text with one agent per line (the last one will be used).
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .custom-slider {
+        background: linear-gradient(to right, #3b82f6 0%, #3b82f6 var(--value), #374151 var(--value), #374151 100%);
+    }
+
+    .custom-slider::-webkit-slider-thumb {
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        background: white;
+        border-radius: 50%;
+        cursor: pointer;
+        border: 2px solid #3b82f6;
+        box-shadow: 0 0 5px rgba(0,0,0,0.3);
+    }
+
+    .custom-slider::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        background: white;
+        border-radius: 50%;
+        cursor: pointer;
+        border: 2px solid #3b82f6;
+        box-shadow: 0 0 5px rgba(0,0,0,0.3);
+    }
+</style>
+
+<script>
+    function updateSliderDisplay(input, displayId, min, max) {
+        const display = document.getElementById(displayId);
+        if (display) display.innerText = input.value;
+        
+        const percent = ((input.value - min) * 100) / (max - min);
+        input.style.setProperty('--value', percent + '%');
+    }
+
+    function updateBufferDisplay(input) {
+        const sizes = [1024, 2048, 4096, 8192];
+        const display = document.getElementById('buffer-display');
+        if (display) display.innerText = sizes[input.value];
+        
+        const percent = (input.value * 100) / 3;
+        input.style.setProperty('--value', percent + '%');
+    }
+</script>
+
+@code {
+    [Parameter] public EventCallback<(string Message, bool IsError)> OnNotify { get; set; }
+
+    private readonly int[] _bufferSizes = [1024, 2048, 4096, 8192];
+
+    private int BufferSizeIndex {
+        get {
+            int index = Array.IndexOf(_bufferSizes, SettingsService.Settings.Downloader.BufferSize);
+            return index >= 0 ? index : 2; // Default to 4096
+        }
+        set {
+            if (value >= 0 && value < _bufferSizes.Length) {
+                SettingsService.Settings.Downloader.BufferSize = _bufferSizes[value];
+            }
+        }
+    }
+
+    private void OnBufferSizeChanged(ChangeEventArgs e) {
+        if (int.TryParse(e.Value?.ToString(), out int index)) {
+            BufferSizeIndex = index;
+        }
+    }
+
+    private bool _isTestingUA = false;
+    private async Task TestUserAgentUpdate() {
+        if (string.IsNullOrWhiteSpace(SettingsService.Settings.UserAgentUpdateUrl)) {
+            await OnNotify.InvokeAsync(("Please enter a valid URL first.", true));
+            return;
+        }
+
+        _isTestingUA = true;
+
+        try {
+            string latestAgent = await UserAgentWorker.FetchLatestUserAgentAsync(SettingsService.Settings.UserAgentUpdateUrl);
+            SettingsService.Settings.UserAgent = latestAgent;
+            await OnNotify.InvokeAsync(("User Agent updated successfully!", false));
+        } catch (Exception ex) {
+            await OnNotify.InvokeAsync(($"Failed to update User Agent: {ex.Message}", true));
+        } finally {
+            _isTestingUA = false;
+        }
+    }
+}
