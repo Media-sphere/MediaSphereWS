@@ -15,7 +15,7 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
    private static partial Regex Quality1080pRegex();
    [GeneratedRegex(@"\b(HDTV|HD|720P?)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex Quality720pRegex();
-   [GeneratedRegex(@"\b(WEBRIP|DVDRIP|BDRIP)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(WEBRIP|DVDRIP|BDRIP|BRRIP)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex QualitySDRegex();
 
    // Regex for codec
@@ -27,13 +27,13 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
    private static partial Regex AV1CodecRegex();
 
    // Regex for release types
-   [GeneratedRegex(@"\b(HDLIGHT|4KLIGHT|LIGHT)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(HDLIGHT|4KLIGHT|LIGHT|4K LIGHT|HD LIGHT)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex ReleaseLightRegex();
    [GeneratedRegex(@"\b(REMUX|BLURAY|BLU-RAY)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex ReleaseBluRayRegex();
    [GeneratedRegex(@"\b(WEB-DL|WEBDL|WEB\.DL)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex ReleaseWebDlRegex();
-   [GeneratedRegex(@"\b(WEBRIP|WEB-RIP|BDRIP)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(WEBRIP|WEB-RIP|BDRIP|BRRIP)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex ReleaseRipRegex();
 
    // Regex for audio languages
@@ -66,7 +66,7 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
    [GeneratedRegex(@"(?:\bS?(\d{1,2})[EX]|\b(?:EPISODE|EP)\s*[-._ ]?|\bE(?=\d))(\d{1,4})V?(\d)?\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex SeasonEpisodeRegex();
 
-   [GeneratedRegex(@"\b(Season|S\d{1,2})\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+   [GeneratedRegex(@"\b(?:Season|Saison|S)\s*(\d{1,2})\b|\b(?:Season|Saison)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex SeasonWordRegex();
 
    [GeneratedRegex(@"\b(Episode|Part)\s*\d+\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
@@ -232,6 +232,11 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
 
             if (int.TryParse(seasonEpisodeMatch.Groups[2].Value, out int episode)) {
                mediaInfo.Episode = episode;
+            }
+         } else {
+            Match seasonMatch = SeasonWordRegex().Match(normalizedTitle);
+            if (seasonMatch.Success && seasonMatch.Groups[1].Success && int.TryParse(seasonMatch.Groups[1].Value, out int sNum)) {
+               mediaInfo.Season = sNum;
             }
          }
       }

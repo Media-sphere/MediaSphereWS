@@ -19,8 +19,8 @@ public class MediaAggregationService(ISettingsService settingsService) : IMediaA
       var prefs = _settingsService.Settings.Preferences;
       List<MediaBase> aggregatedResults = [];
 
-      // Partitionner par SourceName et MediaType
-      var sourceGroups = mediaItems.GroupBy(m => (m.SourceName, m.Type));
+      // Partitionner par SourceName et MediaType effectif
+      var sourceGroups = mediaItems.GroupBy(m => (m.SourceName, GetEffectiveMediaType(m)));
 
       foreach (var sourceGroup in sourceGroups) {
          var (_, mediaType) = sourceGroup.Key;
@@ -39,7 +39,6 @@ public class MediaAggregationService(ISettingsService settingsService) : IMediaA
                   .ToList();
 
                if (yearsPresent.Count > 1) {
-                  // Sous-groupes par année pour les films avec années divergentes
                   var subGroups = titleGroup.GroupBy(m => (m.Year.HasValue && m.Year.Value > 1900) ? m.Year.Value : 0);
                   foreach (var subGroup in subGroups) {
                      aggregatedResults.Add(BuildCanonicalMovie(subGroup, prefs));
@@ -48,8 +47,15 @@ public class MediaAggregationService(ISettingsService settingsService) : IMediaA
                   aggregatedResults.Add(BuildCanonicalMovie(titleGroup, prefs));
                }
             }
+         } else if (mediaType == MediaType.Series || mediaType == MediaType.Anime) {
+            // Regroupement des séries et animes par titre normalisé (toutes saisons confondues)
+            var titleGroups = sourceGroup.GroupBy(m => NormalizeTitle(m.Title));
+
+            foreach (var titleGroup in titleGroups) {
+               aggregatedResults.Add(BuildCanonicalSeries(titleGroup, mediaType, prefs));
+            }
          } else {
-            // Autres types (séries, animes, musique...) : on initialise Variants avec l'élément lui-même
+            // Autres types (musique, livres, logiciels...)
             foreach (var item in sourceGroup) {
                if (item.Variants.Count == 0) {
                   item.Variants = [item];
@@ -95,6 +101,9 @@ public class MediaAggregationService(ISettingsService settingsService) : IMediaA
       }).ThenByDescending(m => m.Year ?? 0);
    }
 
+   private static MediaType GetEffectiveMediaType(MediaBase m) =>
+      m is EpisodeMedia ep ? ep.ParentType : m.Type;
+
    private static MediaBase BuildCanonicalMovie(IEnumerable<MediaBase> group, MediaPreferencesSettings prefs) {
       // Trier toutes les versions selon les préférences de l'utilisateur (du meilleur au moins bon)
       var sortedVariants = group
@@ -105,6 +114,235 @@ public class MediaAggregationService(ISettingsService settingsService) : IMediaA
       MediaBase best = sortedVariants[0];
       best.Variants = sortedVariants;
       return best;
+   }
+
+   private static MediaBase BuildCanonicalSeries(IEnumerable<MediaBase> group, MediaType targetMediaType, MediaPreferencesSettings prefs) {
+      var items = group.ToList();
+      if (items.Count == 0) throw new InvalidOperationException("Cannot build canonical series from empty group");
+
+      var episodes = items.OfType<EpisodeMedia>().ToList();
+      var existingSeries = items.OfType<SeriesMedia>().ToList();
+
+      List<SeriesMedia> variants = [];
+
+      if (episodes.Count > 0) {
+         // Grouper les épisodes par profil de déclinaison (qualité, release, langues, codec, isMulti)
+         var signatureGroups = episodes.GroupBy(e => (
+            e.Quality,
+            e.ReleaseType,
+            e.Codec,
+            e.IsMulti,
+            AudioLangs: string.Join(",", e.AudioLanguages.OrderBy(x => x)),
+            Subs: string.Join(",", e.Subtitles.OrderBy(x => x))
+         ));
+
+         // Tous les épisodes distincts (Saison, Numéro) présents dans l'ensemble des releases
+         var allExpectedEpisodes = episodes
+            .Select(e => (e.SeasonNumber, e.EpisodeNumber))
+            .Distinct()
+            .OrderBy(x => x.SeasonNumber)
+            .ThenBy(x => x.EpisodeNumber)
+            .ToList();
+
+         foreach (var sigGroup in signatureGroups) {
+            var rep = sigGroup.First();
+            SeriesMedia variantSeries = targetMediaType == MediaType.Anime
+               ? new AnimeMedia { Title = items[0].Title }
+               : new SeriesMedia { Title = items[0].Title };
+
+            variantSeries.Title = items[0].Title;
+            variantSeries.SourceName = rep.SourceName;
+            variantSeries.SourceId = rep.SourceId;
+            variantSeries.Year = items.FirstOrDefault(i => i.Year.HasValue && i.Year.Value > 0)?.Year;
+            variantSeries.Image = items.FirstOrDefault(i => !string.IsNullOrEmpty(i.Image))?.Image;
+            variantSeries.Quality = rep.Quality;
+            variantSeries.ReleaseType = rep.ReleaseType;
+            variantSeries.Codec = rep.Codec;
+            variantSeries.AudioLanguages = [.. rep.AudioLanguages];
+            variantSeries.Subtitles = [.. rep.Subtitles];
+
+            // Construire les saisons et épisodes
+            var episodesBySeason = sigGroup.GroupBy(e => e.SeasonNumber);
+            foreach (var seasonGroup in episodesBySeason.OrderBy(s => s.Key)) {
+               var season = new SeasonInfo { Number = seasonGroup.Key };
+               var epDict = seasonGroup
+                  .GroupBy(e => e.EpisodeNumber)
+                  .ToDictionary(g => g.Key, g => g.First());
+
+               var seasonExpectedEps = allExpectedEpisodes
+                  .Where(x => x.SeasonNumber == seasonGroup.Key)
+                  .Select(x => x.EpisodeNumber)
+                  .ToList();
+
+               foreach (var epNum in seasonExpectedEps) {
+                  if (epDict.TryGetValue(epNum, out var ep)) {
+                     season.Episodes.Add(new EpisodeMedia {
+                        SourceId = ep.SourceId,
+                        SourceName = ep.SourceName,
+                        Title = variantSeries.Title,
+                        EpisodeTitle = ResolveEpisodeTitle(ep, variantSeries.Title),
+                        Year = variantSeries.Year,
+                        Image = variantSeries.Image,
+                        ParentType = targetMediaType,
+                        SeasonNumber = seasonGroup.Key,
+                        EpisodeNumber = ep.EpisodeNumber,
+                        Size = ep.Size,
+                        Quality = ep.Quality,
+                        ReleaseType = ep.ReleaseType,
+                        Codec = ep.Codec,
+                        AudioLanguages = [.. ep.AudioLanguages],
+                        Subtitles = [.. ep.Subtitles],
+                        Links = [.. ep.Links]
+                     });
+                  } else {
+                     // Fallback si manquant dans cette qualité
+                     var fallbackEp = episodes
+                        .Where(e => e.SeasonNumber == seasonGroup.Key && e.EpisodeNumber == epNum)
+                        .OrderByDescending(e => CalculateVariantScore(e, prefs))
+                        .FirstOrDefault();
+
+                     if (fallbackEp != null) {
+                        season.Episodes.Add(new EpisodeMedia {
+                           SourceId = fallbackEp.SourceId,
+                           SourceName = fallbackEp.SourceName,
+                           Title = variantSeries.Title,
+                           EpisodeTitle = ResolveEpisodeTitle(fallbackEp, variantSeries.Title),
+                           Year = variantSeries.Year,
+                           Image = variantSeries.Image,
+                           ParentType = targetMediaType,
+                           SeasonNumber = seasonGroup.Key,
+                           EpisodeNumber = fallbackEp.EpisodeNumber,
+                           Size = fallbackEp.Size,
+                           Quality = fallbackEp.Quality,
+                           ReleaseType = fallbackEp.ReleaseType,
+                           Codec = fallbackEp.Codec,
+                           AudioLanguages = [.. fallbackEp.AudioLanguages],
+                           Subtitles = [.. fallbackEp.Subtitles],
+                           Links = [.. fallbackEp.Links]
+                        });
+                     }
+                  }
+               }
+               variantSeries.Seasons.Add(season);
+            }
+
+            variants.Add(variantSeries);
+         }
+      }
+
+      // Agréger les SeriesMedia pré-existants par profil de déclinaison (qualité, release, langues, codec, isMulti)
+      if (existingSeries.Count > 0) {
+         var seriesSignatures = existingSeries.GroupBy(s => (
+            s.Quality,
+            s.ReleaseType,
+            s.Codec,
+            s.IsMulti,
+            AudioLangs: string.Join(",", s.AudioLanguages.OrderBy(x => x)),
+            Subs: string.Join(",", s.Subtitles.OrderBy(x => x))
+         ));
+
+         var allKnownSeasonNumbers = existingSeries
+            .SelectMany(s => s.Seasons)
+            .Select(s => s.Number)
+            .Distinct()
+            .OrderBy(n => n)
+            .ToList();
+
+         if (allKnownSeasonNumbers.Count == 0) {
+            allKnownSeasonNumbers.Add(1);
+         }
+
+         foreach (var sigGroup in seriesSignatures) {
+            var rep = sigGroup.First();
+            SeriesMedia variantSeries = targetMediaType == MediaType.Anime
+               ? new AnimeMedia { Title = items[0].Title }
+               : new SeriesMedia { Title = items[0].Title };
+
+            variantSeries.Title = items[0].Title;
+            variantSeries.SourceName = rep.SourceName;
+            variantSeries.SourceId = rep.SourceId;
+            variantSeries.Year = existingSeries.Where(i => i.Year.HasValue && i.Year.Value >= 1900).MinBy(i => i.Year)?.Year;
+            variantSeries.Image = existingSeries.FirstOrDefault(i => !string.IsNullOrEmpty(i.Image))?.Image;
+            variantSeries.Description = existingSeries.FirstOrDefault(i => !string.IsNullOrEmpty(i.Description))?.Description;
+            variantSeries.Quality = rep.Quality;
+            variantSeries.ReleaseType = rep.ReleaseType;
+            variantSeries.Codec = rep.Codec;
+            variantSeries.AudioLanguages = [.. rep.AudioLanguages];
+            variantSeries.Subtitles = [.. rep.Subtitles];
+
+            // Agréger les saisons couvertes par ce profil
+            var allSeasonsInSig = sigGroup.SelectMany(s => s.Seasons).ToList();
+            var seasonsByNumber = allSeasonsInSig.GroupBy(s => s.Number).ToDictionary(g => g.Key, g => g.ToList());
+
+            foreach (var seasonNum in allKnownSeasonNumbers) {
+               var matchedItem = existingSeries.FirstOrDefault(s => s.Seasons.Any(sn => sn.Number == seasonNum));
+               int? seasonYear = matchedItem?.Seasons.FirstOrDefault(sn => sn.Number == seasonNum)?.Year
+                  ?? matchedItem?.Year;
+               string? seasonImage = matchedItem?.Seasons.FirstOrDefault(sn => sn.Number == seasonNum)?.Image
+                  ?? matchedItem?.Image;
+
+               if (seasonsByNumber.TryGetValue(seasonNum, out var matchedSeasons)) {
+                  var firstWithSource = matchedSeasons.FirstOrDefault(s => !string.IsNullOrWhiteSpace(s.SourceId));
+                  var seasonInfo = new SeasonInfo {
+                     Number = seasonNum,
+                     SourceId = firstWithSource?.SourceId,
+                     Year = firstWithSource?.Year ?? seasonYear,
+                     Image = firstWithSource?.Image ?? seasonImage,
+                     Episodes = matchedSeasons.SelectMany(s => s.Episodes).GroupBy(e => e.EpisodeNumber).Select(g => g.First()).ToList()
+                  };
+                  variantSeries.Seasons.Add(seasonInfo);
+               } else {
+                  // Fallback pour les saisons non présentes dans ce profil spécifique
+                  var fallbackSeason = existingSeries.SelectMany(s => s.Seasons).FirstOrDefault(s => s.Number == seasonNum && !string.IsNullOrWhiteSpace(s.SourceId));
+                  variantSeries.Seasons.Add(new SeasonInfo {
+                     Number = seasonNum,
+                     SourceId = fallbackSeason?.SourceId,
+                     Year = fallbackSeason?.Year ?? seasonYear,
+                     Image = fallbackSeason?.Image ?? seasonImage
+                  });
+               }
+            }
+
+            // S'assurer que le SourceId principal de la variante pointe vers la saison la plus basse disponible
+            var lowestSeason = variantSeries.Seasons
+               .OrderBy(s => s.Number)
+               .FirstOrDefault(s => !string.IsNullOrWhiteSpace(s.SourceId));
+            if (lowestSeason != null) {
+               variantSeries.SourceId = lowestSeason.SourceId!;
+               if (!string.IsNullOrEmpty(lowestSeason.Image)) {
+                  variantSeries.Image = lowestSeason.Image;
+               }
+            }
+
+            variants.Add(variantSeries);
+         }
+      }
+
+      if (variants.Count == 0) {
+         return items[0];
+      }
+
+      // Trier les variantes selon les préférences utilisateur
+      var sortedVariants = variants
+         .OrderByDescending(v => CalculateVariantScore(v, prefs))
+         .ToList();
+
+      SeriesMedia best = sortedVariants[0];
+      var allVariantsList = sortedVariants.Cast<MediaBase>().ToList();
+      foreach (var v in sortedVariants) {
+         v.Variants = allVariantsList;
+      }
+      return best;
+   }
+
+   private static string? ResolveEpisodeTitle(EpisodeMedia ep, string seriesTitle) {
+      if (!string.IsNullOrWhiteSpace(ep.EpisodeTitle)) {
+         return ep.EpisodeTitle;
+      }
+      if (!string.IsNullOrWhiteSpace(ep.Title) && !ep.Title.Equals(seriesTitle, StringComparison.OrdinalIgnoreCase)) {
+         return ep.Title;
+      }
+      return null;
    }
 
    public static int CalculateVariantScore(MediaBase media, MediaPreferencesSettings prefs) {
@@ -209,5 +447,64 @@ public class MediaAggregationService(ISettingsService settingsService) : IMediaA
       }
 
       return d[s1.Length, s2.Length];
+   }
+
+   public static bool IsSameVariant(MediaBase? a, MediaBase? b) {
+      if (a == null || b == null) return false;
+      if (ReferenceEquals(a, b)) return true;
+      if (!string.IsNullOrEmpty(a.SourceId) && a.SourceId == b.SourceId) return true;
+      if (a is VideoMedia va && b is VideoMedia vb) {
+         bool sameQuality = va.Quality == vb.Quality ||
+                            ((va.Quality == VideoQualityLevel.Unknown || va.Quality == VideoQualityLevel.SD) &&
+                             (vb.Quality == VideoQualityLevel.Unknown || vb.Quality == VideoQualityLevel.SD));
+         bool sameRelease = va.ReleaseType == vb.ReleaseType ||
+                            va.ReleaseType == VideoReleaseType.Unknown ||
+                            vb.ReleaseType == VideoReleaseType.Unknown;
+         bool sameMulti = va.IsMulti == vb.IsMulti;
+         bool sameSubtitles = va.Subtitles.Contains(SubtitleLanguage.French) == vb.Subtitles.Contains(SubtitleLanguage.French);
+         bool sameAudio = (va.IsMulti && vb.IsMulti) ||
+                          (va.AudioLanguages.Count == 0 && vb.AudioLanguages.Count == 0) ||
+                          va.AudioLanguages.Any(l => vb.AudioLanguages.Contains(l));
+
+         return sameQuality && sameRelease && sameMulti && sameSubtitles && sameAudio;
+      }
+      return a.SourceId == b.SourceId;
+   }
+
+   public static List<MediaBase> DeduplicateVariants(IEnumerable<MediaBase> variants) {
+      List<MediaBase> result = [];
+      foreach (var v in variants) {
+         var existing = result.FirstOrDefault(r => IsSameVariant(r, v));
+         if (existing != null) {
+            if (existing is SeriesMedia exSeries && v is SeriesMedia vSeries) {
+               foreach (var vs in vSeries.Seasons) {
+                  var targetS = exSeries.Seasons.FirstOrDefault(s => s.Number == vs.Number);
+                  if (targetS == null) {
+                     exSeries.Seasons.Add(vs);
+                  } else {
+                     if (string.IsNullOrEmpty(targetS.SourceId) && !string.IsNullOrEmpty(vs.SourceId)) {
+                        targetS.SourceId = vs.SourceId;
+                     }
+                     if (targetS.Episodes.Count == 0 && vs.Episodes.Count > 0) {
+                        targetS.Episodes = vs.Episodes;
+                     }
+                     if (string.IsNullOrEmpty(targetS.Image) && !string.IsNullOrEmpty(vs.Image)) {
+                        targetS.Image = vs.Image;
+                     }
+                     if (!targetS.Year.HasValue && vs.Year.HasValue) {
+                        targetS.Year = vs.Year;
+                     }
+                     if (string.IsNullOrEmpty(targetS.Description) && !string.IsNullOrEmpty(vs.Description)) {
+                        targetS.Description = vs.Description;
+                     }
+                  }
+               }
+               exSeries.Seasons = exSeries.Seasons.OrderBy(s => s.Number).ToList();
+            }
+            continue;
+         }
+         result.Add(v);
+      }
+      return result;
    }
 }

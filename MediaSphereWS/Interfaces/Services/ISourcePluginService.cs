@@ -1,5 +1,6 @@
 using MediaSphereCore.Enums;
 using MediaSphereCore.Media;
+using MediaSphereCore.Media.Video;
 
 namespace MediaSphereWS.Interfaces.Services;
 
@@ -8,4 +9,5 @@ public interface ISourcePluginService {
    IEnumerable<string> GetAvailableSearchSources(MediaType type);
    Task<IEnumerable<MediaBase>> GetLatestMediaAsync(MediaType type);
    Task<MediaBase> GetMediaDetailsAsync(MediaBase media);
+   Task<SeriesMedia> GetSeasonDetailsAsync(SeriesMedia series, int seasonNumber);
 }
