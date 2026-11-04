@@ -1,4 +1,4 @@
-namespace MediaSphereWS.Interfaces.Services;
+namespace MediaSphereWS.Interfaces.Parsers;
 
 public interface IUserAgentParser {
    bool CanParse(string contentType, string content);

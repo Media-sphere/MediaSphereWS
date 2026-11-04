@@ -1,5 +1,6 @@
 using MediaSphereWS.Interfaces.Services;
-using MediaSphereWS.Services.UserAgentParsers;
+using MediaSphereWS.Interfaces.Parsers;
+using MediaSphereWS.Parsers.UserAgent;
 
 namespace MediaSphereWS.Infrastructure.Workers;
 

@@ -1,7 +1,7 @@
-using MediaSphereWS.Interfaces.Services;
+using MediaSphereWS.Interfaces.Parsers;
 using System.Text.Json;
 
-namespace MediaSphereWS.Services.UserAgentParsers;
+namespace MediaSphereWS.Parsers.UserAgent;
 
 public class JsonUserAgentParser : IUserAgentParser {
    public bool CanParse(string contentType, string content) => contentType.Contains("application/json", StringComparison.OrdinalIgnoreCase);
