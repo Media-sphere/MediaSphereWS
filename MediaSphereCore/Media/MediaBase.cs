@@ -11,6 +11,7 @@ namespace MediaSphereCore.Media;
 [JsonPolymorphic]
 [JsonDerivedType(typeof(MovieMedia), typeDiscriminator: "Movie")]
 [JsonDerivedType(typeof(SeriesMedia), typeDiscriminator: "Series")]
+[JsonDerivedType(typeof(AnimeMedia), typeDiscriminator: "Anime")]
 [JsonDerivedType(typeof(EpisodeMedia), typeDiscriminator: "Episode")]
 public abstract class MediaBase {
    /// <summary>
@@ -53,7 +54,7 @@ public abstract class MediaBase {
    /// <summary>
    /// Taille approximative du fichier (ex: "1.4 GiB", "700 Mo"), fournie à titre indicatif par la source.
    /// </summary>
-   public string? Size { get; set; }
+   public virtual string? Size { get; set; }
 
    /// <summary>
    /// Liens associés au média (directs, torrents...).
