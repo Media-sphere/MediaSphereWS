@@ -1,4 +1,4 @@
-﻿@page "/downloads"
+@page "/downloads"
 @using MediaSphereWS.Models
 @using MediaSphereWS.Interfaces.Services
 @inject IDownloadTrackingService TrackingService
@@ -14,7 +14,7 @@
             <span class="w-1 h-6 bg-blue-500 rounded-full"></span>
             Download Center
         </h2>
-            <ActiveDownloadsBadge Count="@ActiveDownloadsCount" />
+        <ActiveDownloadsBadge Count="@ActiveDownloadsCount" />
     </div>
 
     @if (_downloads == null) {
@@ -49,7 +49,14 @@
                         <div class="flex-grow min-w-0 space-y-3">
                             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-4">
                                 <div class="min-w-0 flex-grow">
-                                    <h3 class="text-white font-bold truncate text-lg" title="@download.Title">@download.Title</h3>
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="text-white font-bold truncate text-lg" title="@download.Title">@download.Title</h3>
+                                        @if (download.SeasonNumber.HasValue && download.EpisodeNumber.HasValue) {
+                                            <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-mono text-xs font-bold border border-blue-500/30 flex-shrink-0">
+                                                S@(download.SeasonNumber.Value.ToString("D2"))E@(download.EpisodeNumber.Value.ToString("D2"))
+                                            </span>
+                                        }
+                                    </div>
                                     <div class="flex flex-wrap items-center gap-2 text-xs text-gray-400 mt-1">
                                         <span class="px-2 py-0.5 bg-gray-700 rounded text-gray-300">@download.SourceName</span>
                                         <span>@download.MediaType</span>
@@ -64,6 +71,13 @@
                                     @if (download.Status == DownloadStatus.Downloading)
                                     {
                                         <div class="text-xs text-blue-300/70 font-mono font-bold">@FormatSpeed(download.Speed)</div>
+                                        @if (!string.IsNullOrEmpty(download.FormattedRemainingTime))
+                                        {
+                                            <div class="text-[11px] text-gray-400 font-mono flex items-center sm:justify-end gap-1 mt-0.5">
+                                                <i class="fa-regular fa-clock text-[10px]"></i>
+                                                <span>@download.FormattedRemainingTime</span>
+                                            </div>
+                                        }
                                     }
                                 </div>
                             </div>
@@ -175,20 +189,9 @@
         _ => "fa-solid fa-clock"
     };
 
-    private static string FormatBytes(long bytes) {
-        string[] units = { "o", "Ko", "Mo", "Go", "To" };
-        int unit = 0;
-        double size = bytes;
-        while (size >= 1024 && unit < units.Length - 1) {
-            size /= 1024;
-            unit++;
-        }
-        return $"{size:0.##} {units[unit]}";
-    }
+    private static string FormatBytes(long bytes) => MediaSphereCore.Helpers.ByteSizeHelper.Format(bytes);
 
-    private static string FormatSpeed(double bytesPerSecond) {
-        return FormatBytes((long)bytesPerSecond) + "/s";
-    }
+    private static string FormatSpeed(double bytesPerSecond) => FormatBytes((long)bytesPerSecond) + "/s";
 
     public async ValueTask DisposeAsync() {
         // Unsubscribe to avoid memory leaks

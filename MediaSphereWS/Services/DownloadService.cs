@@ -1,4 +1,5 @@
 using MediaSphereCore.Media;
+using MediaSphereCore.Media.Video;
 using MediaSphereCore.Enums;
 using MediaSphereWS.Infrastructure.Messaging;
 using MediaSphereWS.Models;
@@ -28,6 +29,8 @@ public class DownloadService(
          SourceName = media.SourceName,
          Image = media.Image,
          MediaType = media.Type,
+         SeasonNumber = media is EpisodeMedia ep ? ep.SeasonNumber : null,
+         EpisodeNumber = media is EpisodeMedia ep2 ? ep2.EpisodeNumber : null,
          Cts = new CancellationTokenSource()
       };
       _trackingService.AddOrUpdateDownload(info);

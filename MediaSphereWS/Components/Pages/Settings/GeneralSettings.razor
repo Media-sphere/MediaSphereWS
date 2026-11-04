@@ -12,7 +12,7 @@
 
 <div class="bg-gray-800 rounded-xl border border-gray-700 shadow-lg mb-10 overflow-hidden">
     <div class="p-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             <!-- Downloader Settings -->
             <div>
                 <div class="flex items-center justify-between mb-2">
@@ -63,6 +63,28 @@
                     <span class="text-blue-400/80 block mt-1">
                         <i class="fa-solid fa-lightbulb mr-1"></i> Larger values are recommended for HDDs to reduce disk seeks by buffering more data before writing.
                     </span>
+                </p>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label class="text-sm font-medium text-gray-300">Concurrent Downloads</label>
+                    <span id="concurrent-display" class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs font-bold">@SettingsService.Settings.Downloader.MaxConcurrentDownloads</span>
+                </div>
+                <div class="relative flex items-center">
+                    <input type="range" min="1" max="20" step="1"
+                           class="custom-slider w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                           style="--value: @((SettingsService.Settings.Downloader.MaxConcurrentDownloads - 1) * 100 / 19)%"
+                           value="@SettingsService.Settings.Downloader.MaxConcurrentDownloads"
+                           @onchange="@(e => SettingsService.Settings.Downloader.MaxConcurrentDownloads = int.Parse(e.Value?.ToString() ?? "10"))"
+                           oninput="updateSliderDisplay(this, 'concurrent-display', 1, 20)" />
+                </div>
+                <div class="flex justify-between text-[10px] text-gray-500 mt-1 px-1">
+                    <span>1</span>
+                    <span>20</span>
+                </div>
+                <p class="text-xs text-gray-400 mt-2">
+                    Maximum number of downloads running simultaneously. Additional downloads remain queued.
                 </p>
             </div>
         </div>
