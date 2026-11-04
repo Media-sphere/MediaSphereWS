@@ -72,107 +72,134 @@ public class AllDebrid : PluginBase, IDebriderPlugin, IConfigurablePlugin<AllDeb
 
    public async Task<MediaBase> DebrideAsync(MediaBase media, CancellationToken ct = default) {
       _logger.LogInformation("Starting debriding process for {Title}", media.Title);
-      List<MediaLink> debridedLinks = [];
 
-      // TODO: Implémenter la logique pour les séries ici.
-      if (media is SeriesMedia) {
-         //...
+      // Support des séries et animés complets
+      if (media is SeriesMedia series) {
+         foreach (var season in series.Seasons) {
+            foreach (var ep in season.Episodes) {
+               if (ct.IsCancellationRequested) break;
+               ep.Links = await DebrideLinksAsync(ep.Links, $"{series.Title} S{season.Number:D2}E{ep.EpisodeNumber:D2}", ct);
+            }
+         }
+         return series;
       }
 
       // Logique de base pour les media uniques
-      foreach (MediaLink link in media.Links) {
+      string displayTitle = media is EpisodeMedia singleEp
+         ? $"{singleEp.Title} S{singleEp.SeasonNumber:D2}E{singleEp.EpisodeNumber:D2}"
+         : media.Title;
+      media.Links = await DebrideLinksAsync(media.Links, displayTitle, ct);
+      return media;
+   }
+
+   private async Task<List<MediaLink>> DebrideLinksAsync(IEnumerable<MediaLink> links, string title, CancellationToken ct) {
+      List<MediaLink> debridedLinks = [];
+
+      foreach (MediaLink link in links) {
          if (ct.IsCancellationRequested) break;
          if (!CanDebride(link)) continue;
 
-         string targetLink = link.Url;
-         string? unlockedLink = null;
-
-         // 1 - On gère les torrents
-         if (link.Protocol is LinkProtocol.Torrent) {
-            MagnetAddResult? magnetAddResult;
-            if (link.TorrentType is TorrentLinkType.TorrentFile) {
-               byte[] torrentFile = await _httpService.GetBytesAsync(link.Url);
-               magnetAddResult = await UploadWithFallbackAsync(async () => await _client.Magnet.UploadFileAsync(torrentFile, ct), ct);
+         try {
+            string? unlockedLink = await DebrideSingleLinkAsync(link, ct);
+            if (unlockedLink is not null) {
+               link.Url = unlockedLink;
+               debridedLinks.Add(link);
+               _logger.LogInformation("Successfully debrided one mirror for {Title}. Stopping search.", title);
+               break; // Succès, on arrête de chercher.
             } else {
-               magnetAddResult = await UploadWithFallbackAsync(async () => await _client.Magnet.UploadMagnetAsync(link.Url, ct), ct);
+               _logger.LogWarning("Failed to debride mirror {Url} for {Title}. Trying next mirror.", link.Url, title);
             }
-            // TODO : A tester
-            if (magnetAddResult is null)
-               throw new InvalidOperationException($"Failed to upload magnet or torrent");
-
-            Magnet? magnet = await _client.Magnet.StatusAsync(magnetAddResult.Id.ToString()!);
-            while (!ct.IsCancellationRequested && (magnet is null || magnet.StatusCode < 4)) { // 4 is ready and above is error
-               magnet = await _client.Magnet.StatusAsync(magnetAddResult.Id.ToString()!);
-               await Task.Delay(5000, ct);
-            }
-
-            if (ct.IsCancellationRequested) break;
-
-            if (magnet!.Files!.Count == 0)
-               throw new InvalidOperationException("No files present in the torrent");
-
-            // On récupère le premier fichier pour l'instant
-            // TODO : Support torrent with multiple files
-            // TODO : Intelligent search files using extensions (.mkv)
-            if (magnet.Files.Count > 1) {
-               // Temporary logic until support for multiple files is improved
-               DownloadLink dl = await _client.Links.DownloadLinkAsync(magnet.Files[0].DownloadLink!);
-               unlockedLink = dl.Link;
-            } else {
-               DownloadLink downloadLink = await _client.Links.DownloadLinkAsync(magnet.Files[0].DownloadLink!);
-               unlockedLink = downloadLink.Link;
-            }
-         }
-
-         // 2 - Detect if the link is protected
-
-         if (IsLinkProtected(link)) {
-            _logger.LogInformation("Unlocking protected link: {Url}", link.Url);
-            // ICI : On veut faire la politique de retry, uniquement sur le redirectorAsync car c'est le seul qui peux causer des soucis
-            List<string> redirectorResult = await _retryPolicy.ExecuteAsync(async () => {
-               return await _client.Links.RedirectorAsync(link.Url);
-            });
-
-            if (redirectorResult.Count > 1) {
-               // ça veut dire que c'est un dossier, redirector est utilisé aussi pour les liens qui sont des dossiers de fichier
-               // Pour l'instant les dossiers et torrents avec plusieurs fichiers ne sont pas supportés
-               // TODO : Support folders
-               throw new InvalidOperationException("Protected link : Unsupported operation");
-            }
-
-            targetLink = redirectorResult.First();
-            _logger.LogInformation("Redirected to: {Url}", targetLink);
-         }
-
-         // 3 - On debride le fichier potentiel
-         if (unlockedLink is null) {
-            try {
-               DownloadLink downloadLink = await _client.Links.DownloadLinkAsync(targetLink);
-               if (downloadLink.Delayed is not null) {
-                  // TODO : Process delayed links
-               }
-               unlockedLink = downloadLink.Link;
-            } catch (Exception ex) {
-               _logger.LogError("Error occured : {Message}", ex.Message);
-            }
-         }
-
-         if (unlockedLink is not null) {
-            link.Url = unlockedLink;
-            debridedLinks.Add(link);
-            _logger.LogInformation("Successfully debrided one mirror for {Title}. Stopping search.", media.Title);
-            break; // Succès, on arrête de chercher.
-         } else {
-            _logger.LogWarning("Failed to debride mirror {Url} for {Title}. Trying next mirror.", link.Url, media.Title);
+         } catch (Exception ex) {
+            _logger.LogError(ex, "Error debriding mirror {Url} for {Title}", link.Url, title);
          }
       }
 
       if (debridedLinks.Count == 0 && !ct.IsCancellationRequested) {
-         _logger.LogError("Failed to debride any link for {Title}. All links seems to be dead", media.Title);
+         _logger.LogError("Failed to debride any link for {Title}. All links seems to be dead", title);
       }
 
-      media.Links = debridedLinks;
-      return media;
+      return debridedLinks;
+   }
+
+   private async Task<string?> DebrideSingleLinkAsync(MediaLink link, CancellationToken ct) {
+      string targetLink = link.Url;
+      string? unlockedLink = null;
+
+      // 1 - On gère les torrents
+      if (link.Protocol is LinkProtocol.Torrent) {
+         return await DebrideTorrentAsync(link, ct);
+      }
+
+      // 2 - Detect if the link is protected
+      if (IsLinkProtected(link)) {
+         _logger.LogInformation("Unlocking protected link: {Url}", link.Url);
+         // ICI : On veut faire la politique de retry, uniquement sur le redirectorAsync car c'est le seul qui peux causer des soucis
+         List<string> redirectorResult = await _retryPolicy.ExecuteAsync(async () => {
+            return await _client.Links.RedirectorAsync(link.Url);
+         });
+
+         if (redirectorResult.Count > 1) {
+            // ça veut dire que c'est un dossier, redirector est utilisé aussi pour les liens qui sont des dossiers de fichier
+            // Pour l'instant les dossiers et torrents avec plusieurs fichiers ne sont pas supportés
+            // TODO : Support folders
+            throw new InvalidOperationException("Protected link : Unsupported operation");
+         }
+
+         targetLink = redirectorResult.First();
+         _logger.LogInformation("Redirected to: {Url}", targetLink);
+      }
+
+      // 3 - On debride le fichier potentiel
+      if (unlockedLink is null) {
+         try {
+            DownloadLink downloadLink = await _client.Links.DownloadLinkAsync(targetLink);
+            if (downloadLink.Delayed is not null) {
+               // TODO : Process delayed links
+            }
+            unlockedLink = downloadLink.Link;
+         } catch (Exception ex) {
+            _logger.LogError("Error occured : {Message}", ex.Message);
+         }
+      }
+
+      return unlockedLink;
+   }
+
+   private async Task<string?> DebrideTorrentAsync(MediaLink link, CancellationToken ct) {
+      MagnetAddResult? magnetAddResult;
+      if (link.TorrentType is TorrentLinkType.TorrentFile) {
+         byte[] torrentFile = await _httpService.GetBytesAsync(link.Url);
+         magnetAddResult = await UploadWithFallbackAsync(async () => await _client.Magnet.UploadFileAsync(torrentFile, ct), ct);
+      } else {
+         magnetAddResult = await UploadWithFallbackAsync(async () => await _client.Magnet.UploadMagnetAsync(link.Url, ct), ct);
+      }
+
+      // TODO : A tester
+      if (magnetAddResult is null)
+         throw new InvalidOperationException($"Failed to upload magnet or torrent");
+
+      Magnet? magnet = await _client.Magnet.StatusAsync(magnetAddResult.Id.ToString()!);
+      while (!ct.IsCancellationRequested && (magnet is null || magnet.StatusCode < 4)) { // 4 is ready and above is error
+         magnet = await _client.Magnet.StatusAsync(magnetAddResult.Id.ToString()!);
+         await Task.Delay(5000, ct);
+      }
+
+      if (ct.IsCancellationRequested || magnet == null) return null;
+
+      if (magnet!.Files!.Count == 0)
+         throw new InvalidOperationException("No files present in the torrent");
+
+      // On récupère le premier fichier pour l'instant
+      // TODO : Support torrent with multiple files
+      // TODO : Intelligent search files using extensions (.mkv)
+      if (magnet.Files.Count > 1) {
+         // Temporary logic until support for multiple files is improved
+         DownloadLink dl = await _client.Links.DownloadLinkAsync(magnet.Files[0].DownloadLink!);
+         return dl.Link;
+      } else {
+         DownloadLink downloadLink = await _client.Links.DownloadLinkAsync(magnet.Files[0].DownloadLink!);
+         return downloadLink.Link;
+      }
    }
 
    private async Task UpdateHostCacheAsync() {

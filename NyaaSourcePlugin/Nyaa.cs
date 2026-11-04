@@ -36,7 +36,7 @@ public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParse
       // Récupération de la page
       // TODO : Mapping des type de media sur le filtre de recherche
       string url = string.IsNullOrWhiteSpace(Config.User) ?
-       "https://nyaa.si/?f=0&c=1_3" : $"https://nyaa.si/user/{Config.User}?f=0&c=1_3&q={Uri.EscapeDataString(query)}";
+       $"https://nyaa.si/?f=0&c=1_3&q={Uri.EscapeDataString(query)}" : $"https://nyaa.si/user/{Config.User}?f=0&c=1_3&q={Uri.EscapeDataString(query)}";
       string html = await _http.GetStringAsync(url);
       return ProcessResult(html, type, limit);
    }
@@ -112,7 +112,8 @@ public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParse
                   Codec = mediaInfo.Codec,
                   AudioLanguages = mediaInfo.AudioLanguages.ToList(),
                   Subtitles = mediaInfo.Subtitles.ToList(),
-                  SeasonNumber = mediaInfo.Season ?? 0,
+                  ParentType = mediaType,
+                  SeasonNumber = (mediaInfo.Season.HasValue && mediaInfo.Season.Value > 0) ? mediaInfo.Season.Value : 1,
                   EpisodeNumber = mediaInfo.Episode ?? 0,
                   Size = sizeNode.InnerText.Trim(),
                   Links = [
