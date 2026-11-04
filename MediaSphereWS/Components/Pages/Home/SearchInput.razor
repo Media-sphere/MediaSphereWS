@@ -7,13 +7,16 @@
             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-blue-500">
                 @if (SelectedType == MediaType.Movie) {
                     <i class="fa-solid fa-film"></i>
-                } else {
+                } else if (SelectedType == MediaType.Series) {
                     <i class="fa-solid fa-tv"></i>
+                } else {
+                    <i class="fa-solid fa-dragon"></i>
                 }
             </div>
             <select @onchange="OnTypeInternalChanged" 
                     class="block w-full pl-10 pr-8 py-3 bg-gray-800 border border-gray-700 rounded-2xl text-white appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all shadow-xl cursor-pointer outline-none">
                 <option value="@MediaType.Movie" selected="@(SelectedType == MediaType.Movie)">Movies</option>
+                <option value="@MediaType.Series" selected="@(SelectedType == MediaType.Series)">Series</option>
                 <option value="@MediaType.Anime" selected="@(SelectedType == MediaType.Anime)">Anime</option>
             </select>
             <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-500">

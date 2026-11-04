@@ -51,13 +51,13 @@
                                     </div>
                                     <div>
                                         <h4 class="text-gray-500 uppercase text-[10px] font-bold mb-1">Year</h4>
-                                        @if (CurrentMedia.Year != null && CurrentMedia.Year > 0) {
-                                            <p class="text-white text-sm font-medium">@CurrentMedia.Year</p>
+                                        @if (GetCurrentYear() != null && GetCurrentYear() > 0) {
+                                            <p class="text-white text-sm font-medium">@GetCurrentYear()</p>
                                         } else {
                                             <p class="text-gray-500 text-sm font-normal">N/A</p>
                                         }
                                     </div>
-                                    @if (!string.IsNullOrWhiteSpace(CurrentMedia.Size)) {
+                                    @if (!string.IsNullOrWhiteSpace(GetCurrentSize())) {
                                         <div class="col-span-2">
                                             <div class="flex items-center gap-1.5 mb-1">
                                                 <h4 class="text-gray-500 uppercase text-[10px] font-bold">Size</h4>
@@ -71,7 +71,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <p class="text-white text-sm font-medium">@CurrentMedia.Size</p>
+                                            <p class="text-white text-sm font-medium">@GetCurrentSize()</p>
                                         </div>
                                     }
                                 </div>
@@ -81,7 +81,7 @@
                                         @if (video.Quality != VideoQualityLevel.Unknown) {
                                             <div class="flex flex-col">
                                                 <h4 class="text-gray-500 uppercase text-[10px] font-bold mb-1">Quality</h4>
-                                                <span class="bg-blue-600/20 text-blue-400 text-[10px] font-bold px-2 py-0.5 rounded border border-blue-500/30 w-fit">@video.Quality</span>
+                                                <span class="bg-blue-600/20 text-blue-400 text-[10px] font-bold px-2 py-0.5 rounded border border-blue-500/30 w-fit">@(video.Quality == VideoQualityLevel.SD ? "Standard" : video.Quality)</span>
                                             </div>
                                         }
                                         @if (video.Codec != VideoCodec.Unknown) {
@@ -97,7 +97,7 @@
 
                         <!-- Main Content -->
                         <div class="flex-grow flex flex-col gap-6">
-                            <div class="flex-grow space-y-6">
+                            <div class="flex-grow space-y-5">
                                 <!-- Meta PC Only -->
                                 <div class="hidden md:flex flex-wrap items-start gap-8 pb-4 border-b border-gray-700/50">
                                     <div>
@@ -106,8 +106,8 @@
                                     </div>
                                     <div>
                                         <h4 class="text-gray-400 uppercase tracking-wider text-[10px] font-bold mb-1">Year</h4>
-                                        @if (CurrentMedia.Year != null && CurrentMedia.Year > 0) {
-                                            <p class="text-white text-base">@CurrentMedia.Year</p>
+                                        @if (GetCurrentYear() != null && GetCurrentYear() > 0) {
+                                            <p class="text-white text-base">@GetCurrentYear()</p>
                                         } else {
                                             <p class="text-gray-500 text-base font-normal">N/A</p>
                                         }
@@ -116,7 +116,7 @@
                                         @if (videoPc.Quality != VideoQualityLevel.Unknown) {
                                             <div>
                                                 <h4 class="text-gray-400 uppercase tracking-wider text-[10px] font-bold mb-1">Quality</h4>
-                                                <span class="bg-blue-600/20 text-blue-400 text-xs font-bold px-2 py-0.5 rounded border border-blue-500/30">@videoPc.Quality</span>
+                                                <span class="bg-blue-600/20 text-blue-400 text-xs font-bold px-2 py-0.5 rounded border border-blue-500/30">@(videoPc.Quality == VideoQualityLevel.SD ? "Standard" : videoPc.Quality)</span>
                                             </div>
                                         }
                                         @if (videoPc.Codec != VideoCodec.Unknown) {
@@ -126,7 +126,7 @@
                                             </div>
                                         }
                                     }
-                                    @if (!string.IsNullOrWhiteSpace(CurrentMedia.Size)) {
+                                    @if (!string.IsNullOrWhiteSpace(GetCurrentSize())) {
                                         <div>
                                             <div class="flex items-center gap-1.5 mb-1">
                                                 <h4 class="text-gray-400 uppercase tracking-wider text-[10px] font-bold">Size</h4>
@@ -140,7 +140,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <p class="text-white text-base">@CurrentMedia.Size</p>
+                                            <p class="text-white text-base">@GetCurrentSize()</p>
                                         </div>
                                     }
                                 </div>
@@ -171,7 +171,7 @@
                                         <!-- Pills for each variant -->
                                         <div class="flex flex-wrap gap-2">
                                             @foreach (var variant in Variants) {
-                                                bool isSelected = variant.SourceId == ActiveVariant?.SourceId;
+                                                bool isSelected = IsSameVariant(variant, ActiveVariant);
                                                 bool isThisLoading = _isLoadingVariant && isSelected;
 
                                                 <button type="button"
@@ -199,6 +199,68 @@
                                     </div>
                                 }
 
+                                <!-- Series / Anime Seasons & Episodes Section -->
+                                @if (CurrentMedia is SeriesMedia series && series.Seasons.Count > 0) {
+                                    <div class="space-y-3 pt-1">
+                                        <!-- Season Selector -->
+                                        @if (series.Seasons.Count > 1) {
+                                            <div class="flex items-center gap-2">
+                                                <span class="text-xs text-gray-400 font-bold uppercase tracking-wider">Season:</span>
+                                                <div class="flex flex-wrap gap-1.5">
+                                                    @foreach (var season in series.Seasons) {
+                                                        bool isSeasonSelected = season.Number == GetActiveSeasonNumber(series);
+                                                        <button type="button"
+                                                                @onclick="() => SelectSeason(series, season)"
+                                                                class="px-3 py-1 rounded text-xs font-bold border transition-all @(isSeasonSelected ? "bg-blue-600 border-blue-500 text-white shadow-sm" : "bg-gray-800 border-gray-700 text-gray-400 hover:text-white hover:bg-gray-750")">
+                                                            Season @season.Number
+                                                        </button>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+
+                                        <!-- Episodes List -->
+                                        @{
+                                            var activeSeason = series.Seasons.FirstOrDefault(s => s.Number == GetActiveSeasonNumber(series)) ?? series.Seasons[0];
+                                        }
+                                        @if (_isLoadingSeason) {
+                                            <div class="py-8 flex flex-col items-center justify-center text-gray-400 gap-2">
+                                                <div class="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                                                <p class="text-xs">Loading Season @activeSeason.Number episodes...</p>
+                                            </div>
+                                        } else if (activeSeason.Episodes.Count > 0) {
+                                            <div class="space-y-2">
+                                                <div class="flex items-center justify-between">
+                                                    <h4 class="text-gray-400 uppercase tracking-wider text-[11px] font-bold flex items-center gap-2">
+                                                        <i class="fa-solid fa-list-ol text-blue-400"></i>
+                                                        Season @activeSeason.Number Episodes (@activeSeason.Episodes.Count)
+                                                    </h4>
+                                                </div>
+                                                <div class="max-h-56 overflow-y-auto space-y-1.5 pr-1 scrollbar-thin scrollbar-thumb-gray-700">
+                                                    @foreach (var ep in activeSeason.Episodes) {
+                                                        <div class="flex items-center justify-between p-2 rounded-lg bg-gray-800/80 border border-gray-700/60 hover:border-gray-600 transition-colors">
+                                                            <div class="flex items-center gap-3 min-w-0">
+                                                                <span class="truncate text-xs text-gray-200">
+                                                                    @(!string.IsNullOrWhiteSpace(ep.EpisodeTitle) ? ep.EpisodeTitle : $"Episode {ep.EpisodeNumber}")
+                                                                </span>
+                                                                @if (!string.IsNullOrWhiteSpace(ep.Size)) {
+                                                                    <span class="text-[10px] text-gray-500 flex-shrink-0">@ep.Size</span>
+                                                                }
+                                                            </div>
+                                                            <button type="button"
+                                                                    title="Download episode"
+                                                                    @onclick="() => DownloadEpisode(ep)"
+                                                                    class="w-7 h-7 flex items-center justify-center rounded-md bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white transition-colors flex-shrink-0 ml-2">
+                                                                <i class="fa-solid fa-cloud-arrow-down text-xs"></i>
+                                                            </button>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+
                                 <!-- Synopsis -->
                                 <div>
                                     <h4 class="text-gray-400 uppercase tracking-wider text-[10px] font-bold mb-2">Synopsis</h4>
@@ -207,7 +269,7 @@
 
                                 <!-- Subtitles -->
                                 @if (CurrentMedia is VideoMedia v && v.Subtitles.Any()) {
-                                    <div class="pt-2">
+                                    <div class="pt-1">
                                         <h4 class="text-gray-400 uppercase tracking-wider text-[10px] font-bold mb-2">Subtitles</h4>
                                         <div class="flex flex-wrap gap-1.5">
                                             @foreach (var sub in v.Subtitles) {
@@ -220,7 +282,7 @@
 
                             <!-- Download Action -->
                             <div class="mt-auto pt-6 border-t border-gray-700 flex flex-col items-center">
-                                @if (Variants.Count <= 1) {
+                                @if (Variants.Count <= 1 && CurrentMedia is not SeriesMedia) {
                                     <div class="mb-2">
                                         @if (_isLoadingVariant) {
                                             <span class="text-xs text-blue-400 animate-pulse flex items-center gap-1.5 font-medium">
@@ -235,11 +297,21 @@
                                         }
                                     </div>
                                 }
-                                <button @onclick="HandleDownload"
-                                        class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-10 rounded-full transition-all flex items-center gap-2 shadow-lg shadow-blue-900/30 group text-sm md:text-base">
-                                    <i class="fa-solid fa-cloud-arrow-down group-hover:animate-bounce"></i>
-                                    Download
-                                </button>
+
+                                @if (CurrentMedia is SeriesMedia seriesMedia && seriesMedia.Seasons.Count > 0) {
+                                    var currentSeason = seriesMedia.Seasons.FirstOrDefault(s => s.Number == GetActiveSeasonNumber(seriesMedia)) ?? seriesMedia.Seasons[0];
+                                    <button @onclick="() => DownloadSeason(currentSeason)"
+                                            class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-8 rounded-full transition-all flex items-center gap-2 shadow-lg shadow-blue-900/30 group text-sm md:text-base">
+                                        <i class="fa-solid fa-cloud-arrow-down group-hover:animate-bounce"></i>
+                                        Download Season @(currentSeason.Number) (@(currentSeason.Episodes.Count) eps)
+                                    </button>
+                                } else {
+                                    <button @onclick="HandleDownload"
+                                            class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-10 rounded-full transition-all flex items-center gap-2 shadow-lg shadow-blue-900/30 group text-sm md:text-base">
+                                        <i class="fa-solid fa-cloud-arrow-down group-hover:animate-bounce"></i>
+                                        Download
+                                    </button>
+                                }
                             </div>
                         </div>
                     </div>
@@ -260,19 +332,18 @@
     private readonly Dictionary<string, MediaBase> _detailsCache = [];
     private bool _isInitialLoading = false;
     private bool _isLoadingVariant = false;
+    private bool _isLoadingSeason = false;
     private string? _lastMediaSourceId;
+    private int _selectedSeasonNumber = 1;
 
-    private MediaBase? CurrentMedia =>
-        (DetailedMedia != null && DetailedMedia.SourceId == ActiveVariant?.SourceId)
-            ? DetailedMedia
-            : (ActiveVariant ?? Media);
+    private MediaBase? CurrentMedia => ActiveVariant ?? DetailedMedia ?? Media;
 
     protected override async Task OnParametersSetAsync() {
         if (Show && Media != null && (_lastMediaSourceId != Media.SourceId || ActiveVariant == null)) {
             _lastMediaSourceId = Media.SourceId;
             _detailsCache.Clear();
 
-            Variants = Media.Variants != null && Media.Variants.Count > 0 ? [.. Media.Variants] : [ Media ];
+            Variants = Media.Variants != null && Media.Variants.Count > 0 ? DeduplicateVariants(Media.Variants) : [ Media ];
 
             // Auto-select best variant according to preferences
             var prefs = SettingsService.Settings.Preferences;
@@ -280,16 +351,134 @@
                 .OrderByDescending(v => MediaAggregationService.CalculateVariantScore(v, prefs))
                 .FirstOrDefault() ?? Media;
 
+            // Préférer par défaut la saison la plus basse disponible
+            _selectedSeasonNumber = (ActiveVariant as SeriesMedia)?.Seasons
+                .OrderBy(s => s.Number)
+                .FirstOrDefault(s => !string.IsNullOrWhiteSpace(s.SourceId))?.Number
+                ?? (ActiveVariant as SeriesMedia)?.Seasons.OrderBy(s => s.Number).FirstOrDefault()?.Number
+                ?? 1;
+
             _isInitialLoading = true;
             await LoadDetailsAsync(ActiveVariant);
+
+            // Pour une série, si la saison sélectionnée n'a pas encore ses épisodes chargés, les charger
+            if (ActiveVariant is SeriesMedia s) {
+                var targetSeason = s.Seasons.FirstOrDefault(sn => sn.Number == _selectedSeasonNumber);
+                if (targetSeason != null && targetSeason.Episodes.Count == 0) {
+                    if (string.IsNullOrWhiteSpace(targetSeason.SourceId)) {
+                        targetSeason.SourceId = Variants.OfType<SeriesMedia>()
+                            .SelectMany(v => v.Seasons)
+                            .FirstOrDefault(sn => sn.Number == _selectedSeasonNumber && !string.IsNullOrWhiteSpace(sn.SourceId))?.SourceId
+                            ?? (Media as SeriesMedia)?.Seasons.FirstOrDefault(sn => sn.Number == _selectedSeasonNumber && !string.IsNullOrWhiteSpace(sn.SourceId))?.SourceId;
+                    }
+                    if (!string.IsNullOrWhiteSpace(targetSeason.SourceId)) {
+                        await SourceService.GetSeasonDetailsAsync(s, _selectedSeasonNumber);
+                    }
+                }
+            }
             _isInitialLoading = false;
         }
     }
 
-    private async Task SelectVariant(MediaBase variant) {
-        if (ActiveVariant?.SourceId == variant.SourceId) return;
-        ActiveVariant = variant;
-        await LoadDetailsAsync(ActiveVariant);
+    private int GetActiveSeasonNumber(SeriesMedia series) {
+        if (series.Seasons.Any(s => s.Number == _selectedSeasonNumber)) {
+            return _selectedSeasonNumber;
+        }
+        return series.Seasons.OrderBy(s => s.Number).FirstOrDefault()?.Number ?? 1;
+    }
+
+    private async Task SelectSeason(SeriesMedia series, SeasonInfo season) {
+        _selectedSeasonNumber = season.Number;
+
+        SeriesMedia activeSeries = (ActiveVariant as SeriesMedia) ?? series;
+        var seasonInActive = activeSeries.Seasons.FirstOrDefault(s => s.Number == season.Number);
+
+        // Si la saison n'a pas de SourceId dans la variante active, chercher un SourceId dans les autres variantes ou Media
+        if (seasonInActive != null && string.IsNullOrWhiteSpace(seasonInActive.SourceId)) {
+            var knownSourceId = Variants.OfType<SeriesMedia>()
+                .SelectMany(v => v.Seasons)
+                .FirstOrDefault(s => s.Number == season.Number && !string.IsNullOrWhiteSpace(s.SourceId))?.SourceId
+                ?? (Media as SeriesMedia)?.Seasons.FirstOrDefault(s => s.Number == season.Number && !string.IsNullOrWhiteSpace(s.SourceId))?.SourceId
+                ?? (DetailedMedia as SeriesMedia)?.Seasons.FirstOrDefault(s => s.Number == season.Number && !string.IsNullOrWhiteSpace(s.SourceId))?.SourceId;
+
+            if (!string.IsNullOrWhiteSpace(knownSourceId)) {
+                seasonInActive.SourceId = knownSourceId;
+            }
+        }
+
+        // Si la saison n'existe pas dans activeSeries, l'ajouter
+        if (seasonInActive == null) {
+            seasonInActive = new SeasonInfo {
+                Number = season.Number,
+                SourceId = season.SourceId,
+                Year = season.Year,
+                Image = season.Image,
+                Description = season.Description
+            };
+            activeSeries.Seasons.Add(seasonInActive);
+            activeSeries.Seasons = activeSeries.Seasons.OrderBy(s => s.Number).ToList();
+        }
+
+        if (seasonInActive.Episodes.Count == 0 && !string.IsNullOrWhiteSpace(seasonInActive.SourceId)) {
+            _isLoadingSeason = true;
+            StateHasChanged();
+
+            try {
+                await SourceService.GetSeasonDetailsAsync(activeSeries, season.Number);
+                DetailedMedia = activeSeries;
+            } catch (Exception ex) {
+                Console.WriteLine($"Error loading season {season.Number}: {ex.Message}");
+            } finally {
+                _isLoadingSeason = false;
+                StateHasChanged();
+            }
+        }
+    }
+
+    private async Task SelectVariant(MediaBase newVariant) {
+        if (IsSameVariant(ActiveVariant, newVariant)) return;
+
+        ActiveVariant = newVariant;
+
+        if (newVariant is SeriesMedia s && s.Seasons.Count > 0) {
+            var currentS = s.Seasons.FirstOrDefault(sn => sn.Number == _selectedSeasonNumber);
+            if (currentS == null) {
+                var firstAvailable = s.Seasons.OrderBy(sn => sn.Number).FirstOrDefault();
+                _selectedSeasonNumber = firstAvailable?.Number ?? 1;
+                currentS = s.Seasons.FirstOrDefault(sn => sn.Number == _selectedSeasonNumber);
+            }
+
+            if (currentS != null && currentS.Episodes.Count == 0) {
+                if (string.IsNullOrWhiteSpace(currentS.SourceId)) {
+                    var knownSourceId = Variants.OfType<SeriesMedia>()
+                        .SelectMany(v => v.Seasons)
+                        .FirstOrDefault(sn => sn.Number == _selectedSeasonNumber && !string.IsNullOrWhiteSpace(sn.SourceId))?.SourceId
+                        ?? (Media as SeriesMedia)?.Seasons.FirstOrDefault(sn => sn.Number == _selectedSeasonNumber && !string.IsNullOrWhiteSpace(sn.SourceId))?.SourceId;
+                    if (!string.IsNullOrWhiteSpace(knownSourceId)) {
+                        currentS.SourceId = knownSourceId;
+                    }
+                }
+
+                if (!string.IsNullOrWhiteSpace(currentS.SourceId)) {
+                    _isLoadingVariant = true;
+                    StateHasChanged();
+                    try {
+                        await SourceService.GetSeasonDetailsAsync(s, _selectedSeasonNumber);
+                        DetailedMedia = s;
+                        SyncVariantsFromDetailed(s);
+                    } catch (Exception ex) {
+                        Console.WriteLine($"Error loading season {_selectedSeasonNumber} for variant: {ex.Message}");
+                    } finally {
+                        _isLoadingVariant = false;
+                        StateHasChanged();
+                    }
+                }
+            } else if (currentS != null) {
+                DetailedMedia = s;
+            }
+        } else {
+            await LoadDetailsAsync(ActiveVariant);
+        }
     }
 
     private async Task LoadDetailsAsync(MediaBase? mediaToLoad) {
@@ -298,6 +487,10 @@
         // Use cache if already retrieved
         if (_detailsCache.TryGetValue(mediaToLoad.SourceId, out var cached)) {
             DetailedMedia = cached;
+            if (!string.IsNullOrWhiteSpace(cached.Size)) mediaToLoad.Size = cached.Size;
+            if (!string.IsNullOrWhiteSpace(cached.Image)) mediaToLoad.Image = cached.Image;
+            if (!string.IsNullOrWhiteSpace(cached.Description)) mediaToLoad.Description = cached.Description;
+            if (cached.Links.Count > 0) mediaToLoad.Links = [.. cached.Links];
             SyncVariantsFromDetailed(cached);
             return;
         }
@@ -312,6 +505,15 @@
             if (!string.IsNullOrWhiteSpace(DetailedMedia.Size)) {
                 mediaToLoad.Size = DetailedMedia.Size;
             }
+            if (!string.IsNullOrWhiteSpace(DetailedMedia.Image)) {
+                mediaToLoad.Image = DetailedMedia.Image;
+            }
+            if (!string.IsNullOrWhiteSpace(DetailedMedia.Description)) {
+                mediaToLoad.Description = DetailedMedia.Description;
+            }
+            if (DetailedMedia.Links.Count > 0) {
+                mediaToLoad.Links = [.. DetailedMedia.Links];
+            }
 
             SyncVariantsFromDetailed(DetailedMedia);
         } catch (Exception ex) {
@@ -323,15 +525,46 @@
     }
 
     private void SyncVariantsFromDetailed(MediaBase detailed) {
-        // If the plugin discovered or returned variants, merge them into the variants list
         if (detailed.Variants != null && detailed.Variants.Count > 0) {
-            var existingIds = Variants.Select(v => v.SourceId).ToHashSet();
             bool added = false;
             foreach (var v in detailed.Variants) {
-                if (existingIds.Add(v.SourceId)) {
-                    Variants.Add(v);
-                    added = true;
+                var existing = Variants.FirstOrDefault(e => IsSameVariant(e, v));
+                if (existing != null) {
+                    if (existing is SeriesMedia exSeries && v is SeriesMedia vSeries) {
+                        foreach (var vs in vSeries.Seasons) {
+                            var targetS = exSeries.Seasons.FirstOrDefault(s => s.Number == vs.Number);
+                            if (targetS == null) {
+                                exSeries.Seasons.Add(vs);
+                            } else {
+                                if (!string.IsNullOrEmpty(vs.SourceId)) {
+                                    targetS.SourceId = vs.SourceId;
+                                }
+                                if (targetS.Episodes.Count == 0 && vs.Episodes.Count > 0) {
+                                    targetS.Episodes = vs.Episodes;
+                                }
+                                if (string.IsNullOrEmpty(targetS.Image) && !string.IsNullOrEmpty(vs.Image)) {
+                                    targetS.Image = vs.Image;
+                                }
+                                if (!targetS.Year.HasValue && vs.Year.HasValue) {
+                                    targetS.Year = vs.Year;
+                                }
+                                if (string.IsNullOrEmpty(targetS.Description) && !string.IsNullOrEmpty(vs.Description)) {
+                                    targetS.Description = vs.Description;
+                                }
+                            }
+                        }
+                        exSeries.Seasons = exSeries.Seasons.OrderBy(s => s.Number).ToList();
+                    }
+                    continue;
                 }
+
+                Variants.Add(v);
+                added = true;
+            }
+
+            Variants = DeduplicateVariants(Variants);
+            if (Media != null) {
+                Media.Variants = [.. Variants];
             }
             if (added) {
                 var prefs = SettingsService.Settings.Preferences;
@@ -339,6 +572,29 @@
                     .OrderByDescending(v => MediaAggregationService.CalculateVariantScore(v, prefs))
                     .ToList();
             }
+        }
+    }
+
+    private static List<MediaBase> DeduplicateVariants(IEnumerable<MediaBase> variants) =>
+        MediaAggregationService.DeduplicateVariants(variants);
+
+    private async Task DownloadEpisode(EpisodeMedia ep) {
+        try {
+            await DownloadService.DownloadMediaAsync(ep);
+        } catch (Exception ex) {
+            Console.WriteLine($"Error starting episode download: {ex.Message}");
+        }
+    }
+
+    private async Task DownloadSeason(SeasonInfo? season) {
+        if (season == null) return;
+        try {
+            foreach (var ep in season.Episodes) {
+                await DownloadService.DownloadMediaAsync(ep);
+            }
+            Close();
+        } catch (Exception ex) {
+            Console.WriteLine($"Error starting season download: {ex.Message}");
         }
     }
 
@@ -362,17 +618,67 @@
         OnClose.InvokeAsync();
     }
 
-    private string? GetFirstValidImage() => DetailedMedia?.Image ?? ActiveVariant?.Image ?? Media?.Image;
-    private string? GetFirstValidDescription() => DetailedMedia?.Description ?? ActiveVariant?.Description ?? Media?.Description;
+    private string? GetFirstValidImage() {
+        if (CurrentMedia is SeriesMedia series) {
+            var activeSeason = series.Seasons.FirstOrDefault(s => s.Number == GetActiveSeasonNumber(series));
+            if (!string.IsNullOrEmpty(activeSeason?.Image)) {
+                return activeSeason.Image;
+            }
+            if (!string.IsNullOrEmpty(series.Image)) {
+                return series.Image;
+            }
+        }
+        return ActiveVariant?.Image ?? DetailedMedia?.Image ?? Media?.Image;
+    }
+    private int? GetCurrentYear() {
+        if (CurrentMedia is SeriesMedia series) {
+            var activeSeason = series.Seasons.FirstOrDefault(s => s.Number == GetActiveSeasonNumber(series));
+            if (activeSeason?.Year != null && activeSeason.Year > 0) {
+                return activeSeason.Year;
+            }
+            if (series.Year != null && series.Year > 0) {
+                return series.Year;
+            }
+        }
+        return ActiveVariant?.Year ?? DetailedMedia?.Year ?? CurrentMedia?.Year;
+    }
+
+    private string? GetCurrentSize() {
+        if (CurrentMedia is SeriesMedia series) {
+            var activeSeason = series.Seasons.FirstOrDefault(s => s.Number == GetActiveSeasonNumber(series));
+            if (!string.IsNullOrWhiteSpace(activeSeason?.Size)) {
+                return activeSeason.Size;
+            }
+            if (!string.IsNullOrWhiteSpace(series.Size)) {
+                return series.Size;
+            }
+        }
+        return ActiveVariant?.Size ?? DetailedMedia?.Size ?? CurrentMedia?.Size;
+    }
+
+    private string? GetFirstValidDescription() {
+        if (CurrentMedia is SeriesMedia series) {
+            var activeSeason = series.Seasons.FirstOrDefault(s => s.Number == GetActiveSeasonNumber(series));
+            if (!string.IsNullOrWhiteSpace(activeSeason?.Description)) {
+                return activeSeason.Description;
+            }
+            if (!string.IsNullOrWhiteSpace(series.Description)) {
+                return series.Description;
+            }
+        }
+        return ActiveVariant?.Description ?? DetailedMedia?.Description ?? Media?.Description;
+    }
 
     private static string GetVariantQualityLabel(MediaBase? variant) {
         if (variant is VideoMedia v) {
-            string qualityStr = v.Quality != VideoQualityLevel.Unknown ? v.Quality.ToString() : "";
+            string qualityStr = (v.Quality != VideoQualityLevel.Unknown && v.Quality != VideoQualityLevel.SD)
+                ? v.Quality.ToString()
+                : "Standard";
             string releaseStr = v.ReleaseType != VideoReleaseType.Unknown ? v.ReleaseType.ToString() : "";
-            if (!string.IsNullOrEmpty(qualityStr) && !string.IsNullOrEmpty(releaseStr)) {
+            if (qualityStr != "Standard" && !string.IsNullOrEmpty(releaseStr)) {
                 return $"{qualityStr} {releaseStr}";
             }
-            if (!string.IsNullOrEmpty(qualityStr)) return qualityStr;
+            if (qualityStr != "Standard") return qualityStr;
             if (!string.IsNullOrEmpty(releaseStr)) return releaseStr;
         }
         return "Standard";
@@ -396,4 +702,7 @@
         }
         return "VO";
     }
+
+    private static bool IsSameVariant(MediaBase? a, MediaBase? b) =>
+        MediaAggregationService.IsSameVariant(a, b);
 }
