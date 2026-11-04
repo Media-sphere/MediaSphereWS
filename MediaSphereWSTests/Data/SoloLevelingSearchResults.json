@@ -1,0 +1,2832 @@
+[
+  {
+    "$type": "Movie",
+    "AudioLanguages": [
+      2,
+      1
+    ],
+    "Subtitles": [
+      1,
+      2
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": true,
+    "SourceId": "1961823",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "18.6 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0001",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0001.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 13,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2,
+      1
+    ],
+    "Subtitles": [
+      1,
+      2
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": true,
+    "SourceId": "1961821",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.4 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0002",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0002.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 12,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2,
+      1
+    ],
+    "Subtitles": [
+      1,
+      2
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": true,
+    "SourceId": "1959109",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.4 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0003",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0003.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 11,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2,
+      1
+    ],
+    "Subtitles": [
+      1,
+      2
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": true,
+    "SourceId": "1956315",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.4 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0004",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0004.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 10,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2,
+      1
+    ],
+    "Subtitles": [
+      1,
+      2
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": true,
+    "SourceId": "1953817",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.4 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0005",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0005.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Movie",
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1953747",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "17.4 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0006",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0006.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 13,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1953654",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0007",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0007.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 13,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1953649",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "697.9 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0008",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0008.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 9,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2,
+      1
+    ],
+    "Subtitles": [
+      1,
+      2
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": true,
+    "SourceId": "1951105",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.4 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0009",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0009.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 12,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1950934",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0010",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0010.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 12,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1950932",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "700.0 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0011",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0011.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Movie",
+    "AudioLanguages": [
+      2,
+      1
+    ],
+    "Subtitles": [
+      1,
+      2
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": true,
+    "SourceId": "1949218",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "16.6 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0012",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0012.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 8,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2,
+      1
+    ],
+    "Subtitles": [
+      1,
+      2
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": true,
+    "SourceId": "1948734",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.4 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0013",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0013.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 11,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1948253",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0014",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0014.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 11,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1948252",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "700.3 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0015",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0015.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 7,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2,
+      1
+    ],
+    "Subtitles": [
+      1,
+      2
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": true,
+    "SourceId": "1945639",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.4 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0016",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0016.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 10,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1945439",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0017",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0017.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 10,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1945437",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "700.2 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0018",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0018.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 6,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2,
+      1
+    ],
+    "Subtitles": [
+      1,
+      2
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": true,
+    "SourceId": "1942563",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.4 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0019",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0019.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 9,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1942427",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0020",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0020.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 9,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1942424",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "700.5 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0021",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0021.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 5,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2,
+      1
+    ],
+    "Subtitles": [
+      1,
+      2
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": true,
+    "SourceId": "1939937",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.4 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0022",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0022.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 8,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1939445",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0023",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0023.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 8,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1939442",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "701.8 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0024",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0024.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 4,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2,
+      1
+    ],
+    "Subtitles": [
+      1,
+      2
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": true,
+    "SourceId": "1936509",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.4 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0025",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0025.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 7,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1936199",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0026",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0026.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 7,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1936196",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "698.9 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0027",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0027.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 3,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2,
+      1
+    ],
+    "Subtitles": [
+      1,
+      2
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": true,
+    "SourceId": "1933209",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.4 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0028",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0028.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 6,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1932785",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0029",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0029.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 6,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1932784",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "697.2 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0030",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0030.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 2,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2,
+      1
+    ],
+    "Subtitles": [
+      1,
+      2
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": true,
+    "SourceId": "1929746",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.4 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0031",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0031.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 5,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1929581",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0032",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0032.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 5,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1929579",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "700.1 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0033",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0033.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 1,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2,
+      1
+    ],
+    "Subtitles": [
+      1,
+      2
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": true,
+    "SourceId": "1926427",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.4 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0034",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0034.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 4,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1926291",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0035",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0035.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 4,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1926289",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "700.0 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0036",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0036.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 3,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1923129",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0037",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0037.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 3,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1923127",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "699.9 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0038",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0038.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 2,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1920327",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0039",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0039.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 2,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1920323",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "699.2 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0040",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0040.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 1,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1917835",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0041",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0041.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 2,
+    "EpisodeNumber": 1,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1917833",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "701.6 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0042",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0042.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 12,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2
+    ],
+    "Subtitles": [],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1819681",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0043",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0043.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 12,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2
+    ],
+    "Subtitles": [],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1819679",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "699.1 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0044",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0044.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 11,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2
+    ],
+    "Subtitles": [],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1803516",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0045",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0045.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 11,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2
+    ],
+    "Subtitles": [],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1803515",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "699.7 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0046",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0046.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 10,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2
+    ],
+    "Subtitles": [],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1799781",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0047",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0047.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 10,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2
+    ],
+    "Subtitles": [],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1799780",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "697.6 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0048",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0048.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 12,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1796460",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0049",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0049.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 12,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1796458",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "698.2 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0050",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0050.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 9,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2
+    ],
+    "Subtitles": [],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1793740",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "698.0 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0051",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0051.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 9,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2
+    ],
+    "Subtitles": [],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1793739",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0052",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0052.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 11,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1793568",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0053",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0053.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 11,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1793565",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "699.2 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0054",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0054.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 8,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2
+    ],
+    "Subtitles": [],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1790577",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0055",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0055.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 8,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2
+    ],
+    "Subtitles": [],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1790576",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "698.6 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0056",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0056.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 10,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1790424",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0057",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0057.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 10,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1790421",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "695.6 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0058",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0058.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 9,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1787518",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0059",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0059.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 9,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1787517",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "696.0 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0060",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0060.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 7,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2
+    ],
+    "Subtitles": [],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1784847",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0061",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0061.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 7,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2
+    ],
+    "Subtitles": [],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1784846",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "699.8 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0062",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0062.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 8,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1784736",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0063",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0063.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 8,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1784733",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "697.7 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0064",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0064.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 6,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2
+    ],
+    "Subtitles": [],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1781957",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0065",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0065.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 6,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2
+    ],
+    "Subtitles": [],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1781955",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "699.5 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0066",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0066.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 5,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2
+    ],
+    "Subtitles": [],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1779249",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0067",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0067.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 5,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2
+    ],
+    "Subtitles": [],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1779248",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "699.7 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0068",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0068.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 7,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1779124",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0069",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0069.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 7,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1779122",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "699.7 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0070",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0070.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 4,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2
+    ],
+    "Subtitles": [],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1776817",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0071",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0071.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 4,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2
+    ],
+    "Subtitles": [],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1776816",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "697.6 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0072",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0072.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 6,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1776699",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0073",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0073.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 6,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      1
+    ],
+    "Subtitles": [
+      1
+    ],
+    "Quality": 2,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1776696",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "698.8 MiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0074",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0074.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  },
+  {
+    "$type": "Episode",
+    "ParentType": 3,
+    "SeasonNumber": 1,
+    "EpisodeNumber": 3,
+    "EpisodeTitle": null,
+    "AudioLanguages": [
+      2
+    ],
+    "Subtitles": [],
+    "Quality": 3,
+    "Codec": 1,
+    "ReleaseType": 4,
+    "IsMulti": false,
+    "SourceId": "1774205",
+    "SourceName": "Nyaa.si",
+    "Title": "Solo Leveling",
+    "Year": null,
+    "Image": null,
+    "Description": null,
+    "Size": "1.3 GiB",
+    "Links": [
+      {
+        "Url": "magnet:?xt=urn:btih:mock_hash_0075",
+        "Protocol": 1,
+        "TorrentType": 0
+      },
+      {
+        "Url": "https://mock-tracker.local/torrent/0075.torrent",
+        "Protocol": 1,
+        "TorrentType": 1
+      }
+    ],
+    "Variants": [],
+    "Metadata": {}
+  }
+]

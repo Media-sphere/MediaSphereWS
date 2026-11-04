@@ -1,8 +1,8 @@
-﻿using MediaSphereWS.Services;
+using MediaSphereWS.Services;
 using MediaSphereCore.Services;
 using MediaSphereCore.Enums;
 
-namespace MediaSphereWS.Tests;
+namespace MediaSphereWS.Tests.Services;
 
 public class VideoMediaInfoParserServiceTests {
    private readonly IVideoMediaInfoParserService _parser = new VideoMediaInfoParserService();
@@ -55,5 +55,19 @@ public class VideoMediaInfoParserServiceTests {
       Assert.Equal(expectedQuality, result.Quality);
       Assert.Equal(expectedSubs.OrderBy(x => x), result.Subtitles.OrderBy(x => x));
       Assert.Equal(expectedCodec, result.Codec);
+   }
+
+   [Theory]
+   [InlineData("Game of Thrones - Saison 2 [1080p] - MULTI (FRENCH)", "Game of Thrones", 2, VideoQualityLevel.FHD, true)]
+   [InlineData("Game of Thrones Saison 1", "Game of Thrones", 1, VideoQualityLevel.Unknown, false)]
+   [InlineData("Breaking Bad Season 5 [720p]", "Breaking Bad", 5, VideoQualityLevel.HD, false)]
+   [InlineData("Lost S03 1080p MULTI", "Lost", 3, VideoQualityLevel.FHD, true)]
+   public void ParseSeriesMediaTitle_ShouldParseFrenchAndEnglishSeasons(string rawTitle, string expectedTitle, int expectedSeason, VideoQualityLevel expectedQuality, bool expectedMulti) {
+      var result = _parser.ParseMediaTitle(rawTitle, MediaType.Series);
+
+      Assert.Equal(expectedTitle, result.Title);
+      Assert.Equal(expectedSeason, result.Season);
+      Assert.Equal(expectedQuality, result.Quality);
+      Assert.Equal(expectedMulti, result.IsMulti);
    }
 }
