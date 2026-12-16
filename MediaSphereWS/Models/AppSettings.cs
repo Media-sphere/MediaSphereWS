@@ -1,5 +1,5 @@
-using DownloaderNET;
 using MediaSphereCore.Enums;
+using MediaSphereWS.Infrastructure.Downloading;
 
 namespace MediaSphereWS.Models;
 
@@ -36,14 +36,4 @@ public class MediaPreferencesSettings {
       AudioLanguage.VQF,
       AudioLanguage.VO
    ];
-}
-
-public class DownloaderSettings : Settings {
-   public int MaxConcurrentDownloads { get; set; } = 10;
-   public DownloaderSettings() {
-      Parallel = 8;
-      BufferSize = 4096;
-      UpdateTime = 1000;
-      Timeout = 30000;
-   }
 }

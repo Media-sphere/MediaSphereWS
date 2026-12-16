@@ -12,7 +12,10 @@ public sealed class DefaultHttpService : IHttpService, IDisposable {
 
    public DefaultHttpService(ISettingsService settingsService) {
       _settingsService = settingsService;
-      _client = new HttpClient(new UserAgentMessageHandler(settingsService)) {
+      SocketsHttpHandler socketsHandler = new() {
+         PooledConnectionLifetime = TimeSpan.FromMinutes(2)
+      };
+      _client = new HttpClient(new UserAgentMessageHandler(settingsService, socketsHandler)) {
          Timeout = TimeSpan.FromSeconds(30),
       };
    }
@@ -30,7 +33,7 @@ public sealed class DefaultHttpService : IHttpService, IDisposable {
 /// <summary>
 /// Garanti que le UserAgent est à jour pour chaque requête
 /// </summary>
-internal sealed class UserAgentMessageHandler(ISettingsService settingsService) : HttpClientHandler {
+internal sealed class UserAgentMessageHandler(ISettingsService settingsService, HttpMessageHandler innerHandler) : DelegatingHandler(innerHandler) {
    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) {
       request.Headers.UserAgent.Clear();
       request.Headers.UserAgent.ParseAdd(settingsService.Settings.UserAgent);

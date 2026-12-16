@@ -1,4 +1,4 @@
-using DownloaderNET;
+using MediaSphereWS.Infrastructure.Downloading;
 using MediaSphereWS.Infrastructure.Messaging;
 using MediaSphereWS.Interfaces.Services;
 using MediaSphereWS.Models;
@@ -14,14 +14,16 @@ public class DownloadWorker(
     ILogger<DownloadWorker> logger,
     DownloadChannel channel,
     IDownloadTrackingService trackingService,
-    ISettingsService settingsService) : BackgroundService {
+    ISettingsService settingsService,
+    IHttpClientFactory httpClientFactory) : BackgroundService {
    private readonly ILogger<DownloadWorker> _logger = logger;
    private readonly DownloadChannel _channel = channel;
    private readonly IDownloadTrackingService _trackingService = trackingService;
    private readonly ISettingsService _settingsService = settingsService;
+   private readonly IHttpClientFactory _httpClientFactory = httpClientFactory;
 
    private int _activeDownloads = 0;
-   private readonly object _concurrencyLock = new();
+   private readonly Lock _concurrencyLock = new();
    private readonly Queue<TaskCompletionSource<bool>> _waitingQueue = new();
 
    protected override async Task ExecuteAsync(CancellationToken stoppingToken) {
@@ -110,24 +112,25 @@ public class DownloadWorker(
 
          filePath = Path.Combine(item.TargetPath, fileName);
 
-         // On clone les settings pour éviter que le downloader ne modifie les réglages globaux
+         // Snapshot settings so mid-download UI changes don't affect active transfers
          DownloaderSettings downloadSettings = FastCloner.FastCloner.DeepClone(_settingsService.Settings.Downloader)!;
-         using Downloader downloader = new Downloader(item.Link.Url, filePath, downloadSettings);
-
+         HttpClient downloaderHttpClient = _httpClientFactory.CreateClient("Downloader");
+         using Downloader downloader = new(item.Link.Url, filePath, downloadSettings, downloaderHttpClient, _settingsService.Settings.UserAgent);
          DownloadEtaEstimator etaEstimator = new();
 
-         // On créé notre TCS pour attendre la fin du download
-         var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+         downloader.OnStarted += args => {
+            _logger.LogInformation(
+               "Download started: {Path} ({TotalBytes} bytes, Ranges={SupportsRanges}, Resumed={Resumed}, Connections={Connections})",
+               args.DestinationPath, args.TotalBytes, args.SupportsRangeResume, args.IsResumedFromDisk, args.ConnectionCount);
+         };
 
-         downloader.OnProgress += (chunks, fileQueue) => {
-            if (progressInfo != null && chunks.Count > 0) {
-               double avgProgress = chunks.Average(m => m.Progress);
-               progressInfo.Progress = Math.Round(avgProgress, 2);
-               progressInfo.DownloadedSize = chunks.Sum(m => m.DownloadBytes);
-               progressInfo.TotalSize = chunks.Sum(m => m.LengthBytes);
-               double instantSpeed = chunks.Where(chunk => chunk.IsActive).Sum(m => m.Speed);
+         downloader.OnProgressChanged += args => {
+            if (progressInfo is not null) {
+               progressInfo.Progress = args.Progress;
+               progressInfo.DownloadedSize = args.DownloadedBytes;
+               progressInfo.TotalSize = args.TotalBytes;
 
-               var (smoothedSpeed, remainingTime) = etaEstimator.Update(instantSpeed, progressInfo.DownloadedSize, progressInfo.TotalSize);
+               var (smoothedSpeed, remainingTime) = etaEstimator.Update(args.SpeedBytesPerSecond, args.DownloadedBytes, args.TotalBytes);
                progressInfo.Speed = smoothedSpeed;
                progressInfo.RemainingTime = remainingTime;
 
@@ -135,38 +138,25 @@ public class DownloadWorker(
             }
          };
 
-         downloader.OnComplete += (contentSize, ex) => {
-            if (progressInfo != null) {
-               if (ex != null && ex is not OperationCanceledException) {
-                  progressInfo.Status = DownloadStatus.Error;
-                  progressInfo.ErrorMessage = ex.Message;
-                  progressInfo.RemainingTime = null;
-                  tcs.TrySetException(ex);
-               } else if (ct.IsCancellationRequested || ex is OperationCanceledException) {
-                  progressInfo.Status = DownloadStatus.Canceled;
-                  progressInfo.RemainingTime = null;
-                  tcs.TrySetCanceled(ct);
-               } else {
-                  progressInfo.Status = DownloadStatus.Completed;
-                  progressInfo.Progress = 100;
-                  progressInfo.TotalSize = contentSize;
-                  progressInfo.DownloadedSize = contentSize;
-                  progressInfo.Speed = 0;
-                  progressInfo.RemainingTime = null;
-                  tcs.TrySetResult(true);
-               }
-               _trackingService.AddOrUpdateDownload(progressInfo);
-            } else {
-               tcs.TrySetResult(true);
-            }
-            downloader.Dispose();
-            return Task.CompletedTask;
+         downloader.OnRetrying += args => {
+            _logger.LogWarning(
+               "Transient error on chunk {ChunkIndex} for {Url} (attempt {Attempt}, retrying in {Delay}s): {Error}",
+               args.ChunkIndex, item.Link.Url, args.Attempt, args.Delay.TotalSeconds, args.Error.Message);
          };
 
-         await downloader.Download(ct);
+         downloader.OnCompleted += args => {
+            if (progressInfo is not null) {
+               progressInfo.Status = DownloadStatus.Completed;
+               progressInfo.Progress = 100;
+               progressInfo.TotalSize = args.TotalBytes;
+               progressInfo.DownloadedSize = args.TotalBytes;
+               progressInfo.Speed = 0;
+               progressInfo.RemainingTime = null;
+               _trackingService.AddOrUpdateDownload(progressInfo);
+            }
+         };
 
-         // On attend la fin réelle via l'event OnComplete
-         await tcs.Task;
+         await downloader.DownloadAsync(ct);
 
          _logger.LogInformation("Finished download of {Url}", item.Link.Url);
       } catch (OperationCanceledException) {
@@ -177,7 +167,10 @@ public class DownloadWorker(
             progressInfo.RemainingTime = null;
             _trackingService.AddOrUpdateDownload(progressInfo);
          }
-         CleanupFile(filePath);
+         // Conserver le fichier partiel + .msdl uniquement si la reprise est activée et qu'il s'agit d'un arrêt serveur
+         if (!(_settingsService.Settings.Downloader.EnableResume && stoppingToken.IsCancellationRequested)) {
+            CleanupFile(filePath);
+         }
       } catch (Exception ex) {
          _logger.LogError(ex, "An error occurred during download of {Url}", item.Link.Url);
          if (progressInfo != null) {
@@ -201,6 +194,9 @@ public class DownloadWorker(
             File.Delete(filePath);
             _logger.LogInformation("Cleaned up file: {Path}", filePath);
          }
+         if (!string.IsNullOrEmpty(filePath)) {
+            DownloadResumeState.TryDelete(filePath);
+         }
       } catch (Exception ex) {
          _logger.LogWarning(ex, "Failed to cleanup file: {Path}", filePath);
       }
@@ -208,10 +204,10 @@ public class DownloadWorker(
 
    private async Task<string?> GetFileNameFromServerAsync(string url, CancellationToken ct) {
       try {
-         using HttpClient client = new HttpClient();
+         HttpClient client = _httpClientFactory.CreateClient();
 
-         HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Head, url);
-         HttpResponseMessage response = await client.SendAsync(request, ct);
+         using HttpRequestMessage request = new(HttpMethod.Head, url);
+         using HttpResponseMessage response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
 
          if (response.Content.Headers.ContentDisposition?.FileName is not null) {
             return response.Content.Headers.ContentDisposition.FileName.Trim('"');

@@ -41,27 +41,28 @@
 
             <div>
                 <div class="flex items-center justify-between mb-2">
-                    <label class="text-sm font-medium text-gray-300">Buffer Size (Bytes)</label>
-                    <span id="buffer-display" class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs font-bold">@SettingsService.Settings.Downloader.BufferSize</span>
+                    <label class="text-sm font-medium text-gray-300">RAM Cache Size (GB)</label>
+                    <span id="cache-display" class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs font-bold">@FormatCacheSize(SettingsService.Settings.Downloader.CacheSizeGb)</span>
                 </div>
                 <div class="relative flex items-center">
-                    <input type="range" min="0" max="3" step="1"
+                    <input type="range" min="0" max="16" step="0.5"
                            class="custom-slider w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
-                           style="--value: @(BufferSizeIndex * 100 / 3)%"
-                           value="@BufferSizeIndex"
-                           @onchange="OnBufferSizeChanged"
-                           oninput="updateBufferDisplay(this)" />
+                           style="--value: @((SettingsService.Settings.Downloader.CacheSizeGb * 100 / 16).ToString(System.Globalization.CultureInfo.InvariantCulture))%"
+                           value="@SettingsService.Settings.Downloader.CacheSizeGb.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                           @onchange="OnCacheSizeChanged"
+                           oninput="updateCacheDisplay(this)" />
                 </div>
                 <div class="flex justify-between text-[10px] text-gray-500 mt-1 px-1">
-                    <span>1024</span>
-                    <span>2048</span>
-                    <span>4096</span>
-                    <span>8192</span>
+                    <span>Off</span>
+                    <span>4 GB</span>
+                    <span>8 GB</span>
+                    <span>12 GB</span>
+                    <span>16 GB</span>
                 </div>
                 <p class="text-xs text-gray-400 mt-2">
-                    Size of the memory buffer used during download. Increase the size improves performance but increases RAM usage.
+                    Amount of RAM allocated to buffer downloaded data before writing sequentially to disk. Memory is automatically freed once the download completes.
                     <span class="text-blue-400/80 block mt-1">
-                        <i class="fa-solid fa-lightbulb mr-1"></i> Larger values are recommended for HDDs to reduce disk seeks by buffering more data before writing.
+                        <i class="fa-solid fa-lightbulb mr-1"></i> You can disable it (0 GB) on SSDs, as they are fast enough to write directly to disk across multiple streams. Recommended on HDDs to reduce disk seeks.
                     </span>
                 </p>
             </div>
@@ -155,12 +156,12 @@
         input.style.setProperty('--value', percent + '%');
     }
 
-    function updateBufferDisplay(input) {
-        const sizes = [1024, 2048, 4096, 8192];
-        const display = document.getElementById('buffer-display');
-        if (display) display.innerText = sizes[input.value];
+    function updateCacheDisplay(input) {
+        const val = parseFloat(input.value);
+        const display = document.getElementById('cache-display');
+        if (display) display.innerText = val <= 0 ? 'Disabled' : val + ' GB';
         
-        const percent = (input.value * 100) / 3;
+        const percent = (val * 100) / 16;
         input.style.setProperty('--value', percent + '%');
     }
 </script>
@@ -168,23 +169,12 @@
 @code {
     [Parameter] public EventCallback<(string Message, bool IsError)> OnNotify { get; set; }
 
-    private readonly int[] _bufferSizes = [1024, 2048, 4096, 8192];
+    private static string FormatCacheSize(double gb) =>
+        gb <= 0 ? "Disabled" : $"{gb.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)} GB";
 
-    private int BufferSizeIndex {
-        get {
-            int index = Array.IndexOf(_bufferSizes, SettingsService.Settings.Downloader.BufferSize);
-            return index >= 0 ? index : 2; // Default to 4096
-        }
-        set {
-            if (value >= 0 && value < _bufferSizes.Length) {
-                SettingsService.Settings.Downloader.BufferSize = _bufferSizes[value];
-            }
-        }
-    }
-
-    private void OnBufferSizeChanged(ChangeEventArgs e) {
-        if (int.TryParse(e.Value?.ToString(), out int index)) {
-            BufferSizeIndex = index;
+    private void OnCacheSizeChanged(ChangeEventArgs e) {
+        if (double.TryParse(e.Value?.ToString(), System.Globalization.CultureInfo.InvariantCulture, out double gb)) {
+            SettingsService.Settings.Downloader.CacheSizeGb = Math.Clamp(gb, 0, 16);
         }
     }
 

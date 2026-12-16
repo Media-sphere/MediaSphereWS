@@ -1,3 +1,4 @@
+using System.Net;
 using MediaSphereWS.Components;
 using MediaSphereWS.Infrastructure;
 using MediaSphereWS.Interfaces.Services;
@@ -9,7 +10,14 @@ AppPaths.EnsureDirectoriesCreated();
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
-builder.Services.AddHttpClient();
+builder.Services.AddHttpClient("Downloader", client => {
+   // Timeouts are handled per-read inside FileDownloader so large transfers never hit HttpClient.Timeout
+   client.Timeout = Timeout.InfiniteTimeSpan;
+}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler {
+   AutomaticDecompression = DecompressionMethods.None,
+   PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+   MaxConnectionsPerServer = 64
+});
 builder.Services.AutoRegister();
 builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(AppPaths.KeysDir))
