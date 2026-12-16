@@ -14,52 +14,52 @@
 
 <Toast @ref="_toast" />
 
-<div class="space-y-6">
+<div class="space-y-8">
     <!-- Header -->
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 px-2">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 px-1">
         <div>
-            <h2 class="text-2xl font-bold text-white flex items-center gap-3">
-                <i class="fa-solid fa-satellite-dish text-blue-500"></i>
+            <h2 class="text-2xl font-extrabold text-white flex items-center gap-3 tracking-tight">
+                <span class="w-1.5 h-7 rounded-full bg-gradient-to-b from-cyan-400 via-blue-500 to-fuchsia-500"></span>
                 Observatory
             </h2>
-            <p class="text-gray-400 text-sm mt-1">Discover, deploy, and manage your probes across the media universe.</p>
+            <p class="text-slate-400 text-sm mt-1 pl-4">Discover, deploy, and manage your probes across the media universe.</p>
         </div>
-        
+
         <div class="flex items-center gap-3">
             @if (_restartRequired) {
-                <div class="flex items-center gap-4 bg-amber-900/20 border border-amber-500/30 p-3 rounded-lg animate-pulse">
-                    <span class="text-amber-400 text-sm font-bold">
-                        <i class="fa-solid fa-triangle-exclamation mr-2"></i>
+                <div class="flex items-center gap-3 bg-amber-500/15 border border-amber-400/35 px-3.5 py-2 rounded-xl backdrop-blur-md">
+                    <span class="text-amber-300 text-xs font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation animate-pulse"></i>
                         Restart Required
                     </span>
-                    <button @onclick="RestartServer" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold rounded transition-colors shadow-lg">
+                    <button @onclick="RestartServer" class="px-3.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold rounded-lg transition-colors shadow-lg">
                         Restart Now
                     </button>
                 </div>
             }
-            <button @onclick="() => LoadProbes(forceRefresh: true)" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-bold rounded border border-gray-700 transition-colors flex items-center gap-2">
-                <i class="fa-solid fa-arrows-rotate @(_loading ? "animate-spin" : "")"></i>
+            <button @onclick="() => LoadProbes(forceRefresh: true)" class="ms-glass hover:border-cyan-400/40 px-4 py-2.5 text-slate-200 hover:text-white text-xs font-semibold rounded-xl transition-all flex items-center gap-2">
+                <i class="fa-solid fa-arrows-rotate text-cyan-400 @(_loading ? "animate-spin" : "")"></i>
                 Refresh Almanac
             </button>
         </div>
     </div>
 
     @if (_loading && _probes == null) {
-        <div class="flex flex-col items-center justify-center py-20 gap-4">
-            <div class="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-            <p class="text-gray-400">Scanning the almanac...</p>
+        <div class="ms-glass rounded-3xl flex flex-col items-center justify-center py-20 gap-4">
+            <div class="w-10 h-10 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-slate-400 text-sm">Scanning the almanac...</p>
         </div>
     } else if (_probes == null || !_probes.Any()) {
-        <div class="py-20 text-center bg-gray-800/30 rounded-xl border border-gray-700/50">
-            <i class="fa-solid fa-user-astronaut text-6xl text-gray-700 mb-4"></i>
-            <p class="text-gray-400 text-lg">No probes detected.</p>
-            <p class="text-gray-500 text-sm mt-2">Check your Observatory URLs in Settings.</p>
+        <div class="ms-glass rounded-3xl py-20 text-center">
+            <i class="fa-solid fa-user-astronaut text-5xl text-slate-600 mb-4"></i>
+            <p class="text-slate-300 text-lg font-semibold">No probes detected.</p>
+            <p class="text-slate-500 text-sm mt-1">Check your Observatory URLs in Settings.</p>
         </div>
     } else {
         <!-- Installed Probes Section -->
         <div class="space-y-4">
-            <h3 class="text-xl font-bold text-white flex items-center gap-3 px-2">
-                <span class="w-1 h-6 bg-blue-500 rounded-full"></span>
+            <h3 class="text-lg font-bold text-white flex items-center gap-3 px-1">
+                <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-cyan-400 to-blue-500"></span>
                 Active Probes
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -70,16 +70,16 @@
         </div>
 
         <!-- Available Probes Section -->
-        <div class="space-y-4 mt-10">
-            <h3 class="text-xl font-bold text-white flex items-center gap-3 px-2">
-                <span class="w-1 h-6 bg-blue-500 rounded-full"></span>
+        <div class="space-y-4">
+            <h3 class="text-lg font-bold text-white flex items-center gap-3 px-1">
+                <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-blue-500 to-fuchsia-500"></span>
                 Available Probes
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @{
                     var available = _probes.Where(p => !p.IsInstalled && (!p.IsRestartPending || p.PendingAction == ProbePendingAction.Install)).OrderBy(p => p.Name).ToList();
                     if (!available.Any()) {
-                        <div class="col-span-full py-10 text-center bg-gray-800/20 rounded-xl border border-gray-700/30 text-gray-500 text-sm italic">
+                        <div class="col-span-full py-12 text-center ms-glass rounded-2xl text-slate-500 text-sm italic">
                             All known probes are currently active in orbit.
                         </div>
                     } else {
@@ -96,32 +96,32 @@
 
 <!-- Config Modal -->
 @if (_selectedPlugin != null) {
-    <div class="fixed inset-0 backdrop-blur-sm z-[150] flex items-center justify-center p-4" @onclick="CloseConfig">
-        <div class="bg-gray-800 border border-gray-700 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden" @onclick:stopPropagation>
-            <div class="p-5 border-b border-gray-700 flex justify-between items-center bg-gray-900/50">
+    <div class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[150] flex items-center justify-center p-4 animate-in fade-in" @onclick="CloseConfig">
+        <div class="bg-[#0c1324] border border-white/10 rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl shadow-black/70 overflow-hidden animate-in zoom-in-95" @onclick:stopPropagation>
+            <div class="px-6 py-4 border-b border-white/[0.08] flex justify-between items-center bg-slate-950/50">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 bg-blue-500/10 rounded-lg flex items-center justify-center text-blue-400">
-                        <i class="fa-solid fa-gear"></i>
+                    <div class="w-10 h-10 bg-cyan-500/15 border border-cyan-400/25 rounded-xl flex items-center justify-center text-cyan-300">
+                        <i class="fa-solid fa-sliders"></i>
                     </div>
                     <div>
-                        <h3 class="text-lg font-bold text-white">@_selectedPlugin.Name Configuration</h3>
-                        <p class="text-xs text-gray-400">Modify the parameters of this probe.</p>
+                        <h3 class="text-base font-bold text-white">@_selectedPlugin.Name Configuration</h3>
+                        <p class="text-xs text-slate-400">Modify the parameters of this probe.</p>
                     </div>
                 </div>
-                <button @onclick="CloseConfig" class="text-gray-500 hover:text-white transition-colors">
-                    <i class="fa-solid fa-xmark text-xl"></i>
+                <button @onclick="CloseConfig" class="w-8 h-8 rounded-xl bg-white/[0.06] hover:bg-white/15 text-slate-400 hover:text-white transition-colors flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-                
-            <div class="flex-grow overflow-y-auto p-6">
+
+            <div class="flex-grow overflow-y-auto p-6 scrollbar-thin">
                 <MediaSphereWS.Components.Settings.PluginConfigCard Plugin="@_selectedPlugin" />
             </div>
 
-            <div class="p-4 bg-gray-900/50 border-t border-gray-700 flex justify-end gap-3">
-                <button @onclick="CloseConfig" class="px-6 py-2 text-gray-400 hover:text-white text-sm font-bold transition-colors">
+            <div class="px-6 py-4 bg-slate-950/50 border-t border-white/[0.08] flex justify-end gap-3">
+                <button @onclick="CloseConfig" class="px-5 py-2 text-slate-400 hover:text-white text-xs font-bold transition-colors">
                     Cancel
                 </button>
-                <button @onclick="SaveConfig" class="px-8 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-blue-900/20">
+                <button @onclick="SaveConfig" class="ms-btn-primary px-6 py-2.5 text-white text-xs font-bold rounded-xl">
                     Save Configuration
                 </button>
             </div>
@@ -131,16 +131,16 @@
 
 <!-- Restarting Overlay -->
 @if (_isRestarting) {
-    <div class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[200] flex items-center justify-center p-6">
-        <div class="bg-gray-800 border border-gray-700 rounded-3xl p-8 max-w-sm w-full text-center space-y-6 shadow-2xl">
-            <div class="w-20 h-20 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto text-blue-400 text-3xl animate-pulse">
+    <div class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[200] flex items-center justify-center p-6">
+        <div class="bg-[#0c1324] border border-white/10 rounded-3xl p-8 max-w-sm w-full text-center space-y-6 shadow-2xl">
+            <div class="w-20 h-20 bg-cyan-500/15 border border-cyan-400/30 rounded-full flex items-center justify-center mx-auto text-cyan-300 text-3xl animate-pulse">
                 <i class="fa-solid fa-power-off"></i>
             </div>
             <div class="space-y-2">
-                <h3 class="text-2xl font-bold text-white">Restarting Server</h3>
-                <p class="text-gray-400 text-sm">MediaSphere is shutting down to apply updates. Please wait a moment before refreshing.</p>
+                <h3 class="text-2xl font-extrabold text-white">Restarting Server</h3>
+                <p class="text-slate-400 text-sm">MediaSphere is shutting down to apply updates. Please wait a moment before refreshing.</p>
             </div>
-            <div class="text-4xl font-mono font-bold text-blue-500">
+            <div class="text-4xl font-mono font-extrabold bg-gradient-to-r from-cyan-400 to-fuchsia-400 bg-clip-text text-transparent">
                 @_countdown
             </div>
         </div>

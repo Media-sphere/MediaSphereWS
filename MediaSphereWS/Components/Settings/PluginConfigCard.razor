@@ -6,7 +6,7 @@
         <div class="grid grid-cols-1 gap-5">
             @foreach (var prop in ConfigProperties) {
                 <div class="flex flex-col gap-2">
-                    <label class="text-sm font-bold text-gray-300 flex items-center gap-2">
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
                         @prop.Name
                     </label>
 
@@ -14,28 +14,28 @@
                         <input type="text"
                                value="@prop.GetValue(ConfigObject)"
                                @onchange="@(e => UpdateProperty(prop, e.Value))"
-                               class="bg-gray-900 border border-gray-700 focus:border-blue-500 rounded-xl px-4 py-3 text-white text-sm transition-all focus:ring-4 focus:ring-blue-500/10 outline-none w-full" />
+                               class="bg-slate-950/75 border border-white/10 focus:border-cyan-400/60 rounded-xl px-4 py-3 text-white text-sm transition-all focus:ring-4 focus:ring-cyan-500/10 outline-none w-full" />
                     } else if (prop.PropertyType == typeof(int) || prop.PropertyType == typeof(long)) {
                         <input type="number"
                                value="@prop.GetValue(ConfigObject)"
                                @onchange="@(e => UpdateProperty(prop, e.Value))"
-                               class="bg-gray-900 border border-gray-700 focus:border-blue-500 rounded-xl px-4 py-3 text-white text-sm transition-all focus:ring-4 focus:ring-blue-500/10 outline-none w-full" />
+                               class="bg-slate-950/75 border border-white/10 focus:border-cyan-400/60 rounded-xl px-4 py-3 text-white text-sm transition-all focus:ring-4 focus:ring-cyan-500/10 outline-none w-full" />
                     } else if (prop.PropertyType == typeof(bool)) {
                         <label class="relative inline-flex items-center cursor-pointer mt-1 w-max group">
                             <input type="checkbox"
                                    checked="@((bool)prop.GetValue(ConfigObject)!)"
                                    @onchange="@(e => UpdateProperty(prop, e.Value))"
                                    class="sr-only peer">
-                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                            <span class="ms-3 text-sm font-medium text-gray-400 group-hover:text-gray-200 transition-colors">Enabled</span>
+                            <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-500"></div>
+                            <span class="ms-3 text-sm font-medium text-slate-400 group-hover:text-slate-200 transition-colors">Enabled</span>
                         </label>
                     }
                 </div>
             }
         </div>
     } else {
-        <div class="flex flex-col items-center justify-center py-12 text-gray-500 space-y-4 bg-gray-900/30 rounded-2xl border border-gray-800 border-dashed">
-            <i class="fa-solid fa-sliders text-4xl opacity-20"></i>
+        <div class="flex flex-col items-center justify-center py-12 text-slate-500 space-y-4 bg-slate-950/40 rounded-2xl border border-white/[0.07] border-dashed">
+            <i class="fa-solid fa-sliders text-4xl opacity-25"></i>
             <div class="text-sm italic font-medium">No configuration required for this probe.</div>
         </div>
     }

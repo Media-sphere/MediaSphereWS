@@ -5,68 +5,71 @@
 
 <div class="space-y-6">
     <!-- Search Header -->
-    <div class="flex items-center justify-between px-2">
-        <h2 class="text-2xl font-bold text-white flex items-center gap-3">
-            <span class="w-1.5 h-8 bg-blue-500 rounded-full"></span>
-            Search results for "@Query"
+    <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+        <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-3 tracking-tight">
+            <span class="w-1.5 h-7 rounded-full bg-gradient-to-b from-cyan-400 via-blue-500 to-fuchsia-500"></span>
+            <span>Results for <span class="text-cyan-300">"@Query"</span></span>
         </h2>
-        <button @onclick="OnBackToHome" class="text-sm text-gray-400 hover:text-white flex items-center gap-2 transition-colors">
-            <i class="fa-solid fa-arrow-left"></i> Back to Home
+        <button @onclick="OnBackToHome"
+                class="px-3.5 py-2 rounded-xl ms-glass text-xs font-semibold text-slate-300 hover:text-white hover:border-cyan-400/40 flex items-center gap-2 transition-all">
+            <i class="fa-solid fa-arrow-left text-[11px]"></i>
+            <span>Back to Explore</span>
         </button>
     </div>
 
     @if (SourceSections.Count == 0 && _isSearching) {
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 pt-2">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-5 pt-2">
             @for (int i = 0; i < 6; i++) {
-                <div class="aspect-[2/3] bg-gray-800/70 rounded-lg animate-pulse"></div>
+                <div class="aspect-[2/3] bg-slate-800/60 border border-white/[0.05] rounded-2xl animate-pulse"></div>
             }
         </div>
     } else if (SourceSections.Count == 0) {
-        <div class="py-20 text-center">
-            <i class="fa-solid fa-box-open text-6xl text-gray-700 mb-4"></i>
-            <p class="text-gray-500 text-lg">No search sources available for this media type.</p>
+        <div class="ms-glass rounded-2xl py-20 text-center">
+            <i class="fa-solid fa-box-open text-5xl text-slate-600 mb-4"></i>
+            <p class="text-slate-300 text-base font-medium">No search sources available for this media type.</p>
+            <p class="text-slate-500 text-xs mt-1">Install or enable a compatible probe in the Observatory.</p>
         </div>
     } else {
-        <div class="space-y-6">
+        <div class="space-y-5">
             @foreach (var section in SourceSections) {
-                <div class="border border-gray-700/60 bg-gray-800/40 rounded-xl overflow-hidden shadow-sm transition-all duration-200">
+                <div class="ms-glass rounded-2xl overflow-hidden shadow-xl shadow-black/20 transition-all duration-200">
                     <!-- Section Header -->
                     <button @onclick="() => section.IsCollapsed = !section.IsCollapsed"
-                            class="w-full flex items-center justify-between p-4 bg-gray-800/80 hover:bg-gray-750 transition-colors text-left select-none">
+                            class="w-full flex items-center justify-between px-5 py-4 bg-white/[0.02] hover:bg-white/[0.05] transition-colors text-left select-none">
                         <div class="flex items-center gap-3">
                             <span class="w-2.5 h-2.5 rounded-full @GetSectionStatusClass(section)"></span>
-                            <h3 class="text-lg font-bold text-white tracking-wide">@section.SourceName</h3>
+                            <h3 class="text-base font-bold text-white tracking-tight">@section.SourceName</h3>
                             @if (section.IsLoading) {
-                                <div class="w-4 h-4 border-2 border-blue-400 border-t-transparent rounded-full animate-spin ml-2"></div>
+                                <div class="w-4 h-4 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin ml-1"></div>
                             } else {
-                                <span class="text-xs px-2.5 py-0.5 rounded-full font-medium @(section.Items.Any() ? "bg-blue-600/30 text-blue-300 border border-blue-500/30" : "bg-gray-700 text-gray-400")">
+                                <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full font-semibold @(section.Items.Any() ? "bg-cyan-500/15 text-cyan-300 border border-cyan-400/30" : "bg-slate-800 text-slate-500 border border-white/[0.06]")">
                                     @section.Items.Count @(section.Items.Count <= 1 ? "result" : "results")
                                 </span>
                             }
                         </div>
-                        <div class="flex items-center gap-2 text-gray-400 hover:text-white text-xs transition-colors">
+                        <div class="w-7 h-7 rounded-lg bg-white/[0.04] flex items-center justify-center text-slate-400 hover:text-white text-xs transition-colors">
                             <i class="fa-solid fa-chevron-down transition-transform duration-200 @(section.IsCollapsed ? "-rotate-90" : "")"></i>
                         </div>
                     </button>
 
                     <!-- Section Body -->
                     @if (!section.IsCollapsed) {
-                        <div class="p-4 pt-2">
+                        <div class="p-5 pt-3 border-t border-white/[0.05]">
                             @if (section.IsLoading) {
-                                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 pt-2">
+                                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-5 pt-1">
                                     @for (int i = 0; i < 6; i++) {
-                                        <div class="aspect-[2/3] bg-gray-800/70 rounded-lg animate-pulse"></div>
+                                        <div class="aspect-[2/3] bg-slate-800/60 border border-white/[0.05] rounded-2xl animate-pulse"></div>
                                     }
                                 </div>
                             } else if (section.Items.Any()) {
-                                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 pt-2">
+                                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-5 pt-1">
                                     @foreach (var item in section.Items) {
                                         <MediaCard Media="@item" OnClick="OnMediaClick" />
                                     }
                                 </div>
                             } else {
-                                <div class="py-8 text-center text-gray-500 text-sm">
-                                    <i class="fa-solid fa-folder-open text-2xl text-gray-600 mb-2"></i>
+                                <div class="py-10 text-center text-slate-500 text-sm">
+                                    <i class="fa-solid fa-folder-open text-2xl text-slate-600 mb-2"></i>
                                     <p>No results found on @section.SourceName.</p>
                                 </div>
                             }
@@ -75,7 +78,6 @@
                 </div>
             }
         </div>
-
     }
 </div>
 
@@ -151,7 +153,7 @@
     }
 
     private static string GetSectionStatusClass(SourceSectionState section) {
-        if (section.IsLoading) return "bg-amber-400 animate-pulse";
-        return section.Items.Any() ? "bg-green-500" : "bg-gray-500";
+        if (section.IsLoading) return "bg-amber-400 animate-pulse shadow-[0_0_8px_rgba(251,191,36,0.7)]";
+        return section.Items.Any() ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]" : "bg-slate-600";
     }
 }

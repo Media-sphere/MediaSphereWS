@@ -8,24 +8,34 @@
 @inject ISettingsService SettingsService
 
 @if (Show) {
-    <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200" @onclick="Close">
-        <div class="bg-gray-800 w-full max-w-4xl max-h-[90vh] rounded-xl shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-200 border border-gray-700" @onclick:stopPropagation>
-            <!-- Header -->
-            <div class="flex items-center justify-between gap-3 p-4 border-b border-gray-700 bg-gray-800/50">
-                <div class="overflow-x-auto scrollbar-thin min-w-0 flex-1 py-0.5">
-                    <h3 class="text-lg md:text-xl font-bold whitespace-nowrap text-white">@CurrentMedia?.Title</h3>
+    <div class="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200" @onclick="Close">
+        <div class="relative bg-[#0c1324] w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-2xl shadow-black/70 overflow-hidden flex flex-col animate-in zoom-in-95 duration-200 border border-white/10" @onclick:stopPropagation>
+            <!-- Subtle blurred poster backdrop -->
+            @if (!string.IsNullOrEmpty(GetFirstValidImage())) {
+                <div class="absolute inset-x-0 top-0 h-56 overflow-hidden pointer-events-none select-none">
+                    <img src="@GetFirstValidImage()" class="w-full h-full object-cover scale-110 blur-2xl opacity-20" />
+                    <div class="absolute inset-0 bg-gradient-to-b from-[#0c1324]/40 via-[#0c1324]/80 to-[#0c1324]"></div>
                 </div>
-                <button @onclick="Close" class="text-gray-400 hover:text-white transition-colors p-1 flex-shrink-0" aria-label="Close">
-                    <i class="fa-solid fa-xmark text-xl"></i>
+            }
+
+            <!-- Header -->
+            <div class="relative z-10 flex items-center justify-between gap-3 px-6 py-4 border-b border-white/[0.07] bg-slate-950/35 backdrop-blur-md">
+                <div class="overflow-x-auto scrollbar-thin min-w-0 flex-1 py-0.5">
+                    <h3 class="text-lg md:text-xl font-extrabold whitespace-nowrap text-white tracking-tight">@CurrentMedia?.Title</h3>
+                </div>
+                <button @onclick="Close"
+                        class="w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/15 text-slate-400 hover:text-white transition-all flex items-center justify-center flex-shrink-0 border border-white/[0.08]"
+                        aria-label="Close">
+                    <i class="fa-solid fa-xmark text-base"></i>
                 </button>
             </div>
 
             <!-- Content -->
-            <div class="flex-grow overflow-y-auto p-6 scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-transparent">
+            <div class="relative z-10 flex-grow overflow-y-auto p-6 scrollbar-thin">
                 @if (_isInitialLoading && CurrentMedia == null) {
                     <div class="flex flex-col items-center justify-center py-20 gap-4">
-                        <div class="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-                        <p class="text-gray-400">Loading details from @Media?.SourceName...</p>
+                        <div class="w-12 h-12 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
+                        <p class="text-slate-400 text-sm">Loading details from @Media?.SourceName...</p>
                     </div>
                 } else if (CurrentMedia != null) {
                     <div class="flex flex-col md:flex-row gap-6 md:gap-8">
@@ -34,44 +44,44 @@
                             <!-- Poster -->
                             <div class="w-1/3 md:w-full">
                                 @if (!string.IsNullOrEmpty(GetFirstValidImage())) {
-                                    <img src="@GetFirstValidImage()" class="w-full rounded-lg shadow-lg border border-gray-700 object-cover" />
+                                    <img src="@GetFirstValidImage()" class="w-full rounded-2xl shadow-2xl shadow-black/60 border border-white/15 object-cover" />
                                 } else {
-                                    <div class="w-full aspect-[2/3] bg-gray-700 rounded-lg flex items-center justify-center text-gray-500 border border-gray-600">
-                                        <i class="fa-solid fa-image text-4xl"></i>
+                                    <div class="w-full aspect-[2/3] bg-slate-800/80 rounded-2xl flex items-center justify-center text-slate-600 border border-white/10">
+                                        <i class="fa-solid fa-film text-4xl"></i>
                                     </div>
                                 }
                             </div>
 
                             <!-- Meta Mobile Only -->
-                            <div class="flex-grow md:hidden space-y-4">
-                                <div class="grid grid-cols-2 gap-4">
+                            <div class="flex-grow md:hidden space-y-3">
+                                <div class="grid grid-cols-2 gap-3">
                                     <div>
-                                        <h4 class="text-gray-500 uppercase text-[10px] font-bold mb-1">Source</h4>
-                                        <p class="text-white text-sm font-medium">@CurrentMedia.SourceName</p>
+                                        <h4 class="text-slate-500 uppercase text-[10px] font-bold tracking-wider mb-0.5">Source</h4>
+                                        <p class="text-white text-sm font-semibold">@CurrentMedia.SourceName</p>
                                     </div>
                                     <div>
-                                        <h4 class="text-gray-500 uppercase text-[10px] font-bold mb-1">Year</h4>
+                                        <h4 class="text-slate-500 uppercase text-[10px] font-bold tracking-wider mb-0.5">Year</h4>
                                         @if (GetCurrentYear() != null && GetCurrentYear() > 0) {
-                                            <p class="text-white text-sm font-medium">@GetCurrentYear()</p>
+                                            <p class="text-white text-sm font-mono font-semibold">@GetCurrentYear()</p>
                                         } else {
-                                            <p class="text-gray-500 text-sm font-normal">N/A</p>
+                                            <p class="text-slate-500 text-sm">N/A</p>
                                         }
                                     </div>
                                     @if (!string.IsNullOrWhiteSpace(GetCurrentSize())) {
                                         <div class="col-span-2">
-                                            <div class="flex items-center gap-1.5 mb-1">
-                                                <h4 class="text-gray-500 uppercase text-[10px] font-bold">Size</h4>
+                                            <div class="flex items-center gap-1.5 mb-0.5">
+                                                <h4 class="text-slate-500 uppercase text-[10px] font-bold tracking-wider">Size</h4>
                                                 <div class="relative group/tooltip inline-flex items-center cursor-help">
-                                                    <i class="fa-solid fa-circle-info text-gray-500 hover:text-blue-400 text-xs transition-colors"></i>
+                                                    <i class="fa-solid fa-circle-info text-slate-500 hover:text-cyan-400 text-xs transition-colors"></i>
                                                     <div class="absolute top-full left-0 mt-2 hidden group-hover/tooltip:flex flex-col items-start z-50 pointer-events-none">
-                                                        <div class="w-2 h-2 bg-gray-900 border-l border-t border-gray-700 transform rotate-45 ml-2 -mb-1 z-10"></div>
-                                                        <div class="bg-gray-900 text-gray-200 text-[10px] rounded-lg px-2.5 py-1.5 shadow-xl border border-gray-700 whitespace-nowrap">
+                                                        <div class="w-2 h-2 bg-slate-900 border-l border-t border-white/15 transform rotate-45 ml-2 -mb-1 z-10"></div>
+                                                        <div class="bg-slate-900 text-slate-200 text-[10px] rounded-lg px-2.5 py-1.5 shadow-xl border border-white/15 whitespace-nowrap">
                                                             Indication de la source, la taille réelle peut varier.
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <p class="text-white text-sm font-medium">@GetCurrentSize()</p>
+                                            <p class="text-white text-sm font-mono font-semibold">@GetCurrentSize()</p>
                                         </div>
                                     }
                                 </div>
@@ -79,16 +89,14 @@
                                 @if (CurrentMedia is VideoMedia video) {
                                     <div class="flex flex-wrap gap-2">
                                         @if (video.Quality != VideoQualityLevel.Unknown) {
-                                            <div class="flex flex-col">
-                                                <h4 class="text-gray-500 uppercase text-[10px] font-bold mb-1">Quality</h4>
-                                                <span class="bg-blue-600/20 text-blue-400 text-[10px] font-bold px-2 py-0.5 rounded border border-blue-500/30 w-fit">@(video.Quality == VideoQualityLevel.SD ? "Standard" : video.Quality)</span>
-                                            </div>
+                                            <span class="bg-cyan-500/15 text-cyan-300 text-[11px] font-bold px-2.5 py-0.5 rounded-lg border border-cyan-400/30">
+                                                @(video.Quality == VideoQualityLevel.SD ? "Standard" : video.Quality)
+                                            </span>
                                         }
                                         @if (video.Codec != VideoCodec.Unknown) {
-                                            <div class="flex flex-col">
-                                                <h4 class="text-gray-500 uppercase text-[10px] font-bold mb-1">Codec</h4>
-                                                <span class="bg-amber-600/20 text-amber-400 text-[10px] font-bold px-2 py-0.5 rounded border border-amber-500/30 w-fit">@video.Codec</span>
-                                            </div>
+                                            <span class="bg-amber-500/15 text-amber-300 text-[11px] font-bold px-2.5 py-0.5 rounded-lg border border-amber-400/30">
+                                                @video.Codec
+                                            </span>
                                         }
                                     </div>
                                 }
@@ -96,67 +104,70 @@
                         </div>
 
                         <!-- Main Content -->
-                        <div class="flex-grow flex flex-col gap-6">
+                        <div class="flex-grow flex flex-col gap-5 min-w-0">
                             <div class="flex-grow space-y-5">
                                 <!-- Meta PC Only -->
-                                <div class="hidden md:flex flex-wrap items-start gap-8 pb-4 border-b border-gray-700/50">
-                                    <div>
-                                        <h4 class="text-gray-400 uppercase tracking-wider text-[10px] font-bold mb-1">Source</h4>
-                                        <p class="text-white text-base">@CurrentMedia.SourceName</p>
+                                <div class="hidden md:flex flex-wrap items-center gap-3 pb-4 border-b border-white/[0.07]">
+                                    <div class="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+                                        <span class="text-[10px] uppercase tracking-wider text-slate-500 font-bold block">Source</span>
+                                        <span class="text-sm font-semibold text-white">@CurrentMedia.SourceName</span>
                                     </div>
-                                    <div>
-                                        <h4 class="text-gray-400 uppercase tracking-wider text-[10px] font-bold mb-1">Year</h4>
+
+                                    <div class="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+                                        <span class="text-[10px] uppercase tracking-wider text-slate-500 font-bold block">Year</span>
                                         @if (GetCurrentYear() != null && GetCurrentYear() > 0) {
-                                            <p class="text-white text-base">@GetCurrentYear()</p>
+                                            <span class="text-sm font-mono font-semibold text-white">@GetCurrentYear()</span>
                                         } else {
-                                            <p class="text-gray-500 text-base font-normal">N/A</p>
+                                            <span class="text-sm text-slate-500">N/A</span>
                                         }
                                     </div>
+
                                     @if (CurrentMedia is VideoMedia videoPc) {
                                         @if (videoPc.Quality != VideoQualityLevel.Unknown) {
-                                            <div>
-                                                <h4 class="text-gray-400 uppercase tracking-wider text-[10px] font-bold mb-1">Quality</h4>
-                                                <span class="bg-blue-600/20 text-blue-400 text-xs font-bold px-2 py-0.5 rounded border border-blue-500/30">@(videoPc.Quality == VideoQualityLevel.SD ? "Standard" : videoPc.Quality)</span>
+                                            <div class="px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-400/25">
+                                                <span class="text-[10px] uppercase tracking-wider text-cyan-400/80 font-bold block">Quality</span>
+                                                <span class="text-sm font-bold text-cyan-300">@(videoPc.Quality == VideoQualityLevel.SD ? "Standard" : videoPc.Quality)</span>
                                             </div>
                                         }
                                         @if (videoPc.Codec != VideoCodec.Unknown) {
-                                            <div>
-                                                <h4 class="text-gray-400 uppercase tracking-wider text-[10px] font-bold mb-1">Codec</h4>
-                                                <span class="bg-amber-600/20 text-amber-400 text-xs font-bold px-2 py-0.5 rounded border border-amber-500/30">@videoPc.Codec</span>
+                                            <div class="px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/25">
+                                                <span class="text-[10px] uppercase tracking-wider text-amber-400/80 font-bold block">Codec</span>
+                                                <span class="text-sm font-bold text-amber-300">@videoPc.Codec</span>
                                             </div>
                                         }
                                     }
+
                                     @if (!string.IsNullOrWhiteSpace(GetCurrentSize())) {
-                                        <div>
-                                            <div class="flex items-center gap-1.5 mb-1">
-                                                <h4 class="text-gray-400 uppercase tracking-wider text-[10px] font-bold">Size</h4>
+                                        <div class="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Size</span>
                                                 <div class="relative group/tooltip inline-flex items-center cursor-help">
-                                                    <i class="fa-solid fa-circle-info text-gray-500 hover:text-blue-400 text-[11px] transition-colors"></i>
+                                                    <i class="fa-solid fa-circle-info text-slate-500 hover:text-cyan-400 text-[10px] transition-colors"></i>
                                                     <div class="absolute top-full left-1/2 -translate-x-1/2 mt-2 hidden group-hover/tooltip:flex flex-col items-center z-50 pointer-events-none">
-                                                        <div class="w-2 h-2 bg-gray-900 border-l border-t border-gray-700 transform rotate-45 -mb-1 z-10"></div>
-                                                        <div class="bg-gray-900 text-gray-200 text-[11px] rounded-lg px-2.5 py-1.5 shadow-xl border border-gray-700 whitespace-nowrap text-center">
+                                                        <div class="w-2 h-2 bg-slate-900 border-l border-t border-white/15 transform rotate-45 -mb-1 z-10"></div>
+                                                        <div class="bg-slate-900 text-slate-200 text-[11px] rounded-lg px-2.5 py-1.5 shadow-xl border border-white/15 whitespace-nowrap text-center">
                                                             Indication de la source, la taille réelle peut varier.
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <p class="text-white text-base">@GetCurrentSize()</p>
+                                            <span class="text-sm font-mono font-semibold text-white">@GetCurrentSize()</span>
                                         </div>
                                     }
                                 </div>
 
                                 <!-- Versions / Variants Selection -->
                                 @if (Variants.Count > 1) {
-                                    <div class="space-y-3 pb-2">
+                                    <div class="space-y-2.5">
                                         <div class="flex items-center justify-between">
-                                            <h4 class="text-gray-400 uppercase tracking-wider text-[11px] font-bold flex items-center gap-2">
-                                                <i class="fa-solid fa-layer-group text-blue-400"></i>
+                                            <h4 class="text-slate-400 uppercase tracking-wider text-[11px] font-bold flex items-center gap-2">
+                                                <i class="fa-solid fa-layer-group text-cyan-400"></i>
                                                 Available Versions (@Variants.Count)
                                             </h4>
                                             <div>
                                                 @if (_isLoadingVariant) {
-                                                    <span class="text-xs text-blue-400 animate-pulse flex items-center gap-1.5 font-medium">
-                                                        <div class="w-3 h-3 border-2 border-blue-400 border-t-transparent rounded-full animate-spin"></div>
+                                                    <span class="text-xs text-cyan-400 animate-pulse flex items-center gap-1.5 font-medium">
+                                                        <div class="w-3 h-3 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
                                                         Loading links...
                                                     </span>
                                                 } else if (CurrentMedia?.Links.Count > 0) {
@@ -176,21 +187,21 @@
 
                                                 <button type="button"
                                                         @onclick="() => SelectVariant(variant)"
-                                                        class="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium border transition-all text-left
+                                                        class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border transition-all text-left
                                                                @(isSelected
-                                                                   ? "bg-blue-600/30 border-blue-500 text-white shadow-md shadow-blue-900/30 ring-2 ring-blue-500/50"
-                                                                   : "bg-gray-800/80 hover:bg-gray-700/80 border-gray-700 hover:border-gray-500 text-gray-300 hover:text-white")">
+                                                                   ? "bg-gradient-to-r from-cyan-500/20 via-blue-500/20 to-fuchsia-500/20 border-cyan-400/50 text-white shadow-md shadow-cyan-950/40 ring-1 ring-cyan-400/30"
+                                                                   : "bg-white/[0.03] hover:bg-white/[0.07] border-white/[0.08] hover:border-white/20 text-slate-300 hover:text-white")">
                                                     @if (isThisLoading) {
-                                                        <div class="w-3 h-3 border-2 border-blue-400 border-t-transparent rounded-full animate-spin"></div>
+                                                        <div class="w-3 h-3 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
                                                     } else if (isSelected) {
-                                                        <i class="fa-solid fa-check text-blue-400 text-xs"></i>
+                                                        <i class="fa-solid fa-check text-cyan-300 text-[11px]"></i>
                                                     }
 
-                                                    <span class="font-bold @(isSelected ? "text-blue-300" : "text-gray-200")">
+                                                    <span class="font-bold @(isSelected ? "text-cyan-200" : "text-slate-200")">
                                                         @GetVariantQualityLabel(variant)
                                                     </span>
 
-                                                    <span class="text-[10px] px-1.5 py-0.5 rounded @(isSelected ? "bg-blue-500/30 text-blue-200 border border-blue-400/30" : "bg-gray-900 text-gray-400")">
+                                                    <span class="text-[10px] px-1.5 py-0.5 rounded-md font-semibold @(isSelected ? "bg-cyan-400/20 text-cyan-200 border border-cyan-400/30" : "bg-slate-950/70 text-slate-400 border border-white/[0.05]")">
                                                         @GetVariantLanguageLabel(variant)
                                                     </span>
                                                 </button>
@@ -202,16 +213,15 @@
                                 <!-- Series / Anime Seasons & Episodes Section -->
                                 @if (CurrentMedia is SeriesMedia series && series.Seasons.Count > 0) {
                                     <div class="space-y-3 pt-1">
-                                        <!-- Season Selector -->
                                         @if (series.Seasons.Count > 1) {
-                                            <div class="flex items-center gap-2">
-                                                <span class="text-xs text-gray-400 font-bold uppercase tracking-wider">Season:</span>
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <span class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Season</span>
                                                 <div class="flex flex-wrap gap-1.5">
                                                     @foreach (var season in series.Seasons) {
                                                         bool isSeasonSelected = season.Number == GetActiveSeasonNumber(series);
                                                         <button type="button"
                                                                 @onclick="() => SelectSeason(series, season)"
-                                                                class="px-3 py-1 rounded text-xs font-bold border transition-all @(isSeasonSelected ? "bg-blue-600 border-blue-500 text-white shadow-sm" : "bg-gray-800 border-gray-700 text-gray-400 hover:text-white hover:bg-gray-750")">
+                                                                class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all @(isSeasonSelected ? "ms-btn-primary border-transparent text-white" : "bg-white/[0.04] border-white/[0.08] text-slate-400 hover:text-white hover:bg-white/[0.08]")">
                                                             Season @season.Number
                                                         </button>
                                                     }
@@ -219,38 +229,37 @@
                                             </div>
                                         }
 
-                                        <!-- Episodes List -->
                                         @{
                                             var activeSeason = series.Seasons.FirstOrDefault(s => s.Number == GetActiveSeasonNumber(series)) ?? series.Seasons[0];
                                         }
                                         @if (_isLoadingSeason) {
-                                            <div class="py-8 flex flex-col items-center justify-center text-gray-400 gap-2">
-                                                <div class="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                                            <div class="py-8 flex flex-col items-center justify-center text-slate-400 gap-2 bg-white/[0.02] rounded-2xl border border-white/[0.06]">
+                                                <div class="w-6 h-6 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
                                                 <p class="text-xs">Loading Season @activeSeason.Number episodes...</p>
                                             </div>
                                         } else if (activeSeason.Episodes.Count > 0) {
                                             <div class="space-y-2">
                                                 <div class="flex items-center justify-between">
-                                                    <h4 class="text-gray-400 uppercase tracking-wider text-[11px] font-bold flex items-center gap-2">
-                                                        <i class="fa-solid fa-list-ol text-blue-400"></i>
+                                                    <h4 class="text-slate-400 uppercase tracking-wider text-[11px] font-bold flex items-center gap-2">
+                                                        <i class="fa-solid fa-list-ol text-cyan-400"></i>
                                                         Season @activeSeason.Number Episodes (@activeSeason.Episodes.Count)
                                                     </h4>
                                                 </div>
-                                                <div class="max-h-56 overflow-y-auto space-y-1.5 pr-1 scrollbar-thin scrollbar-thumb-gray-700">
+                                                <div class="max-h-56 overflow-y-auto space-y-1.5 pr-1 scrollbar-thin">
                                                     @foreach (var ep in activeSeason.Episodes) {
-                                                        <div class="flex items-center justify-between p-2 rounded-lg bg-gray-800/80 border border-gray-700/60 hover:border-gray-600 transition-colors">
+                                                        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:border-cyan-400/30 hover:bg-white/[0.06] transition-all">
                                                             <div class="flex items-center gap-3 min-w-0">
-                                                                <span class="truncate text-xs text-gray-200">
+                                                                <span class="truncate text-xs font-medium text-slate-200">
                                                                     @(!string.IsNullOrWhiteSpace(ep.EpisodeTitle) ? ep.EpisodeTitle : $"Episode {ep.EpisodeNumber}")
                                                                 </span>
                                                                 @if (!string.IsNullOrWhiteSpace(ep.Size)) {
-                                                                    <span class="text-[10px] text-gray-500 flex-shrink-0">@ep.Size</span>
+                                                                    <span class="text-[10px] font-mono text-slate-500 flex-shrink-0">@ep.Size</span>
                                                                 }
                                                             </div>
                                                             <button type="button"
                                                                     title="Download episode"
                                                                     @onclick="() => DownloadEpisode(ep)"
-                                                                    class="w-7 h-7 flex items-center justify-center rounded-md bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white transition-colors flex-shrink-0 ml-2">
+                                                                    class="w-7 h-7 flex items-center justify-center rounded-lg bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 border border-cyan-400/25 transition-all flex-shrink-0 ml-2">
                                                                 <i class="fa-solid fa-cloud-arrow-down text-xs"></i>
                                                             </button>
                                                         </div>
@@ -263,17 +272,17 @@
 
                                 <!-- Synopsis -->
                                 <div>
-                                    <h4 class="text-gray-400 uppercase tracking-wider text-[10px] font-bold mb-2">Synopsis</h4>
-                                    <p class="text-gray-300 text-sm md:text-base leading-relaxed">@(GetFirstValidDescription() ?? "No description available.")</p>
+                                    <h4 class="text-slate-400 uppercase tracking-wider text-[11px] font-bold mb-1.5">Synopsis</h4>
+                                    <p class="text-slate-300 text-sm leading-relaxed">@(GetFirstValidDescription() ?? "No description available.")</p>
                                 </div>
 
                                 <!-- Subtitles -->
                                 @if (CurrentMedia is VideoMedia v && v.Subtitles.Any()) {
-                                    <div class="pt-1">
-                                        <h4 class="text-gray-400 uppercase tracking-wider text-[10px] font-bold mb-2">Subtitles</h4>
+                                    <div>
+                                        <h4 class="text-slate-400 uppercase tracking-wider text-[11px] font-bold mb-1.5">Subtitles</h4>
                                         <div class="flex flex-wrap gap-1.5">
                                             @foreach (var sub in v.Subtitles) {
-                                                <span class="text-[10px] md:text-xs bg-gray-700 text-gray-300 px-2 py-0.5 rounded border border-gray-600">@sub</span>
+                                                <span class="text-[11px] bg-white/[0.05] text-slate-300 px-2.5 py-0.5 rounded-lg border border-white/[0.08]">@sub</span>
                                             }
                                         </div>
                                     </div>
@@ -281,12 +290,12 @@
                             </div>
 
                             <!-- Download Action -->
-                            <div class="mt-auto pt-6 border-t border-gray-700 flex flex-col items-center">
+                            <div class="mt-auto pt-5 border-t border-white/[0.07] flex flex-col items-center">
                                 @if (Variants.Count <= 1 && CurrentMedia is not SeriesMedia) {
-                                    <div class="mb-2">
+                                    <div class="mb-2.5">
                                         @if (_isLoadingVariant) {
-                                            <span class="text-xs text-blue-400 animate-pulse flex items-center gap-1.5 font-medium">
-                                                <div class="w-3 h-3 border-2 border-blue-400 border-t-transparent rounded-full animate-spin"></div>
+                                            <span class="text-xs text-cyan-400 animate-pulse flex items-center gap-1.5 font-medium">
+                                                <div class="w-3 h-3 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
                                                 Loading links...
                                             </span>
                                         } else if (CurrentMedia?.Links.Count > 0) {
@@ -301,15 +310,15 @@
                                 @if (CurrentMedia is SeriesMedia seriesMedia && seriesMedia.Seasons.Count > 0) {
                                     var currentSeason = seriesMedia.Seasons.FirstOrDefault(s => s.Number == GetActiveSeasonNumber(seriesMedia)) ?? seriesMedia.Seasons[0];
                                     <button @onclick="() => DownloadSeason(currentSeason)"
-                                            class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-8 rounded-full transition-all flex items-center gap-2 shadow-lg shadow-blue-900/30 group text-sm md:text-base">
+                                            class="ms-btn-primary text-white font-bold py-3 px-8 rounded-2xl flex items-center gap-2.5 group text-sm md:text-base">
                                         <i class="fa-solid fa-cloud-arrow-down group-hover:animate-bounce"></i>
-                                        Download Season @(currentSeason.Number) (@(currentSeason.Episodes.Count) eps)
+                                        <span>Download Season @(currentSeason.Number) (@(currentSeason.Episodes.Count) eps)</span>
                                     </button>
                                 } else {
                                     <button @onclick="HandleDownload"
-                                            class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-10 rounded-full transition-all flex items-center gap-2 shadow-lg shadow-blue-900/30 group text-sm md:text-base">
+                                            class="ms-btn-primary text-white font-bold py-3 px-10 rounded-2xl flex items-center gap-2.5 group text-sm md:text-base">
                                         <i class="fa-solid fa-cloud-arrow-down group-hover:animate-bounce"></i>
-                                        Download
+                                        <span>Download</span>
                                     </button>
                                 }
                             </div>

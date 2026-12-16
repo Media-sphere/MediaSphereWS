@@ -1,46 +1,58 @@
 @using MediaSphereCore.Enums
 
 <div class="max-w-4xl mx-auto">
-    <div class="flex flex-col md:flex-row gap-4">
-        @* Type Selector *@
-        <div class="relative min-w-[140px]">
-            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-blue-500">
-                @if (SelectedType == MediaType.Movie) {
-                    <i class="fa-solid fa-film"></i>
-                } else if (SelectedType == MediaType.Series) {
-                    <i class="fa-solid fa-tv"></i>
-                } else {
-                    <i class="fa-solid fa-dragon"></i>
-                }
-            </div>
-            <select @onchange="OnTypeInternalChanged" 
-                    class="block w-full pl-10 pr-8 py-3 bg-gray-800 border border-gray-700 rounded-2xl text-white appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all shadow-xl cursor-pointer outline-none">
-                <option value="@MediaType.Movie" selected="@(SelectedType == MediaType.Movie)">Movies</option>
-                <option value="@MediaType.Series" selected="@(SelectedType == MediaType.Series)">Series</option>
-                <option value="@MediaType.Anime" selected="@(SelectedType == MediaType.Anime)">Anime</option>
-            </select>
-            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-500">
-                <i class="fa-solid fa-chevron-down text-xs"></i>
-            </div>
-        </div>
-
-        @* Search Input *@
-        <div class="relative group flex-grow">
-            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                <i class="fa-solid fa-magnifying-glass text-gray-400 group-focus-within:text-blue-500 transition-colors"></i>
-            </div>
-            <input type="text" 
-                   @bind="CurrentQuery" 
-                   @bind:event="oninput"
-                   @onkeyup="HandleKeyUp"
-                   placeholder="Search for @(SelectedType.ToString().ToLower())..." 
-                   class="block w-full pl-11 pr-4 py-3 bg-gray-800 border border-gray-700 rounded-2xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all shadow-xl outline-none" />
-            
-            @if (!string.IsNullOrEmpty(CurrentQuery)) {
-                <button @onclick="ClearSearch" class="absolute inset-y-0 right-0 pr-4 flex items-center">
-                    <i class="fa-solid fa-xmark text-gray-400 hover:text-white transition-colors"></i>
+    <div class="ms-glass rounded-2xl p-2 shadow-2xl shadow-black/40 border border-white/10 focus-within:border-cyan-400/45 focus-within:shadow-[0_0_32px_-8px_rgba(34,211,238,0.35)] transition-all">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            @* Media Type Segmented Pills *@
+            <div class="flex items-center bg-slate-950/70 p-1 rounded-xl border border-white/[0.06] shrink-0">
+                <button type="button"
+                        @onclick="() => SelectType(MediaType.Movie)"
+                        class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 @(SelectedType == MediaType.Movie ? "bg-gradient-to-r from-cyan-500/25 via-blue-500/25 to-fuchsia-500/20 text-white ring-1 ring-cyan-400/40 shadow-sm" : "text-slate-400 hover:text-slate-200")">
+                    <i class="fa-solid fa-film text-[11px] @(SelectedType == MediaType.Movie ? "text-cyan-300" : "")"></i>
+                    <span>Movies</span>
                 </button>
-            }
+                <button type="button"
+                        @onclick="() => SelectType(MediaType.Series)"
+                        class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 @(SelectedType == MediaType.Series ? "bg-gradient-to-r from-cyan-500/25 via-blue-500/25 to-fuchsia-500/20 text-white ring-1 ring-cyan-400/40 shadow-sm" : "text-slate-400 hover:text-slate-200")">
+                    <i class="fa-solid fa-tv text-[11px] @(SelectedType == MediaType.Series ? "text-cyan-300" : "")"></i>
+                    <span>Series</span>
+                </button>
+                <button type="button"
+                        @onclick="() => SelectType(MediaType.Anime)"
+                        class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 @(SelectedType == MediaType.Anime ? "bg-gradient-to-r from-cyan-500/25 via-blue-500/25 to-fuchsia-500/20 text-white ring-1 ring-cyan-400/40 shadow-sm" : "text-slate-400 hover:text-slate-200")">
+                    <i class="fa-solid fa-dragon text-[11px] @(SelectedType == MediaType.Anime ? "text-fuchsia-300" : "")"></i>
+                    <span>Anime</span>
+                </button>
+            </div>
+
+            @* Search Input *@
+            <div class="relative flex-grow flex items-center">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm absolute left-3.5 pointer-events-none"></i>
+                <input type="text"
+                       @bind="CurrentQuery"
+                       @bind:event="oninput"
+                       @onkeyup="HandleKeyUp"
+                       placeholder="Search @(SelectedType.ToString().ToLower()) across your sources..."
+                       class="w-full pl-10 pr-24 py-2.5 bg-transparent text-white text-sm placeholder-slate-500 focus:outline-none" />
+
+                <div class="absolute right-1.5 flex items-center gap-1.5">
+                    @if (!string.IsNullOrEmpty(CurrentQuery)) {
+                        <button type="button"
+                                @onclick="ClearSearch"
+                                title="Clear search"
+                                class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-colors">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    }
+                    <button type="button"
+                            @onclick="TriggerSearch"
+                            disabled="@string.IsNullOrWhiteSpace(CurrentQuery)"
+                            class="ms-btn-primary px-4 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-40 disabled:pointer-events-none flex items-center gap-1.5">
+                        <span>Search</span>
+                        <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -63,12 +75,11 @@
         }
     }
 
-    private async Task OnTypeInternalChanged(ChangeEventArgs e) {
-        if (Enum.TryParse<MediaType>(e.Value?.ToString(), out var newType)) {
-            SelectedType = newType;
-            if (!string.IsNullOrWhiteSpace(CurrentQuery)) {
-                await TriggerSearch();
-            }
+    private async Task SelectType(MediaType newType) {
+        if (SelectedType == newType) return;
+        SelectedType = newType;
+        if (!string.IsNullOrWhiteSpace(CurrentQuery)) {
+            await TriggerSearch();
         }
     }
 

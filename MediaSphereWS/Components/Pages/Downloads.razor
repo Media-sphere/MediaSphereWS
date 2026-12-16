@@ -9,38 +9,43 @@
 <PageTitle>Downloads - MediaSphere</PageTitle>
 
 <div class="space-y-6">
-    <div class="flex items-center justify-between px-2">
-        <h2 class="text-xl font-bold text-white flex items-center gap-3">
-            <span class="w-1 h-6 bg-blue-500 rounded-full"></span>
-            Download Center
-        </h2>
+    <div class="flex items-center justify-between px-1">
+        <div>
+            <h2 class="text-2xl font-extrabold text-white flex items-center gap-3 tracking-tight">
+                <span class="w-1.5 h-7 rounded-full bg-gradient-to-b from-cyan-400 via-blue-500 to-fuchsia-500"></span>
+                Download Center
+            </h2>
+            <p class="text-slate-400 text-sm mt-1 pl-4">Monitor active transfers, speeds, and completed downloads.</p>
+        </div>
         <ActiveDownloadsBadge Count="@ActiveDownloadsCount" />
     </div>
 
     @if (_downloads == null) {
-        <div class="flex flex-col items-center justify-center py-20 gap-4">
-            <div class="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-            <p class="text-gray-400">Connecting to download service...</p>
+        <div class="ms-glass rounded-2xl flex flex-col items-center justify-center py-20 gap-4">
+            <div class="w-10 h-10 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-slate-400 text-sm">Connecting to download service...</p>
         </div>
     } else if (!_downloads.Any()) {
-        <div class="py-20 text-center bg-gray-800/30 rounded-xl border border-gray-700/50">
-            <i class="fa-solid fa-cloud-arrow-down text-6xl text-gray-700 mb-4"></i>
-            <p class="text-gray-400 text-lg">No active downloads.</p>
-            <p class="text-gray-500 text-sm mt-2">Search for movies or anime to start downloading.</p>
+        <div class="ms-glass rounded-3xl py-20 text-center">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center text-cyan-400/70 mb-4">
+                <i class="fa-solid fa-cloud-arrow-down text-3xl"></i>
+            </div>
+            <p class="text-slate-200 text-lg font-semibold">No active downloads</p>
+            <p class="text-slate-500 text-sm mt-1">Search for movies, series, or anime to start downloading.</p>
         </div>
     } else {
         <div class="grid gap-4">
             @foreach (var download in _downloads.OrderByDescending(d => d.Status == DownloadStatus.Downloading).ThenBy(d => d.Title)) {
-                <div class="bg-gray-800 rounded-xl p-4 border border-gray-700 shadow-lg flex flex-col md:flex-row gap-4 items-start md:items-center overflow-hidden">
-                    <!-- Image and Info Container for mobile layout -->
+                <div class="ms-glass ms-glass-hover rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row gap-4 items-start md:items-center overflow-hidden">
+                    <!-- Image and Info Container -->
                     <div class="flex gap-4 w-full min-w-0">
                         <!-- Image -->
-                        <div class="w-16 h-24 flex-shrink-0">
+                        <div class="w-16 h-24 flex-shrink-0 rounded-xl overflow-hidden bg-slate-800 border border-white/10 shadow-lg">
                             @if (!string.IsNullOrEmpty(download.Image)) {
-                                <img src="@download.Image" class="w-full h-full object-cover rounded shadow-md" />
+                                <img src="@download.Image" class="w-full h-full object-cover" />
                             } else {
-                                <div class="w-full h-full bg-gray-700 rounded flex items-center justify-center text-gray-500">
-                                    <i class="fa-solid fa-image"></i>
+                                <div class="w-full h-full flex items-center justify-center text-slate-600">
+                                    <i class="fa-solid fa-film text-xl"></i>
                                 </div>
                             }
                         </div>
@@ -50,30 +55,30 @@
                             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-4">
                                 <div class="min-w-0 flex-grow">
                                     <div class="flex items-center gap-2">
-                                        <h3 class="text-white font-bold truncate text-lg" title="@download.Title">@download.Title</h3>
+                                        <h3 class="text-white font-bold truncate text-base sm:text-lg tracking-tight" title="@download.Title">@download.Title</h3>
                                         @if (download.SeasonNumber.HasValue && download.EpisodeNumber.HasValue) {
-                                            <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-mono text-xs font-bold border border-blue-500/30 flex-shrink-0">
+                                            <span class="px-2 py-0.5 rounded-lg bg-cyan-500/15 text-cyan-300 font-mono text-xs font-bold border border-cyan-400/30 flex-shrink-0">
                                                 S@(download.SeasonNumber.Value.ToString("D2"))E@(download.EpisodeNumber.Value.ToString("D2"))
                                             </span>
                                         }
                                     </div>
-                                    <div class="flex flex-wrap items-center gap-2 text-xs text-gray-400 mt-1">
-                                        <span class="px-2 py-0.5 bg-gray-700 rounded text-gray-300">@download.SourceName</span>
-                                        <span>@download.MediaType</span>
-                                        <span class="flex items-center gap-1 @GetStatusColorClass(download.Status)">
-                                            <i class="@GetStatusIcon(download.Status)"></i>
+                                    <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400 mt-1.5">
+                                        <span class="px-2 py-0.5 bg-white/[0.06] border border-white/[0.07] rounded-md text-slate-300 font-medium">@download.SourceName</span>
+                                        <span class="text-slate-500">@download.MediaType</span>
+                                        <span class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/[0.04] font-medium @GetStatusColorClass(download.Status)">
+                                            <i class="@GetStatusIcon(download.Status) text-[11px]"></i>
                                             @download.Status
                                         </span>
                                     </div>
                                 </div>
-                                <div class="text-left sm:text-right flex-shrink-0 flex items-center sm:block gap-2">
-                                    <div class="text-xl font-mono text-blue-400 font-bold">@download.Progress.ToString("0.0")%</div>
-                                    @if (download.Status == DownloadStatus.Downloading)
-                                    {
-                                        <div class="text-xs text-blue-300/70 font-mono font-bold">@FormatSpeed(download.Speed)</div>
-                                        @if (!string.IsNullOrEmpty(download.FormattedRemainingTime))
-                                        {
-                                            <div class="text-[11px] text-gray-400 font-mono flex items-center sm:justify-end gap-1 mt-0.5">
+                                <div class="text-left sm:text-right flex-shrink-0 flex items-center sm:block gap-3">
+                                    <div class="text-xl font-mono font-extrabold bg-gradient-to-r from-cyan-300 to-blue-400 bg-clip-text text-transparent">
+                                        @download.Progress.ToString("0.0")%
+                                    </div>
+                                    @if (download.Status == DownloadStatus.Downloading) {
+                                        <div class="text-xs text-cyan-300/80 font-mono font-bold">@FormatSpeed(download.Speed)</div>
+                                        @if (!string.IsNullOrEmpty(download.FormattedRemainingTime)) {
+                                            <div class="text-[11px] text-slate-400 font-mono flex items-center sm:justify-end gap-1 mt-0.5">
                                                 <i class="fa-regular fa-clock text-[10px]"></i>
                                                 <span>@download.FormattedRemainingTime</span>
                                             </div>
@@ -83,20 +88,19 @@
                             </div>
 
                             <!-- Progress Bar -->
-                            <div class="w-full bg-gray-900 rounded-full h-2.5 overflow-hidden border border-gray-700 shadow-inner">
-                                <div class="bg-blue-600 h-full transition-[width] duration-300 ease-linear shadow-[0_0_10px_rgba(37,99,235,0.5)]" 
+                            <div class="w-full bg-slate-950/90 rounded-full h-2 overflow-hidden border border-white/[0.08]">
+                                <div class="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-500 to-fuchsia-500 transition-[width] duration-300 ease-linear shadow-[0_0_12px_rgba(34,211,238,0.5)]"
                                      style="width: @(Math.Clamp(download.Progress, 0, 100).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture))%"></div>
                             </div>
 
                             <div class="flex justify-between items-center text-xs gap-2">
-                                <div class="text-gray-300 font-mono truncate">
-                                    <span class="text-blue-400 font-bold">@FormatBytes(download.DownloadedSize)</span> 
-                                    <span class="text-gray-500 mx-1">/</span> 
-                                    <span class="text-gray-400">@FormatBytes(download.TotalSize)</span>
+                                <div class="text-slate-300 font-mono truncate">
+                                    <span class="text-cyan-300 font-bold">@FormatBytes(download.DownloadedSize)</span>
+                                    <span class="text-slate-600 mx-1">/</span>
+                                    <span class="text-slate-400">@FormatBytes(download.TotalSize)</span>
                                 </div>
-                                @if (!string.IsNullOrEmpty(download.ErrorMessage))
-                                {
-                                    <span class="text-red-400 truncate max-w-[150px] sm:max-w-[300px] bg-red-900/20 px-2 py-0.5 rounded border border-red-900/30" title="@download.ErrorMessage">
+                                @if (!string.IsNullOrEmpty(download.ErrorMessage)) {
+                                    <span class="text-red-300 truncate max-w-[160px] sm:max-w-[340px] bg-red-500/15 px-2.5 py-0.5 rounded-lg border border-red-500/30" title="@download.ErrorMessage">
                                         <i class="fa-solid fa-triangle-exclamation mr-1"></i> @download.ErrorMessage
                                     </span>
                                 }
@@ -105,17 +109,14 @@
                     </div>
 
                     <!-- Actions -->
-                    <div class="flex md:flex-col gap-2 flex-shrink-0 w-full md:w-auto mt-2 md:mt-0">
-                        @if (download.Status == DownloadStatus.Completed || download.Status == DownloadStatus.Error || download.Status == DownloadStatus.Canceled)
-                        {
-                            <button class="flex-grow p-3 bg-gray-700 hover:bg-gray-600 rounded-lg text-white transition-colors flex items-center justify-center gap-2 text-xs font-bold" 
+                    <div class="flex md:flex-col gap-2 flex-shrink-0 w-full md:w-auto mt-1 md:mt-0">
+                        @if (download.Status == DownloadStatus.Completed || download.Status == DownloadStatus.Error || download.Status == DownloadStatus.Canceled) {
+                            <button class="flex-grow px-4 py-2.5 bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 rounded-xl text-slate-200 hover:text-white transition-all flex items-center justify-center gap-2 text-xs font-bold"
                                     @onclick="() => RemoveDownload(download.Id)" title="Remove from list">
                                 <i class="fa-solid fa-xmark"></i> <span>Remove</span>
                             </button>
-                        }
-                        else
-                        {
-                            <button class="flex-grow p-3 bg-red-600/20 hover:bg-red-600/40 text-red-400 rounded-lg transition-colors flex items-center justify-center gap-2 text-xs font-bold border border-red-600/20" 
+                        } else {
+                            <button class="flex-grow px-4 py-2.5 bg-red-500/15 hover:bg-red-500/30 text-red-300 hover:text-white rounded-xl transition-all flex items-center justify-center gap-2 text-xs font-bold border border-red-500/30"
                                     @onclick="() => CancelDownload(download.Id)" title="Cancel download">
                                 <i class="fa-solid fa-trash"></i> <span>Cancel</span>
                             </button>

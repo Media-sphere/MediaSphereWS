@@ -3,37 +3,37 @@
 @inject ISettingsService SettingsService
 
 <!-- General Settings -->
-<div class="flex items-center justify-between px-2 mb-4">
-    <h2 class="text-xl font-bold text-white flex items-center gap-3">
-        <span class="w-1 h-6 bg-blue-500 rounded-full"></span>
+<div class="flex items-center justify-between px-1 mb-4">
+    <h2 class="text-lg font-bold text-white flex items-center gap-3">
+        <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-cyan-400 to-blue-500"></span>
         General Configuration
     </h2>
 </div>
 
-<div class="bg-gray-800 rounded-xl border border-gray-700 shadow-lg mb-10 overflow-hidden">
+<div class="ms-glass rounded-2xl shadow-xl mb-8 overflow-hidden">
     <div class="p-6">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             <!-- Downloader Settings -->
             <div>
                 <div class="flex items-center justify-between mb-2">
-                    <label class="text-sm font-medium text-gray-300">Parallel Connections</label>
-                    <span id="parallel-display" class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs font-bold">@SettingsService.Settings.Downloader.Parallel</span>
+                    <label class="text-sm font-semibold text-slate-200">Parallel Connections</label>
+                    <span id="parallel-display" class="px-2.5 py-0.5 bg-cyan-500/15 border border-cyan-400/25 text-cyan-300 font-mono rounded-lg text-xs font-bold">@SettingsService.Settings.Downloader.Parallel</span>
                 </div>
                 <div class="relative flex items-center">
                     <input type="range" min="1" max="16" step="1"
-                           class="custom-slider w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                           class="custom-slider w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer"
                            style="--value: @((SettingsService.Settings.Downloader.Parallel - 1) * 100 / 15)%"
                            value="@SettingsService.Settings.Downloader.Parallel"
                            @onchange="@(e => SettingsService.Settings.Downloader.Parallel = int.Parse(e.Value?.ToString() ?? "1"))"
                            oninput="updateSliderDisplay(this, 'parallel-display', 1, 16)" />
                 </div>
-                <div class="flex justify-between text-[10px] text-gray-500 mt-1 px-1">
+                <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1.5 px-0.5">
                     <span>1</span>
                     <span>16</span>
                 </div>
-                <p class="text-xs text-gray-400 mt-2">
+                <p class="text-xs text-slate-400 mt-2.5 leading-relaxed">
                     Number of simultaneous connections to download a file.
-                    <span class="text-amber-500/80 block mt-1">
+                    <span class="text-amber-400/90 block mt-1.5">
                         <i class="fa-solid fa-triangle-exclamation mr-1"></i> For HDD, high values may cause fragmentation and slowdowns. 8 or higher is recommended for SSD.
                     </span>
                 </p>
@@ -41,27 +41,27 @@
 
             <div>
                 <div class="flex items-center justify-between mb-2">
-                    <label class="text-sm font-medium text-gray-300">RAM Cache Size (GB)</label>
-                    <span id="cache-display" class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs font-bold">@FormatCacheSize(SettingsService.Settings.Downloader.CacheSizeGb)</span>
+                    <label class="text-sm font-semibold text-slate-200">RAM Cache Size (GB)</label>
+                    <span id="cache-display" class="px-2.5 py-0.5 bg-cyan-500/15 border border-cyan-400/25 text-cyan-300 font-mono rounded-lg text-xs font-bold">@FormatCacheSize(SettingsService.Settings.Downloader.CacheSizeGb)</span>
                 </div>
                 <div class="relative flex items-center">
                     <input type="range" min="0" max="16" step="0.5"
-                           class="custom-slider w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                           class="custom-slider w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer"
                            style="--value: @((SettingsService.Settings.Downloader.CacheSizeGb * 100 / 16).ToString(System.Globalization.CultureInfo.InvariantCulture))%"
                            value="@SettingsService.Settings.Downloader.CacheSizeGb.ToString(System.Globalization.CultureInfo.InvariantCulture)"
                            @onchange="OnCacheSizeChanged"
                            oninput="updateCacheDisplay(this)" />
                 </div>
-                <div class="flex justify-between text-[10px] text-gray-500 mt-1 px-1">
+                <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1.5 px-0.5">
                     <span>Off</span>
                     <span>4 GB</span>
                     <span>8 GB</span>
                     <span>12 GB</span>
                     <span>16 GB</span>
                 </div>
-                <p class="text-xs text-gray-400 mt-2">
+                <p class="text-xs text-slate-400 mt-2.5 leading-relaxed">
                     Amount of RAM allocated to buffer downloaded data before writing sequentially to disk. Memory is automatically freed once the download completes.
-                    <span class="text-blue-400/80 block mt-1">
+                    <span class="text-cyan-400/90 block mt-1.5">
                         <i class="fa-solid fa-lightbulb mr-1"></i> You can disable it (0 GB) on SSDs, as they are fast enough to write directly to disk across multiple streams. Recommended on HDDs to reduce disk seeks.
                     </span>
                 </p>
@@ -69,50 +69,50 @@
 
             <div>
                 <div class="flex items-center justify-between mb-2">
-                    <label class="text-sm font-medium text-gray-300">Concurrent Downloads</label>
-                    <span id="concurrent-display" class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded text-xs font-bold">@SettingsService.Settings.Downloader.MaxConcurrentDownloads</span>
+                    <label class="text-sm font-semibold text-slate-200">Concurrent Downloads</label>
+                    <span id="concurrent-display" class="px-2.5 py-0.5 bg-cyan-500/15 border border-cyan-400/25 text-cyan-300 font-mono rounded-lg text-xs font-bold">@SettingsService.Settings.Downloader.MaxConcurrentDownloads</span>
                 </div>
                 <div class="relative flex items-center">
                     <input type="range" min="1" max="20" step="1"
-                           class="custom-slider w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                           class="custom-slider w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer"
                            style="--value: @((SettingsService.Settings.Downloader.MaxConcurrentDownloads - 1) * 100 / 19)%"
                            value="@SettingsService.Settings.Downloader.MaxConcurrentDownloads"
                            @onchange="@(e => SettingsService.Settings.Downloader.MaxConcurrentDownloads = int.Parse(e.Value?.ToString() ?? "10"))"
                            oninput="updateSliderDisplay(this, 'concurrent-display', 1, 20)" />
                 </div>
-                <div class="flex justify-between text-[10px] text-gray-500 mt-1 px-1">
+                <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1.5 px-0.5">
                     <span>1</span>
                     <span>20</span>
                 </div>
-                <p class="text-xs text-gray-400 mt-2">
+                <p class="text-xs text-slate-400 mt-2.5 leading-relaxed">
                     Maximum number of downloads running simultaneously. Additional downloads remain queued.
                 </p>
             </div>
         </div>
 
-        <div class="mt-8 pt-8 border-t border-gray-700">
+        <div class="mt-8 pt-6 border-t border-white/[0.07]">
             <div class="max-w-2xl">
-                <label class="block text-sm font-medium text-gray-300 mb-2">User Agent Update URL</label>
+                <label class="block text-sm font-semibold text-slate-200 mb-2">User Agent Update URL</label>
                 <div class="flex flex-col sm:flex-row gap-3">
                     <div class="relative flex-grow">
                         <input type="text"
-                               class="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 pr-10 py-2.5 text-white text-sm focus:outline-none focus:border-blue-500 transition-colors"
+                               class="w-full bg-slate-950/70 border border-white/10 rounded-xl px-4 pr-10 py-2.5 text-white text-sm focus:outline-none focus:border-cyan-400/60 transition-colors"
                                @bind="SettingsService.Settings.UserAgentUpdateUrl" placeholder="https://..." />
-                        <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-gray-500">
-                            <i class="fa-solid fa-link"></i>
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-3.5 pointer-events-none text-slate-500">
+                            <i class="fa-solid fa-link text-xs"></i>
                         </div>
                     </div>
-                    <button class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg font-bold transition-all flex items-center justify-center gap-2 text-sm shrink-0"
+                    <button class="px-4 py-2.5 bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-slate-200 hover:text-white rounded-xl font-semibold transition-all flex items-center justify-center gap-2 text-xs shrink-0"
                             @onclick="TestUserAgentUpdate" disabled="@_isTestingUA">
                         @if (_isTestingUA) {
-                            <i class="fa-solid fa-circle-notch animate-spin"></i>
+                            <i class="fa-solid fa-circle-notch animate-spin text-cyan-400"></i>
                         } else {
-                            <i class="fa-solid fa-arrows-rotate"></i>
+                            <i class="fa-solid fa-arrows-rotate text-cyan-400"></i>
                         }
                         <span>Test Update</span>
                     </button>
                 </div>
-                <p class="text-xs text-gray-400 mt-2">
+                <p class="text-xs text-slate-400 mt-2">
                     URL used to automatically update the Browser User Agent daily. Expects plain text with one agent per line (the last one will be used).
                 </p>
             </div>
@@ -122,7 +122,7 @@
 
 <style>
     .custom-slider {
-        background: linear-gradient(to right, #3b82f6 0%, #3b82f6 var(--value), #374151 var(--value), #374151 100%);
+        background: linear-gradient(to right, #22d3ee 0%, #3b82f6 calc(var(--value) * 0.6), #a855f7 var(--value), #1e293b var(--value), #1e293b 100%);
     }
 
     .custom-slider::-webkit-slider-thumb {
@@ -132,8 +132,8 @@
         background: white;
         border-radius: 50%;
         cursor: pointer;
-        border: 2px solid #3b82f6;
-        box-shadow: 0 0 5px rgba(0,0,0,0.3);
+        border: 2px solid #22d3ee;
+        box-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
     }
 
     .custom-slider::-moz-range-thumb {
@@ -142,8 +142,8 @@
         background: white;
         border-radius: 50%;
         cursor: pointer;
-        border: 2px solid #3b82f6;
-        box-shadow: 0 0 5px rgba(0,0,0,0.3);
+        border: 2px solid #22d3ee;
+        box-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
     }
 </style>
 

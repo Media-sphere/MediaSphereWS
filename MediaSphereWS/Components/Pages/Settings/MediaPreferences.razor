@@ -4,61 +4,61 @@
 @inject ISettingsService SettingsService
 
 <!-- Media Preferences -->
-<div class="flex items-center justify-between px-2 mb-4 mt-10">
-    <h2 class="text-xl font-bold text-white flex items-center gap-3">
-        <span class="w-1 h-6 bg-blue-500 rounded-full"></span>
+<div class="flex items-center justify-between px-1 mb-4 mt-8">
+    <h2 class="text-lg font-bold text-white flex items-center gap-3">
+        <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-blue-500 to-fuchsia-500"></span>
         Media & Aggregation Preferences
     </h2>
 </div>
 
-<div class="bg-gray-800 rounded-xl border border-gray-700 shadow-lg mb-10 overflow-hidden">
-    <div class="p-6 space-y-8">
+<div class="ms-glass rounded-2xl shadow-xl mb-8 overflow-hidden">
+    <div class="p-6 space-y-6">
         <!-- Global Options: Arbitration & Multi toggle -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Priority Order (Arbitrage) -->
-            <div class="bg-gray-900/60 p-4 rounded-xl border border-gray-700/60">
-                <label class="block text-sm font-semibold text-gray-200 mb-1">Priority Rule</label>
-                <p class="text-xs text-gray-400 mb-3">Determines which criteria takes precedence when auto-selecting a media variant.</p>
+            <div class="bg-slate-950/50 p-4 rounded-2xl border border-white/[0.06]">
+                <label class="block text-sm font-semibold text-slate-200 mb-1">Priority Rule</label>
+                <p class="text-xs text-slate-400 mb-3">Determines which criteria takes precedence when auto-selecting a media variant.</p>
                 <div class="grid grid-cols-2 gap-3">
                     <button type="button"
                             @onclick="() => SettingsService.Settings.Preferences.PriorityOrder = PreferencePriority.QualityFirst"
-                            class="flex items-center gap-2 p-3 rounded-lg border text-left transition-all @(SettingsService.Settings.Preferences.PriorityOrder == PreferencePriority.QualityFirst ? "bg-blue-600/30 border-blue-500 text-white ring-1 ring-blue-500/50" : "bg-gray-800 border-gray-700 text-gray-400 hover:text-gray-200")">
-                        <i class="fa-solid fa-film text-base @(SettingsService.Settings.Preferences.PriorityOrder == PreferencePriority.QualityFirst ? "text-blue-400" : "text-gray-500")"></i>
+                            class="flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all @(SettingsService.Settings.Preferences.PriorityOrder == PreferencePriority.QualityFirst ? "bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border-cyan-400/50 text-white ring-1 ring-cyan-400/30" : "bg-white/[0.03] border-white/[0.08] text-slate-400 hover:text-slate-200 hover:bg-white/[0.06]")">
+                        <i class="fa-solid fa-film text-base @(SettingsService.Settings.Preferences.PriorityOrder == PreferencePriority.QualityFirst ? "text-cyan-300" : "text-slate-500")"></i>
                         <div>
                             <div class="text-xs font-bold">Quality First</div>
-                            <div class="text-[10px] text-gray-400">Resolution & Edition first</div>
+                            <div class="text-[10px] text-slate-400">Resolution & Edition</div>
                         </div>
                     </button>
                     <button type="button"
                             @onclick="() => SettingsService.Settings.Preferences.PriorityOrder = PreferencePriority.LanguageFirst"
-                            class="flex items-center gap-2 p-3 rounded-lg border text-left transition-all @(SettingsService.Settings.Preferences.PriorityOrder == PreferencePriority.LanguageFirst ? "bg-blue-600/30 border-blue-500 text-white ring-1 ring-blue-500/50" : "bg-gray-800 border-gray-700 text-gray-400 hover:text-gray-200")">
-                        <i class="fa-solid fa-language text-base @(SettingsService.Settings.Preferences.PriorityOrder == PreferencePriority.LanguageFirst ? "text-blue-400" : "text-gray-500")"></i>
+                            class="flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all @(SettingsService.Settings.Preferences.PriorityOrder == PreferencePriority.LanguageFirst ? "bg-gradient-to-r from-blue-500/20 to-fuchsia-500/20 border-fuchsia-400/50 text-white ring-1 ring-fuchsia-400/30" : "bg-white/[0.03] border-white/[0.08] text-slate-400 hover:text-slate-200 hover:bg-white/[0.06]")">
+                        <i class="fa-solid fa-language text-base @(SettingsService.Settings.Preferences.PriorityOrder == PreferencePriority.LanguageFirst ? "text-fuchsia-300" : "text-slate-500")"></i>
                         <div>
                             <div class="text-xs font-bold">Language First</div>
-                            <div class="text-[10px] text-gray-400">Audio & MULTI first</div>
+                            <div class="text-[10px] text-slate-400">Audio & MULTI</div>
                         </div>
                     </button>
                 </div>
             </div>
 
             <!-- Prefer Multi Toggle -->
-            <div class="bg-gray-900/60 p-4 rounded-xl border border-gray-700/60 flex flex-col justify-between">
+            <div class="bg-slate-950/50 p-4 rounded-2xl border border-white/[0.06] flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between">
-                        <label class="text-sm font-semibold text-gray-200">Prefer MULTI Audio</label>
+                        <label class="text-sm font-semibold text-slate-200">Prefer MULTI Audio</label>
                         <label class="relative inline-flex items-center cursor-pointer">
                             <input type="checkbox"
                                    checked="@SettingsService.Settings.Preferences.PreferMulti"
                                    @onchange="@(e => SettingsService.Settings.Preferences.PreferMulti = (bool)(e.Value ?? false))"
                                    class="sr-only peer">
-                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                            <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-500"></div>
                         </label>
                     </div>
-                    <p class="text-xs text-gray-400 mt-2">
-                        When enabled, releases containing MULTI audio alongside your preferred language are prioritized over single-track releases (e.g. MULTI VFF > Mono VFF).
+                    <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                        When enabled, releases containing MULTI audio alongside your preferred language are prioritized over single-track releases (e.g. MULTI VFF &gt; Mono VFF).
                     </p>
                 </div>
-                <div class="text-[11px] text-blue-400/90 flex items-center gap-1.5 mt-3 pt-2 border-t border-gray-800">
+                <div class="text-[11px] text-cyan-400/90 flex items-center gap-1.5 mt-3 pt-2.5 border-t border-white/[0.06]">
                     <i class="fa-solid fa-circle-check"></i>
                     <span>MULTI status: @(SettingsService.Settings.Preferences.PreferMulti ? "Prioritized" : "Standard")</span>
                 </div>
@@ -68,34 +68,34 @@
         <!-- Priority Lists (Resolutions, Release Types, Languages) -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- Resolutions Priority -->
-            <div class="bg-gray-900/60 p-4 rounded-xl border border-gray-700/60 flex flex-col">
+            <div class="bg-slate-950/50 p-4 rounded-2xl border border-white/[0.06] flex flex-col">
                 <div class="flex items-center justify-between mb-3">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-gray-300 flex items-center gap-2">
-                        <i class="fa-solid fa-tv text-blue-400"></i>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                        <i class="fa-solid fa-tv text-cyan-400"></i>
                         Resolutions Order
                     </h4>
-                    <span class="text-[10px] text-gray-500">Highest first</span>
+                    <span class="text-[10px] text-slate-500">Highest first</span>
                 </div>
                 <div class="space-y-2 flex-grow">
                     @for (int i = 0; i < SettingsService.Settings.Preferences.PreferredResolutions.Count; i++) {
                         int index = i;
                         var res = SettingsService.Settings.Preferences.PreferredResolutions[index];
-                        <div class="flex items-center justify-between p-2.5 bg-gray-800 rounded-lg border border-gray-700/70 text-xs">
+                        <div class="flex items-center justify-between p-2.5 bg-white/[0.04] rounded-xl border border-white/[0.07] text-xs">
                             <div class="flex items-center gap-2.5">
-                                <span class="w-5 h-5 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold text-[10px]">@(index + 1)</span>
+                                <span class="w-5 h-5 rounded-lg bg-cyan-500/15 text-cyan-300 font-mono flex items-center justify-center font-bold text-[10px]">@(index + 1)</span>
                                 <span class="font-medium text-white">@FormatResolution(res)</span>
                             </div>
                             <div class="flex items-center gap-1">
                                 <button type="button"
                                         disabled="@(index == 0)"
                                         @onclick="() => MoveItem(SettingsService.Settings.Preferences.PreferredResolutions, index, -1)"
-                                        class="w-6 h-6 flex items-center justify-center rounded hover:bg-gray-700 text-gray-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors">
+                                        class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors">
                                     <i class="fa-solid fa-chevron-up text-[10px]"></i>
                                 </button>
                                 <button type="button"
                                         disabled="@(index == SettingsService.Settings.Preferences.PreferredResolutions.Count - 1)"
                                         @onclick="() => MoveItem(SettingsService.Settings.Preferences.PreferredResolutions, index, 1)"
-                                        class="w-6 h-6 flex items-center justify-center rounded hover:bg-gray-700 text-gray-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors">
+                                        class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors">
                                     <i class="fa-solid fa-chevron-down text-[10px]"></i>
                                 </button>
                             </div>
@@ -105,34 +105,34 @@
             </div>
 
             <!-- Release Types Priority -->
-            <div class="bg-gray-900/60 p-4 rounded-xl border border-gray-700/60 flex flex-col">
+            <div class="bg-slate-950/50 p-4 rounded-2xl border border-white/[0.06] flex flex-col">
                 <div class="flex items-center justify-between mb-3">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-gray-300 flex items-center gap-2">
-                        <i class="fa-solid fa-compact-disc text-teal-400"></i>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                        <i class="fa-solid fa-compact-disc text-blue-400"></i>
                         Release Types Order
                     </h4>
-                    <span class="text-[10px] text-gray-500">Highest first</span>
+                    <span class="text-[10px] text-slate-500">Highest first</span>
                 </div>
                 <div class="space-y-2 flex-grow">
                     @for (int i = 0; i < SettingsService.Settings.Preferences.PreferredReleaseTypes.Count; i++) {
                         int index = i;
                         var rel = SettingsService.Settings.Preferences.PreferredReleaseTypes[index];
-                        <div class="flex items-center justify-between p-2.5 bg-gray-800 rounded-lg border border-gray-700/70 text-xs">
+                        <div class="flex items-center justify-between p-2.5 bg-white/[0.04] rounded-xl border border-white/[0.07] text-xs">
                             <div class="flex items-center gap-2.5">
-                                <span class="w-5 h-5 rounded-full bg-teal-500/20 text-teal-400 flex items-center justify-center font-bold text-[10px]">@(index + 1)</span>
+                                <span class="w-5 h-5 rounded-lg bg-blue-500/15 text-blue-300 font-mono flex items-center justify-center font-bold text-[10px]">@(index + 1)</span>
                                 <span class="font-medium text-white">@FormatReleaseType(rel)</span>
                             </div>
                             <div class="flex items-center gap-1">
                                 <button type="button"
                                         disabled="@(index == 0)"
                                         @onclick="() => MoveItem(SettingsService.Settings.Preferences.PreferredReleaseTypes, index, -1)"
-                                        class="w-6 h-6 flex items-center justify-center rounded hover:bg-gray-700 text-gray-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors">
+                                        class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors">
                                     <i class="fa-solid fa-chevron-up text-[10px]"></i>
                                 </button>
                                 <button type="button"
                                         disabled="@(index == SettingsService.Settings.Preferences.PreferredReleaseTypes.Count - 1)"
                                         @onclick="() => MoveItem(SettingsService.Settings.Preferences.PreferredReleaseTypes, index, 1)"
-                                        class="w-6 h-6 flex items-center justify-center rounded hover:bg-gray-700 text-gray-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors">
+                                        class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors">
                                     <i class="fa-solid fa-chevron-down text-[10px]"></i>
                                 </button>
                             </div>
@@ -142,34 +142,34 @@
             </div>
 
             <!-- Languages Priority -->
-            <div class="bg-gray-900/60 p-4 rounded-xl border border-gray-700/60 flex flex-col">
+            <div class="bg-slate-950/50 p-4 rounded-2xl border border-white/[0.06] flex flex-col">
                 <div class="flex items-center justify-between mb-3">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-gray-300 flex items-center gap-2">
-                        <i class="fa-solid fa-volume-high text-amber-400"></i>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                        <i class="fa-solid fa-volume-high text-fuchsia-400"></i>
                         Languages Order
                     </h4>
-                    <span class="text-[10px] text-gray-500">Highest first</span>
+                    <span class="text-[10px] text-slate-500">Highest first</span>
                 </div>
                 <div class="space-y-2 flex-grow">
                     @for (int i = 0; i < SettingsService.Settings.Preferences.PreferredLanguages.Count; i++) {
                         int index = i;
                         var lang = SettingsService.Settings.Preferences.PreferredLanguages[index];
-                        <div class="flex items-center justify-between p-2.5 bg-gray-800 rounded-lg border border-gray-700/70 text-xs">
+                        <div class="flex items-center justify-between p-2.5 bg-white/[0.04] rounded-xl border border-white/[0.07] text-xs">
                             <div class="flex items-center gap-2.5">
-                                <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-[10px]">@(index + 1)</span>
+                                <span class="w-5 h-5 rounded-lg bg-fuchsia-500/15 text-fuchsia-300 font-mono flex items-center justify-center font-bold text-[10px]">@(index + 1)</span>
                                 <span class="font-medium text-white">@FormatLanguage(lang)</span>
                             </div>
                             <div class="flex items-center gap-1">
                                 <button type="button"
                                         disabled="@(index == 0)"
                                         @onclick="() => MoveItem(SettingsService.Settings.Preferences.PreferredLanguages, index, -1)"
-                                        class="w-6 h-6 flex items-center justify-center rounded hover:bg-gray-700 text-gray-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors">
+                                        class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors">
                                     <i class="fa-solid fa-chevron-up text-[10px]"></i>
                                 </button>
                                 <button type="button"
                                         disabled="@(index == SettingsService.Settings.Preferences.PreferredLanguages.Count - 1)"
                                         @onclick="() => MoveItem(SettingsService.Settings.Preferences.PreferredLanguages, index, 1)"
-                                        class="w-6 h-6 flex items-center justify-center rounded hover:bg-gray-700 text-gray-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors">
+                                        class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors">
                                     <i class="fa-solid fa-chevron-down text-[10px]"></i>
                                 </button>
                             </div>
