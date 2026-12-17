@@ -26,16 +26,16 @@
             </div>
 
             @* Search Input *@
-            <div class="relative flex-grow flex items-center">
-                <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm absolute left-3.5 pointer-events-none"></i>
+            <div class="relative flex-grow flex items-center min-w-0">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs sm:text-sm absolute left-3 sm:left-3.5 pointer-events-none"></i>
                 <input type="text"
                        @bind="CurrentQuery"
                        @bind:event="oninput"
                        @onkeyup="HandleKeyUp"
-                       placeholder="Search @(SelectedType.ToString().ToLower()) across your sources..."
-                       class="w-full pl-10 pr-24 py-2.5 bg-transparent text-white text-sm placeholder-slate-500 focus:outline-none" />
+                       placeholder="Search @(SelectedType.ToString().ToLower()) across the universe..."
+                       class="w-full pl-9 sm:pl-10 @(string.IsNullOrEmpty(CurrentQuery) ? "pr-11 sm:pr-28" : "pr-20 sm:pr-36") py-2.5 bg-transparent text-white text-xs sm:text-sm placeholder-slate-500 focus:outline-none" />
 
-                <div class="absolute right-1.5 flex items-center gap-1.5">
+                <div class="absolute right-1 flex items-center gap-1">
                     @if (!string.IsNullOrEmpty(CurrentQuery)) {
                         <button type="button"
                                 @onclick="ClearSearch"
@@ -47,9 +47,10 @@
                     <button type="button"
                             @onclick="TriggerSearch"
                             disabled="@string.IsNullOrWhiteSpace(CurrentQuery)"
-                            class="ms-btn-primary px-4 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-40 disabled:pointer-events-none flex items-center gap-1.5">
-                        <span>Search</span>
-                        <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            title="Search"
+                            class="ms-btn-primary px-3 sm:px-4 py-2 rounded-xl text-xs font-bold text-white disabled:opacity-40 disabled:pointer-events-none flex items-center gap-1.5">
+                        <span class="hidden sm:inline">Search</span>
+                        <i class="fa-solid fa-arrow-right text-[11px]"></i>
                     </button>
                 </div>
             </div>

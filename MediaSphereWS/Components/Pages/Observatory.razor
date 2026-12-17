@@ -199,7 +199,6 @@
             await ObservatoryService.DownloadUpdateAsync(probe, probe.LatestCompatibleVersion.Version);
             _restartRequired = true;
             _toast?.ShowToast(probe.IsInstalled ? "Update downloaded, restart required." : "Probe downloaded, restart required.");
-            StateHasChanged();
         } catch (Exception) {
             _toast?.ShowToast("Failed to download probe.", isError: true);
         }
@@ -210,7 +209,6 @@
             await ObservatoryService.UninstallProbeAsync(probe);
             _restartRequired = true;
             _toast?.ShowToast("Probe marked for uninstallation, restart required.");
-            StateHasChanged();
         } catch (Exception) {
             _toast?.ShowToast("Failed to mark probe for deletion.", isError: true);
         }
@@ -221,7 +219,6 @@
             await ObservatoryService.CancelPendingActionAsync(probe);
             _restartRequired = _probes?.Any(p => p.IsRestartPending) ?? false;
             _toast?.ShowToast("Pending action cancelled.");
-            StateHasChanged();
         } catch (Exception) {
             _toast?.ShowToast("Failed to cancel pending action.", isError: true);
         }
@@ -259,12 +256,11 @@
 
     private async Task RestartServer() {
         _isRestarting = true;
-        StateHasChanged();
-        
+
         while (_countdown > 0) {
             await Task.Delay(1000);
             _countdown--;
-            StateHasChanged();
+            await InvokeAsync(StateHasChanged);
         }
 
         ObservatoryService.RestartServer();
