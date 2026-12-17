@@ -1,213 +1,358 @@
 @using MediaSphereCore.Enums
 @using MediaSphereWS.Interfaces.Services
-@using MediaSphereWS.Models
+@using MediaSphereWS.Models.Preferences
 @inject ISettingsService SettingsService
 
 <!-- Media Preferences -->
-<div class="flex items-center justify-between px-1 mb-4 mt-8">
-    <h2 class="text-lg font-bold text-white flex items-center gap-3">
-        <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-blue-500 to-fuchsia-500"></span>
-        Media & Aggregation Preferences
-    </h2>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1 mb-4 mt-8">
+    <div>
+        <h2 class="text-lg font-bold text-white flex items-center gap-3">
+            <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-blue-500 to-fuchsia-500"></span>
+            Media Selection Rules
+        </h2>
+        <p class="text-xs text-slate-400 mt-1 pl-4">
+            Optional priority rules used to pre-select the best version when opening a media. Anything unmatched still works normally.
+        </p>
+    </div>
 </div>
 
 <div class="ms-glass rounded-2xl shadow-xl mb-8 overflow-hidden">
+    <!-- Category Tabs (extensible for Books, Music, etc.) -->
+    <div class="px-6 pt-4 pb-3 border-b border-white/[0.07] bg-slate-950/40 flex flex-wrap items-center gap-2">
+        <button type="button"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 bg-gradient-to-r from-cyan-500/20 via-blue-500/20 to-fuchsia-500/20 text-white border border-cyan-400/40 shadow-sm">
+            <i class="fa-solid fa-film text-cyan-300"></i>
+            <span>Video</span>
+            <span class="text-[10px] font-normal text-cyan-200/80 hidden sm:inline">(Movies, Series &amp; Anime)</span>
+        </button>
+
+        <button type="button" disabled
+                title="Coming soon"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 bg-white/[0.02] text-slate-500 border border-white/[0.06] cursor-not-allowed">
+            <i class="fa-solid fa-book"></i>
+            <span>Books</span>
+            <span class="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/[0.05] text-slate-500">Soon</span>
+        </button>
+
+        <button type="button" disabled
+                title="Coming soon"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 bg-white/[0.02] text-slate-500 border border-white/[0.06] cursor-not-allowed">
+            <i class="fa-solid fa-music"></i>
+            <span>Music</span>
+            <span class="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/[0.05] text-slate-500">Soon</span>
+        </button>
+    </div>
+
     <div class="p-6 space-y-6">
-        <!-- Global Options: Arbitration & Multi toggle -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Priority Order (Arbitrage) -->
+        <!-- Global Video Controls -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Priority Rule -->
             <div class="bg-slate-950/50 p-4 rounded-2xl border border-white/[0.06]">
                 <label class="block text-sm font-semibold text-slate-200 mb-1">Priority Rule</label>
-                <p class="text-xs text-slate-400 mb-3">Determines which criteria takes precedence when auto-selecting a media variant.</p>
-                <div class="grid grid-cols-2 gap-3">
+                <p class="text-xs text-slate-400 mb-3">Which criteria wins first when choosing a default variant.</p>
+                <div class="grid grid-cols-2 gap-2.5">
                     <button type="button"
-                            @onclick="() => SettingsService.Settings.Preferences.PriorityOrder = PreferencePriority.QualityFirst"
-                            class="flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all @(SettingsService.Settings.Preferences.PriorityOrder == PreferencePriority.QualityFirst ? "bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border-cyan-400/50 text-white ring-1 ring-cyan-400/30" : "bg-white/[0.03] border-white/[0.08] text-slate-400 hover:text-slate-200 hover:bg-white/[0.06]")">
-                        <i class="fa-solid fa-film text-base @(SettingsService.Settings.Preferences.PriorityOrder == PreferencePriority.QualityFirst ? "text-cyan-300" : "text-slate-500")"></i>
+                            @onclick="() => VideoPrefs.PriorityOrder = PreferencePriority.QualityFirst"
+                            class="flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all @(VideoPrefs.PriorityOrder == PreferencePriority.QualityFirst ? "bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border-cyan-400/50 text-white ring-1 ring-cyan-400/30" : "bg-white/[0.03] border-white/[0.08] text-slate-400 hover:text-slate-200 hover:bg-white/[0.06]")">
+                        <i class="fa-solid fa-film text-sm @(VideoPrefs.PriorityOrder == PreferencePriority.QualityFirst ? "text-cyan-300" : "text-slate-500")"></i>
                         <div>
                             <div class="text-xs font-bold">Quality First</div>
-                            <div class="text-[10px] text-slate-400">Resolution & Edition</div>
+                            <div class="text-[10px] text-slate-400">Rules before audio</div>
                         </div>
                     </button>
                     <button type="button"
-                            @onclick="() => SettingsService.Settings.Preferences.PriorityOrder = PreferencePriority.LanguageFirst"
-                            class="flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all @(SettingsService.Settings.Preferences.PriorityOrder == PreferencePriority.LanguageFirst ? "bg-gradient-to-r from-blue-500/20 to-fuchsia-500/20 border-fuchsia-400/50 text-white ring-1 ring-fuchsia-400/30" : "bg-white/[0.03] border-white/[0.08] text-slate-400 hover:text-slate-200 hover:bg-white/[0.06]")">
-                        <i class="fa-solid fa-language text-base @(SettingsService.Settings.Preferences.PriorityOrder == PreferencePriority.LanguageFirst ? "text-fuchsia-300" : "text-slate-500")"></i>
+                            @onclick="() => VideoPrefs.PriorityOrder = PreferencePriority.LanguageFirst"
+                            class="flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all @(VideoPrefs.PriorityOrder == PreferencePriority.LanguageFirst ? "bg-gradient-to-r from-blue-500/20 to-fuchsia-500/20 border-fuchsia-400/50 text-white ring-1 ring-fuchsia-400/30" : "bg-white/[0.03] border-white/[0.08] text-slate-400 hover:text-slate-200 hover:bg-white/[0.06]")">
+                        <i class="fa-solid fa-language text-sm @(VideoPrefs.PriorityOrder == PreferencePriority.LanguageFirst ? "text-fuchsia-300" : "text-slate-500")"></i>
                         <div>
                             <div class="text-xs font-bold">Language First</div>
-                            <div class="text-[10px] text-slate-400">Audio & MULTI</div>
+                            <div class="text-[10px] text-slate-400">Audio before rules</div>
                         </div>
                     </button>
                 </div>
             </div>
 
-            <!-- Prefer Multi Toggle -->
+            <!-- Prefer MULTI Audio -->
             <div class="bg-slate-950/50 p-4 rounded-2xl border border-white/[0.06] flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between">
                         <label class="text-sm font-semibold text-slate-200">Prefer MULTI Audio</label>
                         <label class="relative inline-flex items-center cursor-pointer">
                             <input type="checkbox"
-                                   checked="@SettingsService.Settings.Preferences.PreferMulti"
-                                   @onchange="@(e => SettingsService.Settings.Preferences.PreferMulti = (bool)(e.Value ?? false))"
+                                   checked="@VideoPrefs.PreferMulti"
+                                   @onchange="@(e => VideoPrefs.PreferMulti = (bool)(e.Value ?? false))"
                                    class="sr-only peer">
                             <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-500"></div>
                         </label>
                     </div>
                     <p class="text-xs text-slate-400 mt-2 leading-relaxed">
-                        When enabled, releases containing MULTI audio alongside your preferred language are prioritized over single-track releases (e.g. MULTI VFF &gt; Mono VFF).
+                        Prioritizes MULTI audio releases over single-track releases (e.g. MULTI VFF &gt; Mono VFF).
                     </p>
                 </div>
                 <div class="text-[11px] text-cyan-400/90 flex items-center gap-1.5 mt-3 pt-2.5 border-t border-white/[0.06]">
                     <i class="fa-solid fa-circle-check"></i>
-                    <span>MULTI status: @(SettingsService.Settings.Preferences.PreferMulti ? "Prioritized" : "Standard")</span>
+                    <span>MULTI status: @(VideoPrefs.PreferMulti ? "Prioritized" : "Standard")</span>
                 </div>
             </div>
         </div>
 
-        <!-- Priority Lists (Resolutions, Release Types, Languages) -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Resolutions Priority -->
-            <div class="bg-slate-950/50 p-4 rounded-2xl border border-white/[0.06] flex flex-col">
-                <div class="flex items-center justify-between mb-3">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                        <i class="fa-solid fa-tv text-cyan-400"></i>
-                        Resolutions Order
-                    </h4>
-                    <span class="text-[10px] text-slate-500">Highest first</span>
-                </div>
-                <div class="space-y-2 flex-grow">
-                    @for (int i = 0; i < SettingsService.Settings.Preferences.PreferredResolutions.Count; i++) {
-                        int index = i;
-                        var res = SettingsService.Settings.Preferences.PreferredResolutions[index];
-                        <div class="flex items-center justify-between p-2.5 bg-white/[0.04] rounded-xl border border-white/[0.07] text-xs">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-5 h-5 rounded-lg bg-cyan-500/15 text-cyan-300 font-mono flex items-center justify-center font-bold text-[10px]">@(index + 1)</span>
-                                <span class="font-medium text-white">@FormatResolution(res)</span>
-                            </div>
-                            <div class="flex items-center gap-1">
-                                <button type="button"
-                                        disabled="@(index == 0)"
-                                        @onclick="() => MoveItem(SettingsService.Settings.Preferences.PreferredResolutions, index, -1)"
-                                        class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors">
-                                    <i class="fa-solid fa-chevron-up text-[10px]"></i>
-                                </button>
-                                <button type="button"
-                                        disabled="@(index == SettingsService.Settings.Preferences.PreferredResolutions.Count - 1)"
-                                        @onclick="() => MoveItem(SettingsService.Settings.Preferences.PreferredResolutions, index, 1)"
-                                        class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors">
-                                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
-                                </button>
-                            </div>
-                        </div>
+        <!-- Rule Builder Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Quality Rules Builder (7 cols) -->
+            <div class="lg:col-span-7 bg-slate-950/50 p-4 sm:p-5 rounded-2xl border border-white/[0.06] flex flex-col gap-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-cyan-400"></i>
+                            Quality Rules
+                        </h4>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Combine resolution, release type, or codec in your preferred order.</p>
+                    </div>
+                    @if (VideoPrefs.QualityRules.Count > 0) {
+                        <span class="text-[10px] font-mono text-slate-500">@VideoPrefs.QualityRules.Count @(VideoPrefs.QualityRules.Count == 1 ? "rule" : "rules")</span>
                     }
                 </div>
+
+                <!-- Add Rule Composer -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                    <select @bind="_newQuality"
+                            class="bg-slate-900 border border-white/10 rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-cyan-400/60">
+                        <option value="">Any Quality</option>
+                        <option value="@VideoQualityLevel.UHD">4K UHD</option>
+                        <option value="@VideoQualityLevel.FHD">1080p FHD</option>
+                        <option value="@VideoQualityLevel.HD">720p HD</option>
+                        <option value="@VideoQualityLevel.SD">Standard (SD)</option>
+                    </select>
+
+                    <select @bind="_newReleaseType"
+                            class="bg-slate-900 border border-white/10 rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-cyan-400/60">
+                        <option value="">Any Release</option>
+                        <option value="@VideoReleaseType.WebDl">WEB-DL</option>
+                        <option value="@VideoReleaseType.BluRay">Blu-Ray</option>
+                        <option value="@VideoReleaseType.Light">Light</option>
+                        <option value="@VideoReleaseType.Rip">WEBRip / BDRip</option>
+                    </select>
+
+                    <select @bind="_newCodec"
+                            class="bg-slate-900 border border-white/10 rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-cyan-400/60">
+                        <option value="">Any Codec</option>
+                        <option value="@VideoCodec.H265">H265 / HEVC</option>
+                        <option value="@VideoCodec.AV1">AV1</option>
+                        <option value="@VideoCodec.H264">H264 / x264</option>
+                    </select>
+
+                    <button type="button"
+                            @onclick="AddQualityRule"
+                            disabled="@(!CanAddQualityRule)"
+                            class="ms-btn-primary rounded-lg px-3 py-2 text-xs font-bold text-white disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-plus text-[10px]"></i>
+                        <span>Add Rule</span>
+                    </button>
+                </div>
+
+                <!-- Rules List -->
+                @if (VideoPrefs.QualityRules.Count == 0) {
+                    <div class="py-8 text-center rounded-xl border border-dashed border-white/10 text-slate-500 text-xs">
+                        No quality rules defined — any quality will be accepted.
+                    </div>
+                } else {
+                    <div class="space-y-2">
+                        @for (int i = 0; i < VideoPrefs.QualityRules.Count; i++) {
+                            int index = i;
+                            var rule = VideoPrefs.QualityRules[index];
+                            <div class="flex items-center justify-between gap-2 px-3 py-2.5 bg-white/[0.04] hover:bg-white/[0.06] rounded-xl border border-white/[0.07] transition-colors">
+                                <div class="flex items-center gap-2.5 flex-wrap min-w-0">
+                                    <span class="w-5 h-5 rounded-lg bg-cyan-500/15 text-cyan-300 font-mono flex items-center justify-center font-bold text-[10px] shrink-0">
+                                        @(index + 1)
+                                    </span>
+
+                                    @if (rule.Quality.HasValue) {
+                                        <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-200 border border-cyan-400/25 text-xs font-bold">
+                                            @FormatQuality(rule.Quality.Value)
+                                        </span>
+                                    }
+                                    @if (rule.ReleaseType.HasValue) {
+                                        <span class="px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-200 border border-blue-400/25 text-xs font-semibold">
+                                            @FormatReleaseType(rule.ReleaseType.Value)
+                                        </span>
+                                    }
+                                    @if (rule.Codec.HasValue) {
+                                        <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-200 border border-amber-400/25 text-xs font-semibold">
+                                            @rule.Codec.Value
+                                        </span>
+                                    }
+                                </div>
+
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button"
+                                            disabled="@(index == 0)"
+                                            @onclick="() => MoveItem(VideoPrefs.QualityRules, index, -1)"
+                                            title="Move up"
+                                            class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-400 hover:text-white disabled:opacity-25 disabled:pointer-events-none transition-colors">
+                                        <i class="fa-solid fa-chevron-up text-[10px]"></i>
+                                    </button>
+                                    <button type="button"
+                                            disabled="@(index == VideoPrefs.QualityRules.Count - 1)"
+                                            @onclick="() => MoveItem(VideoPrefs.QualityRules, index, 1)"
+                                            title="Move down"
+                                            class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-400 hover:text-white disabled:opacity-25 disabled:pointer-events-none transition-colors">
+                                        <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                                    </button>
+                                    <button type="button"
+                                            @onclick="() => VideoPrefs.QualityRules.RemoveAt(index)"
+                                            title="Remove rule"
+                                            class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-red-500/20 text-slate-500 hover:text-red-400 transition-colors ml-0.5">
+                                        <i class="fa-solid fa-xmark text-[11px]"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
             </div>
 
-            <!-- Release Types Priority -->
-            <div class="bg-slate-950/50 p-4 rounded-2xl border border-white/[0.06] flex flex-col">
-                <div class="flex items-center justify-between mb-3">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                        <i class="fa-solid fa-compact-disc text-blue-400"></i>
-                        Release Types Order
-                    </h4>
-                    <span class="text-[10px] text-slate-500">Highest first</span>
-                </div>
-                <div class="space-y-2 flex-grow">
-                    @for (int i = 0; i < SettingsService.Settings.Preferences.PreferredReleaseTypes.Count; i++) {
-                        int index = i;
-                        var rel = SettingsService.Settings.Preferences.PreferredReleaseTypes[index];
-                        <div class="flex items-center justify-between p-2.5 bg-white/[0.04] rounded-xl border border-white/[0.07] text-xs">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-5 h-5 rounded-lg bg-blue-500/15 text-blue-300 font-mono flex items-center justify-center font-bold text-[10px]">@(index + 1)</span>
-                                <span class="font-medium text-white">@FormatReleaseType(rel)</span>
-                            </div>
-                            <div class="flex items-center gap-1">
-                                <button type="button"
-                                        disabled="@(index == 0)"
-                                        @onclick="() => MoveItem(SettingsService.Settings.Preferences.PreferredReleaseTypes, index, -1)"
-                                        class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors">
-                                    <i class="fa-solid fa-chevron-up text-[10px]"></i>
-                                </button>
-                                <button type="button"
-                                        disabled="@(index == SettingsService.Settings.Preferences.PreferredReleaseTypes.Count - 1)"
-                                        @onclick="() => MoveItem(SettingsService.Settings.Preferences.PreferredReleaseTypes, index, 1)"
-                                        class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors">
-                                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
-                                </button>
-                            </div>
-                        </div>
-                    }
-                </div>
-            </div>
-
-            <!-- Languages Priority -->
-            <div class="bg-slate-950/50 p-4 rounded-2xl border border-white/[0.06] flex flex-col">
-                <div class="flex items-center justify-between mb-3">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+            <!-- Language Rules (5 cols) -->
+            <div class="lg:col-span-5 bg-slate-950/50 p-4 sm:p-5 rounded-2xl border border-white/[0.06] flex flex-col gap-4">
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
                         <i class="fa-solid fa-volume-high text-fuchsia-400"></i>
-                        Languages Order
+                        Language Priority
                     </h4>
-                    <span class="text-[10px] text-slate-500">Highest first</span>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Add only the languages you care about (e.g. VFF only).</p>
                 </div>
-                <div class="space-y-2 flex-grow">
-                    @for (int i = 0; i < SettingsService.Settings.Preferences.PreferredLanguages.Count; i++) {
-                        int index = i;
-                        var lang = SettingsService.Settings.Preferences.PreferredLanguages[index];
-                        <div class="flex items-center justify-between p-2.5 bg-white/[0.04] rounded-xl border border-white/[0.07] text-xs">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-5 h-5 rounded-lg bg-fuchsia-500/15 text-fuchsia-300 font-mono flex items-center justify-center font-bold text-[10px]">@(index + 1)</span>
-                                <span class="font-medium text-white">@FormatLanguage(lang)</span>
+
+                <!-- Selected Languages -->
+                @if (VideoPrefs.PreferredLanguages.Count == 0) {
+                    <div class="py-6 text-center rounded-xl border border-dashed border-white/10 text-slate-500 text-xs">
+                        No language priority — any language will be accepted.
+                    </div>
+                } else {
+                    <div class="space-y-2">
+                        @for (int i = 0; i < VideoPrefs.PreferredLanguages.Count; i++) {
+                            int index = i;
+                            var lang = VideoPrefs.PreferredLanguages[index];
+                            <div class="flex items-center justify-between gap-2 px-3 py-2.5 bg-white/[0.04] hover:bg-white/[0.06] rounded-xl border border-white/[0.07] text-xs transition-colors">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-5 h-5 rounded-lg bg-fuchsia-500/15 text-fuchsia-300 font-mono flex items-center justify-center font-bold text-[10px]">
+                                        @(index + 1)
+                                    </span>
+                                    <span class="font-semibold text-white">@FormatLanguage(lang)</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button type="button"
+                                            disabled="@(index == 0)"
+                                            @onclick="() => MoveItem(VideoPrefs.PreferredLanguages, index, -1)"
+                                            title="Move up"
+                                            class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-400 hover:text-white disabled:opacity-25 disabled:pointer-events-none transition-colors">
+                                        <i class="fa-solid fa-chevron-up text-[10px]"></i>
+                                    </button>
+                                    <button type="button"
+                                            disabled="@(index == VideoPrefs.PreferredLanguages.Count - 1)"
+                                            @onclick="() => MoveItem(VideoPrefs.PreferredLanguages, index, 1)"
+                                            title="Move down"
+                                            class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-400 hover:text-white disabled:opacity-25 disabled:pointer-events-none transition-colors">
+                                        <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                                    </button>
+                                    <button type="button"
+                                            @onclick="() => VideoPrefs.PreferredLanguages.RemoveAt(index)"
+                                            title="Remove language"
+                                            class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-red-500/20 text-slate-500 hover:text-red-400 transition-colors ml-0.5">
+                                        <i class="fa-solid fa-xmark text-[11px]"></i>
+                                    </button>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-1">
+                        }
+                    </div>
+                }
+
+                <!-- Quick Add Chips for remaining languages -->
+                @{
+                    var remainingLangs = AllLanguages.Where(l => !VideoPrefs.PreferredLanguages.Contains(l)).ToList();
+                }
+                @if (remainingLangs.Count > 0) {
+                    <div class="pt-2 border-t border-white/[0.06] mt-auto">
+                        <span class="text-[10px] uppercase tracking-wider text-slate-500 font-bold block mb-2">Add language</span>
+                        <div class="flex flex-wrap gap-1.5">
+                            @foreach (var lang in remainingLangs) {
                                 <button type="button"
-                                        disabled="@(index == 0)"
-                                        @onclick="() => MoveItem(SettingsService.Settings.Preferences.PreferredLanguages, index, -1)"
-                                        class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors">
-                                    <i class="fa-solid fa-chevron-up text-[10px]"></i>
+                                        @onclick="() => VideoPrefs.PreferredLanguages.Add(lang)"
+                                        class="px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-fuchsia-500/20 border border-white/10 hover:border-fuchsia-400/40 text-xs text-slate-300 hover:text-fuchsia-200 transition-all flex items-center gap-1.5">
+                                    <i class="fa-solid fa-plus text-[9px] text-fuchsia-400"></i>
+                                    <span>@FormatLanguage(lang)</span>
                                 </button>
-                                <button type="button"
-                                        disabled="@(index == SettingsService.Settings.Preferences.PreferredLanguages.Count - 1)"
-                                        @onclick="() => MoveItem(SettingsService.Settings.Preferences.PreferredLanguages, index, 1)"
-                                        class="w-6 h-6 flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-400 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors">
-                                    <i class="fa-solid fa-chevron-down text-[10px]"></i>
-                                </button>
-                            </div>
+                            }
                         </div>
-                    }
-                </div>
+                    </div>
+                }
             </div>
         </div>
     </div>
 </div>
 
 @code {
-    protected override void OnInitialized() {
-        SettingsService.Settings.Preferences ??= new MediaPreferencesSettings();
-        if (SettingsService.Settings.Preferences.PreferredResolutions == null || SettingsService.Settings.Preferences.PreferredResolutions.Count == 0) {
-            SettingsService.Settings.Preferences.PreferredResolutions = [ VideoQualityLevel.UHD, VideoQualityLevel.FHD, VideoQualityLevel.HD, VideoQualityLevel.SD ];
-        }
-        if (SettingsService.Settings.Preferences.PreferredReleaseTypes == null || SettingsService.Settings.Preferences.PreferredReleaseTypes.Count == 0) {
-            SettingsService.Settings.Preferences.PreferredReleaseTypes = [ VideoReleaseType.WebDl, VideoReleaseType.BluRay, VideoReleaseType.Rip, VideoReleaseType.Light ];
-        }
-        if (SettingsService.Settings.Preferences.PreferredLanguages == null || SettingsService.Settings.Preferences.PreferredLanguages.Count == 0) {
-            SettingsService.Settings.Preferences.PreferredLanguages = [ AudioLanguage.VFF, AudioLanguage.VF, AudioLanguage.VQF, AudioLanguage.VO ];
+    private static readonly AudioLanguage[] AllLanguages = [
+        AudioLanguage.VFF,
+        AudioLanguage.VF,
+        AudioLanguage.VQF,
+        AudioLanguage.VO
+    ];
+
+    private string _newQuality = string.Empty;
+    private string _newReleaseType = string.Empty;
+    private string _newCodec = string.Empty;
+
+    private VideoPreferencesSettings VideoPrefs {
+        get {
+            SettingsService.Settings.Preferences ??= new MediaPreferencesSettings();
+            SettingsService.Settings.Preferences.Video ??= new VideoPreferencesSettings();
+            return SettingsService.Settings.Preferences.Video;
         }
     }
 
-    private static string FormatResolution(VideoQualityLevel level) => level switch {
-        VideoQualityLevel.UHD => "UHD (4K / 2160p)",
-        VideoQualityLevel.FHD => "FHD (1080p)",
-        VideoQualityLevel.HD => "HD (720p)",
-        VideoQualityLevel.SD => "SD (< 720p)",
+    private bool CanAddQualityRule {
+        get {
+            var q = ParseEnum<VideoQualityLevel>(_newQuality);
+            var r = ParseEnum<VideoReleaseType>(_newReleaseType);
+            var c = ParseEnum<VideoCodec>(_newCodec);
+            if (!q.HasValue && !r.HasValue && !c.HasValue) return false;
+            return !VideoPrefs.QualityRules.Any(x => x.Quality == q && x.ReleaseType == r && x.Codec == c);
+        }
+    }
+
+    private void AddQualityRule() {
+        var q = ParseEnum<VideoQualityLevel>(_newQuality);
+        var r = ParseEnum<VideoReleaseType>(_newReleaseType);
+        var c = ParseEnum<VideoCodec>(_newCodec);
+        if (!q.HasValue && !r.HasValue && !c.HasValue) return;
+        if (VideoPrefs.QualityRules.Any(x => x.Quality == q && x.ReleaseType == r && x.Codec == c)) return;
+
+        VideoPrefs.QualityRules.Add(new VideoQualityRule {
+            Quality = q,
+            ReleaseType = r,
+            Codec = c
+        });
+
+        _newQuality = string.Empty;
+        _newReleaseType = string.Empty;
+        _newCodec = string.Empty;
+    }
+
+    private static TEnum? ParseEnum<TEnum>(string? value) where TEnum : struct, Enum =>
+        !string.IsNullOrWhiteSpace(value) && Enum.TryParse<TEnum>(value, out var parsed) ? parsed : null;
+
+    private static string FormatQuality(VideoQualityLevel level) => level switch {
+        VideoQualityLevel.UHD => "4K UHD",
+        VideoQualityLevel.FHD => "1080p FHD",
+        VideoQualityLevel.HD => "720p HD",
+        VideoQualityLevel.SD => "Standard (SD)",
         _ => level.ToString()
     };
 
     private static string FormatReleaseType(VideoReleaseType type) => type switch {
-        VideoReleaseType.WebDl => "WEB-DL (Digital)",
-        VideoReleaseType.BluRay => "Blu-Ray / Remux",
+        VideoReleaseType.WebDl => "WEB-DL",
+        VideoReleaseType.BluRay => "Blu-Ray",
         VideoReleaseType.Rip => "WEBRip / BDRip",
-        VideoReleaseType.Light => "Light (HD/4K Light)",
+        VideoReleaseType.Light => "Light",
         _ => type.ToString()
     };
 
