@@ -2,17 +2,26 @@ using System.Text.Json;
 using MediaSphereCore.Enums;
 using MediaSphereCore.Media;
 using MediaSphereCore.Media.Video;
-using MediaSphereWS.Services;
+using MediaSphereWS.Services.Aggregation;
+using MediaSphereWS.Services.Preferences;
 using MediaSphereWS.Tests.Fixtures;
 
 namespace MediaSphereWS.Tests.Services;
 
 public class MediaAggregationServiceTests {
+   private static MediaAggregationService CreateAggregationService() {
+      var settingsService = new FakeSettingsService();
+      var preferencesService = new MediaPreferencesService(settingsService, [new VideoPreferenceScorer()]);
+      return new MediaAggregationService([
+         new MovieAggregator(preferencesService),
+         new SeriesAggregator(preferencesService)
+      ]);
+   }
+
    [Fact]
    public void Aggregate_RealSearchDataForSoloLeveling_ShouldAggregateIntoAnimeWithVariantsAndSeasons() {
       // Arrange
-      var settingsService = new FakeSettingsService();
-      var aggregationService = new MediaAggregationService(settingsService);
+      var aggregationService = CreateAggregationService();
 
       // Charger les données réelles extraites d'une recherche Nyaa pour "Solo Leveling"
       string jsonPath = Path.Combine(AppContext.BaseDirectory, "Data", "SoloLevelingSearchResults.json");
@@ -69,8 +78,7 @@ public class MediaAggregationServiceTests {
 
    [Fact]
    public void Aggregate_SeriesWithMultipleSeasonsAndQualities_ShouldGroupIntoSignaturesAndNotDuplicateVariants() {
-      var settingsService = new FakeSettingsService();
-      var aggregationService = new MediaAggregationService(settingsService);
+      var aggregationService = CreateAggregationService();
 
       // Simuler 8 saisons de Game of Thrones (différentes années: 2011 à 2018), chacune disponible en 3 qualités (UHD, FHD, HD) = 24 résultats
       List<MediaBase> searchResults = [];

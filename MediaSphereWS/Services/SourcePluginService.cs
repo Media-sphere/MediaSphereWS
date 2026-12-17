@@ -4,6 +4,7 @@ using MediaSphereCore.Media.Video;
 using MediaSphereCore.Plugins.Sources;
 using MediaSphereCore.Services;
 using MediaSphereWS.Interfaces.Services;
+using MediaSphereWS.Services.Aggregation;
 
 namespace MediaSphereWS.Services;
 

@@ -2,10 +2,10 @@
 @using MediaSphereCore.Media
 @using MediaSphereCore.Media.Video
 @using MediaSphereWS.Interfaces.Services
-@using MediaSphereWS.Services
+@using MediaSphereWS.Services.Aggregation
 @inject ISourcePluginService SourceService
 @inject IDownloadService DownloadService
-@inject ISettingsService SettingsService
+@inject IMediaPreferencesService PreferencesService
 
 @if (Show) {
     <div class="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200" @onclick="Close">
@@ -355,10 +355,7 @@
             Variants = Media.Variants != null && Media.Variants.Count > 0 ? DeduplicateVariants(Media.Variants) : [ Media ];
 
             // Auto-select best variant according to preferences
-            var prefs = SettingsService.Settings.Preferences;
-            ActiveVariant = Variants
-                .OrderByDescending(v => MediaAggregationService.CalculateVariantScore(v, prefs))
-                .FirstOrDefault() ?? Media;
+            ActiveVariant = PreferencesService.SortByPreferences(Variants).FirstOrDefault() ?? Media;
 
             // Préférer par défaut la saison la plus basse disponible
             _selectedSeasonNumber = (ActiveVariant as SeriesMedia)?.Seasons
@@ -576,10 +573,7 @@
                 Media.Variants = [.. Variants];
             }
             if (added) {
-                var prefs = SettingsService.Settings.Preferences;
-                Variants = Variants
-                    .OrderByDescending(v => MediaAggregationService.CalculateVariantScore(v, prefs))
-                    .ToList();
+                Variants = PreferencesService.SortByPreferences(Variants).ToList();
             }
         }
     }
