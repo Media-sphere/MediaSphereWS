@@ -22,7 +22,7 @@ public interface IPlugin {
    /// <summary>
    /// Indique si le plugin est prêt à être utilisé.
    /// </summary>
-   bool IsReady { get; }
+   bool IsReady { get; set; }
 
    /// <summary>
    /// Événement déclenché lorsque le statut du plugin change (ex: IsReady passe à true ou false).

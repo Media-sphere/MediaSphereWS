@@ -13,6 +13,7 @@ namespace MediaSphereCore.Media;
 [JsonDerivedType(typeof(SeriesMedia), typeDiscriminator: "Series")]
 [JsonDerivedType(typeof(AnimeMedia), typeDiscriminator: "Anime")]
 [JsonDerivedType(typeof(EpisodeMedia), typeDiscriminator: "Episode")]
+[JsonDerivedType(typeof(BookMedia), typeDiscriminator: "Book")]
 public abstract class MediaBase {
    /// <summary>
    /// Identifiant unique donné par la source.

@@ -1,6 +1,6 @@
 using MediaSphereCore.Services;
 
-namespace MediaSphereWS.Tests.Fixtures;
+namespace MediaSphereCore.Testing;
 
 public sealed class RealHttpService : IHttpService, IDisposable {
    private readonly HttpClient _client;
@@ -8,7 +8,7 @@ public sealed class RealHttpService : IHttpService, IDisposable {
    public string UserAgent { get; }
 
    public RealHttpService(string? userAgent = null) {
-      UserAgent = userAgent ?? "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+      UserAgent = userAgent ?? "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0";
       _client = new HttpClient {
          Timeout = TimeSpan.FromSeconds(30)
       };

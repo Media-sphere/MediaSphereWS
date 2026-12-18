@@ -18,12 +18,11 @@ public abstract class PluginBase : IPlugin {
    public virtual string Version =>
        GetType().Assembly.GetName().Version?.ToString() ?? "1.0.0";
 
-   private bool _isReady;
    public bool IsReady {
-      get => _isReady;
-      protected set {
-         if (_isReady != value) {
-            _isReady = value;
+      get;
+      set {
+         if (field != value) {
+            field = value;
             OnStatusChanged?.Invoke(this);
          }
       }
@@ -34,6 +33,6 @@ public abstract class PluginBase : IPlugin {
    protected PluginBase() {
       // Si le plugin nécessite une initialisation asynchrone, il démarre non-prêt par défaut (false).
       // Sinon, il est immédiatement prêt (true).
-      _isReady = this is not IAsyncInitializable;
+      IsReady = this is not IAsyncInitializable;
    }
 }

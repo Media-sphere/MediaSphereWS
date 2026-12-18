@@ -5,4 +5,9 @@ namespace MediaSphereCore.Plugins;
 /// </summary>
 public interface IAsyncInitializable : IPlugin {
    Task InitializeAsync();
+
+   async Task RestartAsync() {
+      IsReady = false;
+      await InitializeAsync();
+   }
 }
