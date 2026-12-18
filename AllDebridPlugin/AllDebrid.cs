@@ -59,8 +59,13 @@ public class AllDebrid : PluginBase, IDebriderPlugin, IConfigurablePlugin<AllDeb
          return false;
       }
 
+      // Un lien direct brut (Raw) n'a pas besoin de débrideur
+      if (link.IsDirect && link.DirectType == DirectLinkType.Raw) {
+         return false;
+      }
+
       // Support de tout type de torrent
-      if (link.Protocol is LinkProtocol.Torrent) {
+      if (link.IsTorrent) {
          return true;
       }
 

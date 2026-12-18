@@ -63,18 +63,10 @@ public class Warez(ILogger<Warez> logger, IPluginService pluginService, IHttpSer
          media.Image = imageNode.Attributes["src"].Value;
          media.Links.Clear();
          if (magnetNode is not null) {
-            media.Links.Add(new MediaLink {
-               Protocol = LinkProtocol.Torrent,
-               TorrentType = TorrentLinkType.Magnet,
-               Url = magnetNode.Attributes["href"].Value
-            });
+            media.Links.Add(MediaLink.CreateTorrent(magnetNode.Attributes["href"].Value, TorrentLinkType.Magnet));
          }
          if (torrentNode is not null) {
-            media.Links.Add(new MediaLink {
-               Protocol = LinkProtocol.Torrent,
-               TorrentType = TorrentLinkType.TorrentFile,
-               Url = $"{Config.BaseUrl}{torrentNode.Attributes["href"].Value}"
-            });
+            media.Links.Add(MediaLink.CreateTorrent($"{Config.BaseUrl}{torrentNode.Attributes["href"].Value}", TorrentLinkType.TorrentFile));
          }
          return media;
       } catch (Exception ex) {

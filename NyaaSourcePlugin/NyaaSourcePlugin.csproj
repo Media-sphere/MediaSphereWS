@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyTitle>Nyaa.si</AssemblyTitle>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <Description>Torrent source specialized in anime and Japanese media (Nyaa.si).</Description>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>

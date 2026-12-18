@@ -89,16 +89,8 @@ public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParse
                   Subtitles = mediaInfo.Subtitles.ToList(),
                   Size = sizeNode.InnerText.Trim(),
                   Links = [
-                     new MediaLink {
-                        Url = magnetNode.GetAttributeValue("href", ""),
-                        Protocol = LinkProtocol.Torrent,
-                        TorrentType = TorrentLinkType.Magnet
-                     },
-                     new MediaLink {
-                        Url = torrentNode.GetAttributeValue("href", ""),
-                        Protocol = LinkProtocol.Torrent,
-                        TorrentType = TorrentLinkType.TorrentFile
-                     }
+                     MediaLink.CreateTorrent(magnetNode.GetAttributeValue("href", ""), TorrentLinkType.Magnet),
+                     MediaLink.CreateTorrent(torrentNode.GetAttributeValue("href", ""), TorrentLinkType.TorrentFile)
                   ]
                };
             } else {
@@ -117,16 +109,8 @@ public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParse
                   EpisodeNumber = mediaInfo.Episode ?? 0,
                   Size = sizeNode.InnerText.Trim(),
                   Links = [
-                     new MediaLink {
-                        Url = magnetNode.GetAttributeValue("href", ""),
-                        Protocol = LinkProtocol.Torrent,
-                        TorrentType = TorrentLinkType.Magnet
-                     },
-                     new MediaLink {
-                        Url = torrentNode.GetAttributeValue("href", ""),
-                        Protocol = LinkProtocol.Torrent,
-                        TorrentType = TorrentLinkType.TorrentFile
-                     }
+                     MediaLink.CreateTorrent(magnetNode.GetAttributeValue("href", ""), TorrentLinkType.Magnet),
+                     MediaLink.CreateTorrent(torrentNode.GetAttributeValue("href", ""), TorrentLinkType.TorrentFile)
                    ]
                };
             }

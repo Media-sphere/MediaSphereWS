@@ -42,7 +42,7 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
       yield return MediaType.Anime;
       yield return MediaType.Software;
       yield return MediaType.Music;
-      yield return MediaType.Book;
+      //yield return MediaType.Book;
    }
 
    public async Task InitializeAsync() {
@@ -385,10 +385,7 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
                HtmlNode? bNode = linkNode.SelectSingleNode(".//b");
                string label = WebUtility.HtmlDecode(bNode?.InnerText ?? linkNode.InnerText).Trim();
                if (!string.IsNullOrWhiteSpace(href) && !IsPartLink(label)) {
-                  currentEpisode.Links.Add(new MediaLink {
-                     Url = href,
-                     Protocol = LinkProtocol.Direct
-                  });
+                  currentEpisode.Links.Add(MediaLink.CreateDirect(href, DirectLinkType.Hoster));
                }
             }
             if (string.IsNullOrEmpty(currentEpisode.Size)) {
@@ -565,10 +562,7 @@ public class Wawacity(ILogger<Wawacity> logger, IPluginService pluginService, IH
             continue;
          }
 
-         results.Add(new MediaLink {
-            Url = href,
-            Protocol = LinkProtocol.Direct,
-         });
+         results.Add(MediaLink.CreateDirect(href, DirectLinkType.Hoster));
       }
       results.Reverse();
       return results;
