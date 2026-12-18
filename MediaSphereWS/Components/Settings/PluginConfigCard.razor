@@ -123,6 +123,18 @@
                            placeholder="@placeholder"
                            @onchange="@(e => UpdateProperty(prop, e.Value))"
                            class="bg-slate-950/75 border border-white/10 focus:border-cyan-400/60 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 text-sm transition-all focus:ring-4 focus:ring-cyan-500/10 outline-none w-full" />
+                } else if (GetEnumType(prop.PropertyType, out Type? enumType, out bool isNullableEnum)) {
+                    var currentEnumVal = prop.GetValue(ConfigObject);
+                    <select value="@(currentEnumVal?.ToString() ?? string.Empty)"
+                            @onchange="@(e => UpdateProperty(prop, e.Value))"
+                            class="bg-slate-950/75 border border-white/10 focus:border-cyan-400/60 rounded-xl px-4 py-3 text-white text-sm transition-all focus:ring-4 focus:ring-cyan-500/10 outline-none w-full">
+                        @if (isNullableEnum) {
+                            <option value="" class="bg-slate-900 text-slate-300">@(!string.IsNullOrWhiteSpace(placeholder) ? placeholder : "Select an option...")</option>
+                        }
+                        @foreach (var enumVal in Enum.GetValues(enumType!)) {
+                            <option value="@enumVal" class="bg-slate-900 text-white">@GetEnumDisplayName(enumType!, enumVal)</option>
+                        }
+                    </select>
                 } else if (prop.PropertyType == typeof(bool)) {
                     <label class="relative inline-flex items-center cursor-pointer mt-1 w-max group">
                         <input type="checkbox"
@@ -137,11 +149,50 @@
         }
     };
 
+    private static bool GetEnumType(Type propertyType, out Type? enumType, out bool isNullable) {
+        if (propertyType.IsEnum) {
+            enumType = propertyType;
+            isNullable = false;
+            return true;
+        }
+        var underlying = Nullable.GetUnderlyingType(propertyType);
+        if (underlying?.IsEnum == true) {
+            enumType = underlying;
+            isNullable = true;
+            return true;
+        }
+        enumType = null;
+        isNullable = false;
+        return false;
+    }
+
+    private static string GetEnumDisplayName(Type enumType, object enumValue) {
+        string name = enumValue.ToString() ?? string.Empty;
+        var member = enumType.GetMember(name).FirstOrDefault();
+        var display = member?.GetCustomAttribute<DisplayAttribute>();
+        return !string.IsNullOrWhiteSpace(display?.Name) ? display.Name : name;
+    }
+
     private void UpdateProperty(PropertyInfo prop, object? value) {
-        if (ConfigObject == null || value == null) return;
+        if (ConfigObject == null) return;
 
         try {
             var targetType = prop.PropertyType;
+
+            if (GetEnumType(targetType, out Type? enumType, out bool isNullableEnum)) {
+                string? raw = value?.ToString();
+                if (string.IsNullOrWhiteSpace(raw)) {
+                    if (isNullableEnum) prop.SetValue(ConfigObject, null);
+                    return;
+                }
+                if (Enum.TryParse(enumType!, raw, out object? parsedEnum)) {
+                    prop.SetValue(ConfigObject, parsedEnum);
+                }
+                return;
+            }
+
+            if (value == null) return;
+
             object? convertedValue = null;
 
             if (targetType == typeof(string)) {
