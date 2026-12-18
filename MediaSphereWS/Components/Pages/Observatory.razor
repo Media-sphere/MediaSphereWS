@@ -56,6 +56,21 @@
             <p class="text-slate-500 text-sm mt-1">Check your Observatory URLs in Settings.</p>
         </div>
     } else {
+        var activeProbes = _probes
+            .Where(p => p.IsInstalled || (p.IsRestartPending && p.PendingAction != ProbePendingAction.Install))
+            .OrderBy(p => p.Name)
+            .ToList();
+
+        var availableProbes = _probes
+            .Where(p => !p.IsInstalled && !p.IsPluginDeprecated && (!p.IsRestartPending || p.PendingAction == ProbePendingAction.Install))
+            .OrderBy(p => p.Name)
+            .ToList();
+
+        var deprecatedProbes = _probes
+            .Where(p => !p.IsInstalled && p.IsPluginDeprecated && (!p.IsRestartPending || p.PendingAction == ProbePendingAction.Install))
+            .OrderBy(p => p.Name)
+            .ToList();
+
         <!-- Installed Probes Section -->
         <div class="space-y-4">
             <h3 class="text-lg font-bold text-white flex items-center gap-3 px-1">
@@ -63,33 +78,47 @@
                 Active Probes
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                @foreach (var probe in _probes.Where(p => p.IsInstalled || (p.IsRestartPending && p.PendingAction != ProbePendingAction.Install)).OrderBy(p => p.Name)) {
-                    <ProbeCard @key="probe.Id" Probe="@probe" OnUpdateClick="DownloadUpdate" OnConfigClick="OpenConfig" OnRestartClick="RestartProbe" OnUninstallClick="UninstallProbe" OnCancelPendingActionClick="CancelPendingAction" />
+                @if (!activeProbes.Any()) {
+                    <div class="col-span-full py-12 text-center ms-glass rounded-2xl text-slate-500 text-sm italic">
+                        No probes are currently installed.
+                    </div>
+                } else {
+                    @foreach (var probe in activeProbes) {
+                        <ProbeCard @key="probe.Id" Probe="@probe" OnUpdateClick="DownloadUpdate" OnConfigClick="OpenConfig" OnRestartClick="RestartProbe" OnUninstallClick="UninstallProbe" OnCancelPendingActionClick="CancelPendingAction" />
+                    }
                 }
             </div>
         </div>
 
         <!-- Available Probes Section -->
-        <div class="space-y-4">
-            <h3 class="text-lg font-bold text-white flex items-center gap-3 px-1">
-                <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-blue-500 to-fuchsia-500"></span>
-                Available Probes
-            </h3>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                @{
-                    var available = _probes.Where(p => !p.IsInstalled && (!p.IsRestartPending || p.PendingAction == ProbePendingAction.Install)).OrderBy(p => p.Name).ToList();
-                    if (!available.Any()) {
-                        <div class="col-span-full py-12 text-center ms-glass rounded-2xl text-slate-500 text-sm italic">
-                            All known probes are currently active in orbit.
-                        </div>
-                    } else {
-                        @foreach (var probe in available) {
-                            <ProbeCard @key="probe.Id" Probe="@probe" OnUpdateClick="DownloadUpdate" OnCancelPendingActionClick="CancelPendingAction" />
-                        }
+        @if (availableProbes.Any()) {
+            <div class="space-y-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-3 px-1">
+                    <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-blue-500 to-fuchsia-500"></span>
+                    Available Probes
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    @foreach (var probe in availableProbes) {
+                        <ProbeCard @key="probe.Id" Probe="@probe" OnUpdateClick="DownloadUpdate" OnCancelPendingActionClick="CancelPendingAction" />
                     }
-                }
+                </div>
             </div>
-        </div>
+        }
+
+        <!-- Deprecated Probes Section -->
+        @if (deprecatedProbes.Any()) {
+            <div class="space-y-4">
+                <h3 class="text-lg font-bold text-slate-300 flex items-center gap-3 px-1">
+                    <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-amber-400 to-orange-500"></span>
+                    Deprecated Probes
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    @foreach (var probe in deprecatedProbes) {
+                        <ProbeCard @key="probe.Id" Probe="@probe" OnUpdateClick="DownloadUpdate" OnCancelPendingActionClick="CancelPendingAction" />
+                    }
+                </div>
+            </div>
+        }
     }
 
 </div>
