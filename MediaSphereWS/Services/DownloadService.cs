@@ -1,6 +1,7 @@
 using MediaSphereCore.Media;
 using MediaSphereCore.Media.Video;
 using MediaSphereCore.Enums;
+using MediaSphereCore.Links;
 using MediaSphereWS.Infrastructure.Messaging;
 using MediaSphereWS.Models;
 using MediaSphereWS.Infrastructure;
@@ -11,9 +12,11 @@ namespace MediaSphereWS.Services;
 [RegisterTransient]
 public class DownloadService(
     DebridingChannel debridingChannel,
+    DownloadChannel downloadChannel,
     IDownloadTrackingService trackingService,
     ILogger<DownloadService> logger) : IDownloadService {
    private readonly DebridingChannel _debridingChannel = debridingChannel;
+   private readonly DownloadChannel _downloadChannel = downloadChannel;
    private readonly IDownloadTrackingService _trackingService = trackingService;
    private readonly ILogger<DownloadService> _logger = logger;
 
@@ -34,6 +37,14 @@ public class DownloadService(
          Cts = new CancellationTokenSource()
       };
       _trackingService.AddOrUpdateDownload(info);
+
+      // Si le média dispose d'un lien direct prêt à télécharger (Raw), on bypass le débridage
+      MediaLink? rawDirectLink = media.Links.FirstOrDefault(l => l.IsDirect && l.DirectType == DirectLinkType.Raw);
+      if (rawDirectLink is not null) {
+         await _downloadChannel.Writer.WriteAsync(new DownloadItem(trackingId, rawDirectLink, targetPath));
+         _logger.LogInformation("Media {Title} added directly to download queue with ID {Id}", media.Title, trackingId);
+         return;
+      }
 
       DownloadRequest request = new DownloadRequest {
          Media = media,

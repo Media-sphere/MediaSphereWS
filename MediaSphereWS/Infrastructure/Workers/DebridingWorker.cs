@@ -26,7 +26,7 @@ public class DebridingWorker(
    protected override async Task ExecuteAsync(CancellationToken stoppingToken) {
       _logger.LogInformation("Debriding worker is starting.");
 
-      await foreach (DownloadRequest request in _debridingChannel.Reader.ReadAllAsync(stoppingToken).Select(item => item.Request)) {
+      await foreach (DownloadRequest request in _debridingChannel.Reader.ReadAllAsync(stoppingToken).Select(item => item.Request).WithCancellation(stoppingToken)) {
          MediaBase? media = request.Media;
          if (media is null) {
             _logger.LogWarning("Debriding request with null media object.");

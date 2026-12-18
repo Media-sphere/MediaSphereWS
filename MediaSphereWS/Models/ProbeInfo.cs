@@ -14,6 +14,7 @@ public class ProbeInfo {
    public bool IsInstalled { get; set; }
    public string InstalledVersion { get; set; } = string.Empty;
    public bool IsReady { get; set; }
+   public bool CanRestart { get; set; }
    public bool LoadError { get; set; }
    public string ServerVersion { get; set; } = string.Empty;
    public bool IsRestartPending { get; set; }

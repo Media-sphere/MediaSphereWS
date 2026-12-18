@@ -1,38 +1,33 @@
+@using System.ComponentModel.DataAnnotations
 @using System.Reflection
 @using MediaSphereCore.Plugins
 
 <div class="space-y-6">
     @if (ConfigObject != null) {
-        <div class="grid grid-cols-1 gap-5">
-            @foreach (var prop in ConfigProperties) {
-                <div class="flex flex-col gap-2">
-                    <label class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                        @prop.Name
-                    </label>
+        @* Propriétés sans groupe *@
+        @if (UngroupedProperties.Count > 0) {
+            <div class="grid grid-cols-1 gap-5">
+                @foreach (var prop in UngroupedProperties) {
+                    @RenderField(prop, compactToggle: false)
+                }
+            </div>
+        }
 
-                    @if (prop.PropertyType == typeof(string)) {
-                        <input type="text"
-                               value="@prop.GetValue(ConfigObject)"
-                               @onchange="@(e => UpdateProperty(prop, e.Value))"
-                               class="bg-slate-950/75 border border-white/10 focus:border-cyan-400/60 rounded-xl px-4 py-3 text-white text-sm transition-all focus:ring-4 focus:ring-cyan-500/10 outline-none w-full" />
-                    } else if (prop.PropertyType == typeof(int) || prop.PropertyType == typeof(long)) {
-                        <input type="number"
-                               value="@prop.GetValue(ConfigObject)"
-                               @onchange="@(e => UpdateProperty(prop, e.Value))"
-                               class="bg-slate-950/75 border border-white/10 focus:border-cyan-400/60 rounded-xl px-4 py-3 text-white text-sm transition-all focus:ring-4 focus:ring-cyan-500/10 outline-none w-full" />
-                    } else if (prop.PropertyType == typeof(bool)) {
-                        <label class="relative inline-flex items-center cursor-pointer mt-1 w-max group">
-                            <input type="checkbox"
-                                   checked="@((bool)prop.GetValue(ConfigObject)!)"
-                                   @onchange="@(e => UpdateProperty(prop, e.Value))"
-                                   class="sr-only peer">
-                            <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-500"></div>
-                            <span class="ms-3 text-sm font-medium text-slate-400 group-hover:text-slate-200 transition-colors">Enabled</span>
-                        </label>
+        @* Propriétés regroupées par GroupName *@
+        @foreach (var group in GroupedProperties) {
+            bool allToggles = group.Properties.All(p => p.PropertyType == typeof(bool));
+            <div class="rounded-2xl bg-slate-950/45 border border-white/[0.08] p-4 sm:p-5 space-y-4">
+                <div class="flex items-center gap-2.5 pb-2.5 border-b border-white/[0.06]">
+                    <span class="w-1 h-4 rounded-full bg-gradient-to-b from-cyan-400 to-blue-500"></span>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-200">@group.GroupName</h4>
+                </div>
+                <div class="@(allToggles ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : "grid grid-cols-1 gap-4")">
+                    @foreach (var prop in group.Properties) {
+                        @RenderField(prop, compactToggle: allToggles)
                     }
                 </div>
-            }
-        </div>
+            </div>
+        }
     } else {
         <div class="flex flex-col items-center justify-center py-12 text-slate-500 space-y-4 bg-slate-950/40 rounded-2xl border border-white/[0.07] border-dashed">
             <i class="fa-solid fa-sliders text-4xl opacity-25"></i>
@@ -45,7 +40,8 @@
     [Parameter] public required IPlugin Plugin { get; set; }
 
     private object? ConfigObject { get; set; }
-    private PropertyInfo[] ConfigProperties { get; set; } = Array.Empty<PropertyInfo>();
+    private List<PropertyInfo> UngroupedProperties { get; set; } = [];
+    private List<(string GroupName, List<PropertyInfo> Properties)> GroupedProperties { get; set; } = [];
 
     protected override void OnInitialized() {
         var configurableInterface = Plugin.GetType().GetInterfaces()
@@ -56,13 +52,90 @@
             if (configProp != null) {
                 ConfigObject = configProp.GetValue(Plugin);
                 if (ConfigObject != null) {
-                    ConfigProperties = ConfigObject.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                                        .Where(p => p.CanWrite && p.CanRead)
-                                        .ToArray();
+                    var orderedProps = ConfigObject.GetType()
+                        .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                        .Where(p => p.CanWrite && p.CanRead)
+                        .Select((p, index) => (Prop: p, Attr: p.GetCustomAttribute<DisplayAttribute>(), Index: index))
+                        .OrderBy(x => x.Attr?.GetOrder() ?? int.MaxValue)
+                        .ThenBy(x => x.Index)
+                        .ToList();
+
+                    UngroupedProperties = orderedProps
+                        .Where(x => string.IsNullOrWhiteSpace(x.Attr?.GroupName))
+                        .Select(x => x.Prop)
+                        .ToList();
+
+                    GroupedProperties = orderedProps
+                        .Where(x => !string.IsNullOrWhiteSpace(x.Attr?.GroupName))
+                        .GroupBy(x => x.Attr!.GroupName!)
+                        .Select(g => (GroupName: g.Key, Properties: g.Select(x => x.Prop).ToList()))
+                        .ToList();
                 }
             }
         }
     }
+
+    private RenderFragment RenderField(PropertyInfo prop, bool compactToggle) => __builder => {
+        var displayAttr = prop.GetCustomAttribute<DisplayAttribute>();
+        var displayTitle = !string.IsNullOrWhiteSpace(displayAttr?.Name) ? displayAttr.Name : prop.Name;
+        var description = displayAttr?.Description;
+        var placeholder = displayAttr?.Prompt;
+
+        if (prop.PropertyType == typeof(bool) && compactToggle) {
+            bool isChecked = (bool)(prop.GetValue(ConfigObject) ?? false);
+            <label class="flex items-start justify-between gap-3 p-3 rounded-xl bg-white/[0.025] hover:bg-white/[0.05] border border-white/[0.06] hover:border-cyan-400/25 transition-all cursor-pointer group">
+                <div class="min-w-0 flex-1">
+                    <span class="text-xs font-bold text-slate-200 group-hover:text-white transition-colors block">
+                        @displayTitle
+                    </span>
+                    @if (!string.IsNullOrWhiteSpace(description)) {
+                        <span class="text-[11px] text-slate-400/80 leading-snug block mt-0.5">@description</span>
+                    }
+                </div>
+                <div class="relative inline-flex items-center shrink-0 mt-0.5">
+                    <input type="checkbox"
+                           checked="@isChecked"
+                           @onchange="@(e => UpdateProperty(prop, e.Value))"
+                           class="sr-only peer" />
+                    <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-cyan-500"></div>
+                </div>
+            </label>
+        } else {
+            <div class="flex flex-col gap-2">
+                <div class="flex flex-col gap-0.5">
+                    <label class="text-xs font-bold tracking-wide text-slate-300 flex items-center gap-2">
+                        @displayTitle
+                    </label>
+                    @if (!string.IsNullOrWhiteSpace(description)) {
+                        <p class="text-xs text-slate-400/80 leading-relaxed">@description</p>
+                    }
+                </div>
+
+                @if (prop.PropertyType == typeof(string)) {
+                    <input type="text"
+                           value="@prop.GetValue(ConfigObject)"
+                           placeholder="@placeholder"
+                           @onchange="@(e => UpdateProperty(prop, e.Value))"
+                           class="bg-slate-950/75 border border-white/10 focus:border-cyan-400/60 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 text-sm transition-all focus:ring-4 focus:ring-cyan-500/10 outline-none w-full" />
+                } else if (prop.PropertyType == typeof(int) || prop.PropertyType == typeof(long)) {
+                    <input type="number"
+                           value="@prop.GetValue(ConfigObject)"
+                           placeholder="@placeholder"
+                           @onchange="@(e => UpdateProperty(prop, e.Value))"
+                           class="bg-slate-950/75 border border-white/10 focus:border-cyan-400/60 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 text-sm transition-all focus:ring-4 focus:ring-cyan-500/10 outline-none w-full" />
+                } else if (prop.PropertyType == typeof(bool)) {
+                    <label class="relative inline-flex items-center cursor-pointer mt-1 w-max group">
+                        <input type="checkbox"
+                               checked="@((bool)prop.GetValue(ConfigObject)!)"
+                               @onchange="@(e => UpdateProperty(prop, e.Value))"
+                               class="sr-only peer" />
+                        <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-500"></div>
+                        <span class="ms-3 text-sm font-medium text-slate-400 group-hover:text-slate-200 transition-colors">Enabled</span>
+                    </label>
+                }
+            </div>
+        }
+    };
 
     private void UpdateProperty(PropertyInfo prop, object? value) {
         if (ConfigObject == null || value == null) return;

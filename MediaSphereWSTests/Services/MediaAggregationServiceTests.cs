@@ -14,7 +14,8 @@ public class MediaAggregationServiceTests {
       var preferencesService = new MediaPreferencesService(settingsService, [new VideoPreferenceScorer()]);
       return new MediaAggregationService([
          new MovieAggregator(preferencesService),
-         new SeriesAggregator(preferencesService)
+         new SeriesAggregator(preferencesService),
+         new BookAggregator(preferencesService)
       ]);
    }
 
@@ -134,5 +135,143 @@ public class MediaAggregationServiceTests {
       Assert.All(canonical.Seasons, s => {
          Assert.False(string.IsNullOrWhiteSpace(s.SourceId));
       });
+   }
+
+   [Fact]
+   public void Aggregate_BooksWithDifferentFormats_ShouldGroupIntoVariantsAndPreferEpub() {
+      var aggregationService = CreateAggregationService();
+
+      List<MediaBase> books = [
+         new BookMedia {
+            SourceName = "LibGen",
+            SourceId = "md5-pdf-1",
+            Title = "Dune",
+            Author = "Frank Herbert",
+            Language = "French",
+            Format = BookFormat.PDF,
+            RawFormat = "pdf",
+            Size = "2.4 MB"
+         },
+         new BookMedia {
+            SourceName = "LibGen",
+            SourceId = "md5-epub-1",
+            Title = "Dune",
+            Author = "Frank Herbert",
+            Language = "French",
+            Format = BookFormat.EPUB,
+            RawFormat = "epub",
+            Size = "780 kB",
+            Image = "https://libgen.li/cover.jpg"
+         },
+         new BookMedia {
+            SourceName = "LibGen",
+            SourceId = "md5-epub-dup",
+            Title = "Dune",
+            Author = "Frank Herbert",
+            Language = "French",
+            Format = BookFormat.EPUB,
+            RawFormat = "epub",
+            Size = "790 kB"
+         },
+         new BookMedia {
+            SourceName = "LibGen",
+            SourceId = "md5-mobi-1",
+            Title = "Dune",
+            Author = "Frank Herbert",
+            Language = "French",
+            Format = BookFormat.MOBI,
+            RawFormat = "mobi",
+            Size = "950 kB"
+         },
+         new BookMedia {
+            SourceName = "LibGen",
+            SourceId = "md5-epub-en",
+            Title = "Dune",
+            Author = "Frank Herbert",
+            Language = "English",
+            Format = BookFormat.EPUB,
+            RawFormat = "epub",
+            Size = "810 kB"
+         }
+      ];
+
+      var aggregated = aggregationService.Aggregate(books).ToList();
+
+      BookMedia canonical = Assert.IsType<BookMedia>(Assert.Single(aggregated));
+      Assert.Equal("Dune", canonical.Title);
+      Assert.Equal(BookFormat.EPUB, canonical.Format);
+
+      // 4 variantes distinctes : EPUB (FR), MOBI (FR), PDF (FR), EPUB (EN) — le doublon EPUB FR est dédupliqué
+      var variants = canonical.Variants.OfType<BookMedia>().ToList();
+      Assert.Equal(4, variants.Count);
+      Assert.Contains(variants, v => v.Format == BookFormat.EPUB && v.Language == "French");
+      Assert.Contains(variants, v => v.Format == BookFormat.MOBI && v.Language == "French");
+      Assert.Contains(variants, v => v.Format == BookFormat.PDF && v.Language == "French");
+      Assert.Contains(variants, v => v.Format == BookFormat.EPUB && v.Language == "English");
+   }
+
+   [Fact]
+   public void Aggregate_BooksWithDifferentEditionsOrIsbns_ShouldStaySeparate() {
+      var aggregationService = CreateAggregationService();
+
+      List<MediaBase> books = [
+         // Même ISBN -> doivent être agrégés (EPUB + PDF)
+         new BookMedia {
+            SourceName = "LibGen",
+            SourceId = "md5-ed1-epub",
+            Title = "Dune",
+            Isbn = "978-2-266-15548-9",
+            Year = 2005,
+            Language = "French",
+            Format = BookFormat.EPUB
+         },
+         new BookMedia {
+            SourceName = "LibGen",
+            SourceId = "md5-ed1-pdf",
+            Title = "Dune (Édition Pocket)",
+            Isbn = "9782266155489",
+            Year = 2005,
+            Language = "French",
+            Format = BookFormat.PDF
+         },
+         // ISBN différent -> édition distincte
+         new BookMedia {
+            SourceName = "LibGen",
+            SourceId = "md5-ed2-epub",
+            Title = "Dune",
+            Isbn = "9782221249499",
+            Year = 2020,
+            Language = "French",
+            Format = BookFormat.EPUB
+         },
+         // Sans ISBN, année différente -> édition distincte
+         new BookMedia {
+            SourceName = "LibGen",
+            SourceId = "md5-noisbn-1984",
+            Title = "Dune",
+            Year = 1984,
+            Publisher = "Robert Laffont",
+            Language = "French",
+            Format = BookFormat.EPUB
+         },
+         new BookMedia {
+            SourceName = "LibGen",
+            SourceId = "md5-noisbn-2021",
+            Title = "Dune",
+            Year = 2021,
+            Publisher = "Robert Laffont",
+            Language = "French",
+            Format = BookFormat.EPUB
+         }
+      ];
+
+      var aggregated = aggregationService.Aggregate(books).OfType<BookMedia>().ToList();
+
+      // 4 éditions distinctes : ISBN 9782266155489 (2 variantes), ISBN 9782221249499, 1984, 2021
+      Assert.Equal(4, aggregated.Count);
+
+      var pocketEdition = Assert.Single(aggregated, b => b.Isbn == "978-2-266-15548-9" || b.Isbn == "9782266155489");
+      Assert.Equal(2, pocketEdition.Variants.Count);
+      Assert.Equal(BookFormat.EPUB, pocketEdition.Format);
    }
 }

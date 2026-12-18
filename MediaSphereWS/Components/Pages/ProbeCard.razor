@@ -55,11 +55,13 @@
         @if (Probe.IsInstalled && !Probe.IsRestartPending) {
             <div class="absolute bottom-3 right-3 flex gap-1.5 z-20">
                 @if (!Probe.LoadError) {
-                    <button @onclick="() => OnRestartClick.InvokeAsync(Probe)"
-                            title="Restart probe"
-                            class="w-8 h-8 bg-slate-950/75 hover:bg-slate-800 text-slate-400 hover:text-cyan-300 rounded-lg flex items-center justify-center transition-all border border-white/10 shadow-lg">
-                        <i class="fa-solid fa-arrows-rotate text-xs"></i>
-                    </button>
+                    @if (Probe.CanRestart) {
+                        <button @onclick="() => OnRestartClick.InvokeAsync(Probe)"
+                                title="Restart probe"
+                                class="w-8 h-8 bg-slate-950/75 hover:bg-slate-800 text-slate-400 hover:text-cyan-300 rounded-lg flex items-center justify-center transition-all border border-white/10 shadow-lg">
+                            <i class="fa-solid fa-arrows-rotate text-xs"></i>
+                        </button>
+                    }
                     <button @onclick="() => OnConfigClick.InvokeAsync(Probe)"
                             title="Configure"
                             class="w-8 h-8 bg-slate-950/75 hover:bg-slate-800 text-slate-400 hover:text-cyan-300 rounded-lg flex items-center justify-center transition-all border border-white/10 shadow-lg">

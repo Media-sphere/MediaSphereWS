@@ -237,7 +237,6 @@
     }
 
     private async Task RestartProbe(ProbeInfo probe) {
-        _toast?.ShowToast($"Restarting {probe.Name}...");
         bool success = await PluginLifecycleService.RestartPluginAsync(probe.Id);
         if (success) {
             _toast?.ShowToast($"{probe.Name} restarted successfully!");

@@ -55,8 +55,18 @@ public class PluginLifecycleService : IPluginLifecycleService {
    }
 
    public async Task RestartPluginAsync(IPlugin plugin) {
+      if (plugin is not IAsyncInitializable initializable) {
+         _logger.LogDebug("Plugin {PluginName} does not implement IAsyncInitializable, skipping restart.", plugin.Name);
+         return;
+      }
+
       _logger.LogInformation("Restarting plugin: {PluginName}", plugin.Name);
-      await InitializePluginAsync(plugin);
+      _configService.LoadConfig(plugin);
+      try {
+         await initializable.RestartAsync();
+      } catch (Exception ex) {
+         _logger.LogError(ex, "Failed to restart plugin {PluginName}", plugin.Name);
+      }
       NotifyPluginStatusChanged(plugin);
    }
 

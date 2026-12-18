@@ -94,6 +94,16 @@ public sealed class MediaAggregationService(IEnumerable<IMediaTypeAggregator> ag
 
          return sameQuality && sameRelease && sameMulti && sameSubtitles && sameAudio;
       }
+      if (a is BookMedia ba && b is BookMedia bb) {
+         bool sameFormat = ba.Format != BookFormat.Unknown && bb.Format != BookFormat.Unknown
+            ? ba.Format == bb.Format
+            : string.Equals(ba.RawFormat, bb.RawFormat, StringComparison.OrdinalIgnoreCase);
+
+         bool sameLanguage = (string.IsNullOrWhiteSpace(ba.Language) && string.IsNullOrWhiteSpace(bb.Language)) ||
+                             string.Equals(ba.Language, bb.Language, StringComparison.OrdinalIgnoreCase);
+
+         return sameFormat && sameLanguage;
+      }
       return a.SourceId == b.SourceId;
    }
 

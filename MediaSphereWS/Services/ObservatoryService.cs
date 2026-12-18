@@ -129,6 +129,7 @@ public class ObservatoryService : IObservatoryService {
          // Réinitialisation des états dynamiques pour une projection propre
          probe.IsInstalled = false;
          probe.IsReady = false;
+         probe.CanRestart = false;
          probe.InstalledVersion = string.Empty;
          probe.IsRestartPending = false;
          probe.PendingAction = ProbePendingAction.None;
@@ -140,6 +141,7 @@ public class ObservatoryService : IObservatoryService {
          if (installed is not null) {
             probe.IsInstalled = true;
             probe.IsReady = installed.IsReady;
+            probe.CanRestart = installed is IAsyncInitializable;
             probe.InstalledVersion = FormatVersion(installed.Version);
          }
 

@@ -4,24 +4,30 @@
     <div class="ms-glass rounded-2xl p-2 shadow-2xl shadow-black/40 border border-white/10 focus-within:border-cyan-400/45 focus-within:shadow-[0_0_32px_-8px_rgba(34,211,238,0.35)] transition-all">
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             @* Media Type Segmented Pills *@
-            <div class="flex items-center bg-slate-950/70 p-1 rounded-xl border border-white/[0.06] shrink-0">
+            <div class="grid grid-cols-4 sm:flex items-center bg-slate-950/70 p-1 rounded-xl border border-white/[0.06] shrink-0 gap-0.5 sm:gap-0">
                 <button type="button"
                         @onclick="() => SelectType(MediaType.Movie)"
-                        class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 @(SelectedType == MediaType.Movie ? "bg-gradient-to-r from-cyan-500/25 via-blue-500/25 to-fuchsia-500/20 text-white ring-1 ring-cyan-400/40 shadow-sm" : "text-slate-400 hover:text-slate-200")">
-                    <i class="fa-solid fa-film text-[11px] @(SelectedType == MediaType.Movie ? "text-cyan-300" : "")"></i>
-                    <span>Movies</span>
+                        class="px-2 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-all flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 @(SelectedType == MediaType.Movie ? "bg-gradient-to-r from-cyan-500/25 via-blue-500/25 to-fuchsia-500/20 text-white ring-1 ring-cyan-400/40 shadow-sm" : "text-slate-400 hover:text-slate-200")">
+                    <i class="fa-solid fa-film text-[10px] sm:text-[11px] shrink-0 @(SelectedType == MediaType.Movie ? "text-cyan-300" : "")"></i>
+                    <span class="truncate">Movies</span>
                 </button>
                 <button type="button"
                         @onclick="() => SelectType(MediaType.Series)"
-                        class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 @(SelectedType == MediaType.Series ? "bg-gradient-to-r from-cyan-500/25 via-blue-500/25 to-fuchsia-500/20 text-white ring-1 ring-cyan-400/40 shadow-sm" : "text-slate-400 hover:text-slate-200")">
-                    <i class="fa-solid fa-tv text-[11px] @(SelectedType == MediaType.Series ? "text-cyan-300" : "")"></i>
-                    <span>Series</span>
+                        class="px-2 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-all flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 @(SelectedType == MediaType.Series ? "bg-gradient-to-r from-cyan-500/25 via-blue-500/25 to-fuchsia-500/20 text-white ring-1 ring-cyan-400/40 shadow-sm" : "text-slate-400 hover:text-slate-200")">
+                    <i class="fa-solid fa-tv text-[10px] sm:text-[11px] shrink-0 @(SelectedType == MediaType.Series ? "text-cyan-300" : "")"></i>
+                    <span class="truncate">Series</span>
                 </button>
                 <button type="button"
                         @onclick="() => SelectType(MediaType.Anime)"
-                        class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 @(SelectedType == MediaType.Anime ? "bg-gradient-to-r from-cyan-500/25 via-blue-500/25 to-fuchsia-500/20 text-white ring-1 ring-cyan-400/40 shadow-sm" : "text-slate-400 hover:text-slate-200")">
-                    <i class="fa-solid fa-dragon text-[11px] @(SelectedType == MediaType.Anime ? "text-fuchsia-300" : "")"></i>
-                    <span>Anime</span>
+                        class="px-2 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-all flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 @(SelectedType == MediaType.Anime ? "bg-gradient-to-r from-cyan-500/25 via-blue-500/25 to-fuchsia-500/20 text-white ring-1 ring-cyan-400/40 shadow-sm" : "text-slate-400 hover:text-slate-200")">
+                    <i class="fa-solid fa-dragon text-[10px] sm:text-[11px] shrink-0 @(SelectedType == MediaType.Anime ? "text-fuchsia-300" : "")"></i>
+                    <span class="truncate">Anime</span>
+                </button>
+                <button type="button"
+                        @onclick="() => SelectType(MediaType.Book)"
+                        class="px-2 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-all flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 @(SelectedType == MediaType.Book ? "bg-gradient-to-r from-cyan-500/25 via-blue-500/25 to-fuchsia-500/20 text-white ring-1 ring-cyan-400/40 shadow-sm" : "text-slate-400 hover:text-slate-200")">
+                    <i class="fa-solid fa-book text-[10px] sm:text-[11px] shrink-0 @(SelectedType == MediaType.Book ? "text-emerald-300" : "")"></i>
+                    <span class="truncate">Books</span>
                 </button>
             </div>
 

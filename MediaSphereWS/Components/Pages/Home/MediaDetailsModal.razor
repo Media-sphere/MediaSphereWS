@@ -47,7 +47,7 @@
                                     <img src="@GetFirstValidImage()" class="w-full rounded-2xl shadow-2xl shadow-black/60 border border-white/15 object-cover" />
                                 } else {
                                     <div class="w-full aspect-[2/3] bg-slate-800/80 rounded-2xl flex items-center justify-center text-slate-600 border border-white/10">
-                                        <i class="fa-solid fa-film text-4xl"></i>
+                                        <i class="fa-solid @GetPlaceholderIcon(CurrentMedia.Type) text-4xl"></i>
                                     </div>
                                 }
                             </div>
@@ -99,6 +99,30 @@
                                             </span>
                                         }
                                     </div>
+                                } else if (CurrentMedia is BookMedia bookMobile) {
+                                    <div class="flex flex-wrap gap-2">
+                                        @if (bookMobile.Format != BookFormat.Unknown || !string.IsNullOrWhiteSpace(bookMobile.RawFormat)) {
+                                            <span class="bg-emerald-500/15 text-emerald-300 text-[11px] font-bold px-2.5 py-0.5 rounded-lg border border-emerald-400/30">
+                                                @(bookMobile.Format != BookFormat.Unknown ? bookMobile.Format.ToString() : bookMobile.RawFormat!.ToUpperInvariant())
+                                            </span>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(bookMobile.Language)) {
+                                            <span class="bg-cyan-500/15 text-cyan-300 text-[11px] font-bold px-2.5 py-0.5 rounded-lg border border-cyan-400/30">
+                                                @bookMobile.Language
+                                            </span>
+                                        }
+                                        @if (bookMobile.Pages > 0) {
+                                            <span class="bg-white/[0.06] text-slate-300 text-[11px] font-semibold px-2.5 py-0.5 rounded-lg border border-white/10">
+                                                @bookMobile.Pages p.
+                                            </span>
+                                        }
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(bookMobile.Author)) {
+                                        <div>
+                                            <h4 class="text-slate-500 uppercase text-[10px] font-bold tracking-wider mb-0.5">Author</h4>
+                                            <p class="text-white text-xs font-semibold line-clamp-2">@bookMobile.Author</p>
+                                        </div>
+                                    }
                                 }
                             </div>
                         </div>
@@ -135,6 +159,45 @@
                                                 <span class="text-sm font-bold text-amber-300">@videoPc.Codec</span>
                                             </div>
                                         }
+                                    } else if (CurrentMedia is BookMedia bookPc) {
+                                        @if (bookPc.Format != BookFormat.Unknown || !string.IsNullOrWhiteSpace(bookPc.RawFormat)) {
+                                            <div class="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-400/25">
+                                                <span class="text-[10px] uppercase tracking-wider text-emerald-400/80 font-bold block">Format</span>
+                                                <span class="text-sm font-bold text-emerald-300">
+                                                    @(bookPc.Format != BookFormat.Unknown ? bookPc.Format.ToString() : bookPc.RawFormat!.ToUpperInvariant())
+                                                </span>
+                                            </div>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(bookPc.Author)) {
+                                            <div class="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/[0.07] max-w-[240px]">
+                                                <span class="text-[10px] uppercase tracking-wider text-slate-500 font-bold block">Author</span>
+                                                <span class="text-sm font-semibold text-white truncate block" title="@bookPc.Author">@bookPc.Author</span>
+                                            </div>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(bookPc.Language)) {
+                                            <div class="px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-400/25">
+                                                <span class="text-[10px] uppercase tracking-wider text-cyan-400/80 font-bold block">Language</span>
+                                                <span class="text-sm font-bold text-cyan-300">@bookPc.Language</span>
+                                            </div>
+                                        }
+                                        @if (bookPc.Pages > 0) {
+                                            <div class="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+                                                <span class="text-[10px] uppercase tracking-wider text-slate-500 font-bold block">Pages</span>
+                                                <span class="text-sm font-mono font-semibold text-white">@bookPc.Pages</span>
+                                            </div>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(bookPc.Publisher)) {
+                                            <div class="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/[0.07] max-w-[200px]">
+                                                <span class="text-[10px] uppercase tracking-wider text-slate-500 font-bold block">Publisher</span>
+                                                <span class="text-sm font-semibold text-white truncate block" title="@bookPc.Publisher">@bookPc.Publisher</span>
+                                            </div>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(bookPc.Isbn)) {
+                                            <div class="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/[0.07]">
+                                                <span class="text-[10px] uppercase tracking-wider text-slate-500 font-bold block">ISBN</span>
+                                                <span class="text-sm font-mono font-semibold text-white">@bookPc.Isbn</span>
+                                            </div>
+                                        }
                                     }
 
                                     @if (!string.IsNullOrWhiteSpace(GetCurrentSize())) {
@@ -164,19 +227,6 @@
                                                 <i class="fa-solid fa-layer-group text-cyan-400"></i>
                                                 Available Versions (@Variants.Count)
                                             </h4>
-                                            <div>
-                                                @if (_isLoadingVariant) {
-                                                    <span class="text-xs text-cyan-400 animate-pulse flex items-center gap-1.5 font-medium">
-                                                        <div class="w-3 h-3 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
-                                                        Loading links...
-                                                    </span>
-                                                } else if (CurrentMedia?.Links.Count > 0) {
-                                                    <span class="text-emerald-400 flex items-center gap-1.5 font-medium text-xs">
-                                                        <i class="fa-solid fa-circle-check"></i>
-                                                        @CurrentMedia.Links.Count @(CurrentMedia.Links.Count == 1 ? "link ready" : "links ready")
-                                                    </span>
-                                                }
-                                            </div>
                                         </div>
 
                                         <!-- Pills for each variant -->
@@ -291,34 +341,39 @@
 
                             <!-- Download Action -->
                             <div class="mt-auto pt-5 border-t border-white/[0.07] flex flex-col items-center">
-                                @if (Variants.Count <= 1 && CurrentMedia is not SeriesMedia) {
-                                    <div class="mb-2.5">
-                                        @if (_isLoadingVariant) {
-                                            <span class="text-xs text-cyan-400 animate-pulse flex items-center gap-1.5 font-medium">
-                                                <div class="w-3 h-3 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
-                                                Loading links...
-                                            </span>
-                                        } else if (CurrentMedia?.Links.Count > 0) {
-                                            <span class="text-emerald-400 flex items-center gap-1.5 font-medium text-xs">
-                                                <i class="fa-solid fa-circle-check"></i>
-                                                @CurrentMedia.Links.Count @(CurrentMedia.Links.Count == 1 ? "link ready" : "links ready")
-                                            </span>
-                                        }
-                                    </div>
-                                }
-
                                 @if (CurrentMedia is SeriesMedia seriesMedia && seriesMedia.Seasons.Count > 0) {
                                     var currentSeason = seriesMedia.Seasons.FirstOrDefault(s => s.Number == GetActiveSeasonNumber(seriesMedia)) ?? seriesMedia.Seasons[0];
+                                    bool isSeasonDownloadDisabled = _isInitialLoading || _isLoadingVariant || _isLoadingSeason || currentSeason.Episodes.Count == 0;
                                     <button @onclick="() => DownloadSeason(currentSeason)"
-                                            class="ms-btn-primary text-white font-bold py-3 px-8 rounded-2xl flex items-center gap-2.5 group text-sm md:text-base">
-                                        <i class="fa-solid fa-cloud-arrow-down group-hover:animate-bounce"></i>
-                                        <span>Download Season @(currentSeason.Number) (@(currentSeason.Episodes.Count) eps)</span>
+                                            disabled="@isSeasonDownloadDisabled"
+                                            class="ms-btn-primary text-white font-bold py-3 px-8 rounded-2xl flex items-center gap-2.5 group text-sm md:text-base disabled:opacity-45 disabled:pointer-events-none">
+                                        @if (_isLoadingSeason || _isLoadingVariant || _isInitialLoading) {
+                                            <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                            <span>Loading...</span>
+                                        } else {
+                                            <i class="fa-solid fa-cloud-arrow-down group-hover:animate-bounce"></i>
+                                            <span>Download Season @(currentSeason.Number) (@(currentSeason.Episodes.Count) eps)</span>
+                                        }
                                     </button>
                                 } else {
+                                    bool isDownloadLoading = _isInitialLoading || _isLoadingVariant;
+                                    int linkCount = CurrentMedia?.Links.Count ?? 0;
                                     <button @onclick="HandleDownload"
-                                            class="ms-btn-primary text-white font-bold py-3 px-10 rounded-2xl flex items-center gap-2.5 group text-sm md:text-base">
-                                        <i class="fa-solid fa-cloud-arrow-down group-hover:animate-bounce"></i>
-                                        <span>Download</span>
+                                            disabled="@(isDownloadLoading || linkCount == 0)"
+                                            class="ms-btn-primary text-white font-bold py-3 px-10 rounded-2xl flex items-center gap-2.5 group text-sm md:text-base disabled:opacity-45 disabled:pointer-events-none">
+                                        @if (isDownloadLoading) {
+                                            <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                            <span>Loading links...</span>
+                                        } else if (linkCount == 0) {
+                                            <i class="fa-solid fa-link-slash"></i>
+                                            <span>No links available</span>
+                                        } else {
+                                            <i class="fa-solid fa-cloud-arrow-down group-hover:animate-bounce"></i>
+                                            <span>Download</span>
+                                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-white/15 text-white/95">
+                                                @linkCount @(linkCount == 1 ? "link" : "links")
+                                            </span>
+                                        }
                                     </button>
                                 }
                             </div>
@@ -673,6 +728,11 @@
     }
 
     private static string GetVariantQualityLabel(MediaBase? variant) {
+        if (variant is BookMedia b) {
+            if (b.Format != BookFormat.Unknown) return b.Format.ToString();
+            if (!string.IsNullOrWhiteSpace(b.RawFormat)) return b.RawFormat.ToUpperInvariant();
+            return "Book";
+        }
         if (variant is VideoMedia v) {
             string qualityStr = (v.Quality != VideoQualityLevel.Unknown && v.Quality != VideoQualityLevel.SD)
                 ? v.Quality.ToString()
@@ -688,6 +748,14 @@
     }
 
     private static string GetVariantLanguageLabel(MediaBase? variant) {
+        if (variant is BookMedia b) {
+            if (!string.IsNullOrWhiteSpace(b.Language) && !string.IsNullOrWhiteSpace(b.Size)) {
+                return $"{b.Language} · {b.Size}";
+            }
+            if (!string.IsNullOrWhiteSpace(b.Language)) return b.Language;
+            if (!string.IsNullOrWhiteSpace(b.Size)) return b.Size;
+            return "Standard";
+        }
         if (variant is VideoMedia v) {
             if (v.IsMulti) {
                 var bestLang = v.AudioLanguages.FirstOrDefault(l => l == AudioLanguage.VFF || l == AudioLanguage.VF || l == AudioLanguage.VQF);
@@ -708,4 +776,14 @@
 
     private static bool IsSameVariant(MediaBase? a, MediaBase? b) =>
         MediaAggregationService.IsSameVariant(a, b);
+
+    private static string GetPlaceholderIcon(MediaType type) => type switch {
+        MediaType.Movie or MediaType.Video => "fa-film",
+        MediaType.Series or MediaType.Episode => "fa-tv",
+        MediaType.Anime => "fa-dragon",
+        MediaType.Book => "fa-book",
+        MediaType.Music => "fa-music",
+        MediaType.Software => "fa-microchip",
+        _ => "fa-layer-group"
+    };
 }

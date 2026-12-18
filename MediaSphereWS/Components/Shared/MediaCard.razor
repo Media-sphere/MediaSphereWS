@@ -12,7 +12,7 @@
                  loading="lazy" />
         } else {
             <div class="w-full h-full bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center text-slate-600">
-                <i class="fa-solid fa-film text-3xl"></i>
+                <i class="fa-solid @GetPlaceholderIcon(Media.Type) text-3xl"></i>
             </div>
         }
 
@@ -43,13 +43,22 @@
                     </span>
                 }
             </div>
+        } else if (Media is BookMedia book && (book.Format != BookFormat.Unknown || !string.IsNullOrWhiteSpace(book.RawFormat))) {
+            <div class="absolute bottom-2 right-2 flex flex-wrap gap-1 justify-end">
+                <span class="bg-emerald-500/85 backdrop-blur-sm text-slate-950 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md shadow">
+                    @(book.Format != BookFormat.Unknown ? book.Format.ToString() : book.RawFormat!.ToUpperInvariant())
+                </span>
+            </div>
         }
     </div>
 
     <div class="p-3 flex flex-col flex-grow bg-slate-900/95">
-        <h4 class="font-semibold text-slate-100 group-hover:text-cyan-200 transition-colors text-[13px] leading-snug line-clamp-2 mb-2" title="@Media.Title">
+        <h4 class="font-semibold text-slate-100 group-hover:text-cyan-200 transition-colors text-[13px] leading-snug line-clamp-2 mb-1" title="@Media.Title">
             @Media.Title
         </h4>
+        @if (Media is BookMedia bookMeta && !string.IsNullOrWhiteSpace(bookMeta.Author)) {
+            <p class="text-[11px] text-slate-400/90 truncate mb-2" title="@bookMeta.Author">@bookMeta.Author</p>
+        }
         <div class="mt-auto flex justify-between items-center text-[11px] text-slate-400 gap-2">
             <span class="font-mono">@(Media.Year > 0 ? Media.Year : "")</span>
             <span class="text-[10px] font-medium px-2 py-0.5 bg-white/[0.06] border border-white/[0.07] rounded-md text-slate-300 truncate max-w-[65%]">
@@ -62,4 +71,14 @@
 @code {
     [Parameter] public required MediaBase Media { get; set; }
     [Parameter] public EventCallback<MediaBase> OnClick { get; set; }
+
+    private static string GetPlaceholderIcon(MediaType type) => type switch {
+        MediaType.Movie or MediaType.Video => "fa-film",
+        MediaType.Series or MediaType.Episode => "fa-tv",
+        MediaType.Anime => "fa-dragon",
+        MediaType.Book => "fa-book",
+        MediaType.Music => "fa-music",
+        MediaType.Software => "fa-microchip",
+        _ => "fa-layer-group"
+    };
 }
