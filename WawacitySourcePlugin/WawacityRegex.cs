@@ -11,4 +11,10 @@ internal static partial class WawacityRegex {
 
    [GeneratedRegex(@"^partie(\s*\d+|\b)", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    public static partial Regex PartLink();
+
+   [GeneratedRegex(@"\s*\[[^\]]+\]\s*$", RegexOptions.Compiled)]
+   public static partial Regex EbookCategorySuffix();
+
+   [GeneratedRegex(@"\s*\((\d{4})\)\s*$", RegexOptions.Compiled)]
+   public static partial Regex TrailingYear();
 }
