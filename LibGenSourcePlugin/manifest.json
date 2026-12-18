@@ -1,0 +1,9 @@
+{
+  "id": "LibGenSourcePlugin",
+  "name": "LibGen",
+  "description": "LibGen a shadow library and file-sharing platform that provides free access to millions of academic papers, scientific articles, textbooks, general-interest books, comics, and magazines.",
+  "type": "Sources",
+  "version": "1.0.0",
+  "minServerVersion": "1.7.0",
+  "deprecated": false
+}
