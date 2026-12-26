@@ -1,0 +1,9 @@
+{
+  "id": "Torrent9SourcePlugin",
+  "name": "Torrent9",
+  "description": "General torrent source (movies, series, books, music, software). Mirror of Warez-Torrent and Cpasbien.",
+  "type": "Sources",
+  "version": "1.0.0",
+  "minServerVersion": "1.7.0",
+  "deprecated": false
+}

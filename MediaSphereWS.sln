@@ -29,6 +29,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LibGenSourcePlugin", "Plugi
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LibGenSourcePlugin.Tests", "Plugins\Sources\LibGenSourcePluginTests\LibGenSourcePlugin.Tests.csproj", "{B4D8E2F1-9C3A-4F6B-8D12-5A7E9C0B3F41}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Torrent9SourcePlugin", "Plugins\Sources\Torrent9SourcePlugin\Torrent9SourcePlugin.csproj", "{E7B3A92C-4F1D-4D88-9E2A-6C5F1B8D4E10}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Torrent9SourcePlugin.Tests", "Plugins\Sources\Torrent9SourcePluginTests\Torrent9SourcePlugin.Tests.csproj", "{9F2C6D41-8A3E-4B7C-A512-1D4E9F6B2C38}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -73,6 +77,14 @@ Global
 		{B4D8E2F1-9C3A-4F6B-8D12-5A7E9C0B3F41}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B4D8E2F1-9C3A-4F6B-8D12-5A7E9C0B3F41}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B4D8E2F1-9C3A-4F6B-8D12-5A7E9C0B3F41}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E7B3A92C-4F1D-4D88-9E2A-6C5F1B8D4E10}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E7B3A92C-4F1D-4D88-9E2A-6C5F1B8D4E10}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E7B3A92C-4F1D-4D88-9E2A-6C5F1B8D4E10}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E7B3A92C-4F1D-4D88-9E2A-6C5F1B8D4E10}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9F2C6D41-8A3E-4B7C-A512-1D4E9F6B2C38}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9F2C6D41-8A3E-4B7C-A512-1D4E9F6B2C38}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9F2C6D41-8A3E-4B7C-A512-1D4E9F6B2C38}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9F2C6D41-8A3E-4B7C-A512-1D4E9F6B2C38}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -87,6 +99,8 @@ Global
 		{4A014CBC-85FE-1C93-33F4-F4CA0F331493} = {C09DF90C-6B73-4EF4-99B8-C248CAB108EE}
 		{20F9D330-0F50-433E-9092-04BCB0BA31B6} = {C09DF90C-6B73-4EF4-99B8-C248CAB108EE}
 		{B4D8E2F1-9C3A-4F6B-8D12-5A7E9C0B3F41} = {C09DF90C-6B73-4EF4-99B8-C248CAB108EE}
+		{E7B3A92C-4F1D-4D88-9E2A-6C5F1B8D4E10} = {C09DF90C-6B73-4EF4-99B8-C248CAB108EE}
+		{9F2C6D41-8A3E-4B7C-A512-1D4E9F6B2C38} = {C09DF90C-6B73-4EF4-99B8-C248CAB108EE}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {95E75C2F-7D0A-463E-976A-5DACFFBC0EFB}
