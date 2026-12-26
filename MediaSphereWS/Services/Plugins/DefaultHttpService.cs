@@ -36,7 +36,9 @@ public sealed class DefaultHttpService : IHttpService, IDisposable {
 internal sealed class UserAgentMessageHandler(ISettingsService settingsService, HttpMessageHandler innerHandler) : DelegatingHandler(innerHandler) {
    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) {
       request.Headers.UserAgent.Clear();
-      request.Headers.UserAgent.ParseAdd(settingsService.Settings.UserAgent);
+      if (!string.IsNullOrWhiteSpace(settingsService.Settings.UserAgent)) {
+         request.Headers.UserAgent.ParseAdd(settingsService.Settings.UserAgent);
+      }
       return await base.SendAsync(request, cancellationToken);
    }
 }

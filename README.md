@@ -50,7 +50,7 @@ Everything lives in **one single lightweight Alpine .NET 11 container** with a l
   - Concurrent downloads support
   - Automatic retry on transient network drops
 - **Download tracking**: follow active and finished downloads in real time, with the ability to cancel and automatically remove partial files.
-- **Organized destination folders**: downloads are saved directly into media-type subfolders (`Movie/`, `Series/`, `Anime/`, `Book/`).
+- **Organized destination folders**: downloads are saved directly into configurable media-type folders (`Movies/`, `Series/`, `Anime/`, `Books/`, etc.), supporting relative and absolute paths with live writability checks.
 - **In-UI plugin management & configuration**: install, update, uninstall, restart, and configure probes directly from the web UI.
 - **Responsive web interface** *(WIP, currently Blazor)*: works seamlessly on desktop and mobile.
 
@@ -87,7 +87,6 @@ MediaSphere lets you subscribe to **Observatories**, which are remote plugin rep
 - **Automatic file sorting & renaming** after download
 - **Series subscriptions** to automatically grab newly released episodes
 - **Aggregation service refactoring** & improved matching rules *(WIP)*
-- **Configurable data/media paths** when running outside Docker (Docker remains the recommended setup)
 - **Web client evolution** *(WIP)*
 - **Sample / template plugin project** for developers
 
@@ -108,19 +107,19 @@ services:
       - 6780:8080
     volumes:
       - ./Data:/app/Data
-      - /path/to/Movies:/app/Data/Medias/Movie:rw
+      - /path/to/Movies:/app/Data/Medias/Movies:rw
       - /path/to/Series:/app/Data/Medias/Series:rw
       - /path/to/Anime:/app/Data/Medias/Anime:rw
-      - /path/to/Books:/app/Data/Medias/Book:rw
+      - /path/to/Books:/app/Data/Medias/Books:rw
     restart: unless-stopped
     dns:
       - 1.1.1.1
 ```
 
 > **Notes:**
-> - You can mount only `./Data:/app/Data`, or bind the media subfolders (`Movie`, `Series`, `Anime`, `Book`) separately directly to your existing library paths / NAS shares.
+> - You can mount only `./Data:/app/Data`, or bind the media subfolders (`Movies`, `Series`, `Anime`, `Books`) separately directly to your existing library paths / NAS shares.
 > - `dns: 1.1.1.1` (Cloudflare) is optional, but handy if certain domains are blocked by your ISP's DNS.
-> - Customizable paths for non-Docker deployments are planned later, though Docker is strongly recommended.
+> - Media paths can be customized directly in **Settings -> Media Paths** (useful for single-mount Docker setups or LXC deployments).
 
 Start the container:
 
@@ -135,6 +134,7 @@ Then open `http://localhost:6780`, navigate to **Observatory**, deploy the probe
 ## 📚 Documentation
 
 - **[Architecture Overview](docs/architecture.md)**: `MediaSphereCore`, `MediaSphereWS`, `Data/` layout, and `observatory_sync.py`.
+- **[LXC Deployment Guide](docs/lxc.md)**: native Linux / Proxmox LXC deployment using systemd and custom media paths.
 - **[Creating a Plugin](docs/plugins.md)**: interfaces, injectable host services, `manifest.json`, link types, and testing fixtures.
 
 ---

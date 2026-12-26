@@ -34,7 +34,7 @@ Data/
 ├── config.json    # Main MediaSphere settings (auto-updated from the UI, also editable directly)
 ├── Plugins/       # Installed plugin binaries (.dll files, grouped by Sources/ & Debriders/)
 ├── Configs/       # Plugin configuration files (kept separate so reinstalling preserves your config)
-├── Medias/        # Downloaded files grouped by type (Movie/, Series/, Anime/, Book/)
+├── Medias/        # Downloaded files grouped by type (Movies/, Series/, Anime/, Books/)
 └── Keys/          # Data protection keys
 ```
 

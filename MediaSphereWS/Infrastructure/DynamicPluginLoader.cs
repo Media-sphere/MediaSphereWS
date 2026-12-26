@@ -4,6 +4,7 @@ using McMaster.NETCore.Plugins;
 using MediaSphereCore.Plugins;
 using MediaSphereCore.Plugins.Debriders;
 using MediaSphereCore.Plugins.Sources;
+using MediaSphereWS.Infrastructure.Storage;
 
 namespace MediaSphereWS.Infrastructure;
 

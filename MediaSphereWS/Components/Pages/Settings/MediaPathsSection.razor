@@ -1,0 +1,133 @@
+@using MediaSphereCore.Enums
+@using MediaSphereWS.Infrastructure.Storage
+@using MediaSphereWS.Interfaces.Services
+@using MediaSphereWS.Models
+@inject ISettingsService SettingsService
+
+<!-- Media Paths Settings -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1 mb-4">
+    <div>
+        <h2 class="text-lg font-bold text-white flex items-center gap-3">
+            <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-emerald-400 to-cyan-500"></span>
+            Media Paths
+        </h2>
+        <p class="text-xs text-slate-400 mt-1 pl-4">
+            Configure where downloaded files are stored for each media type. Supports relative paths (resolved from the application directory) or absolute paths (ideal for LXC / NAS mounts).
+        </p>
+    </div>
+</div>
+
+<div class="ms-glass rounded-2xl shadow-xl mb-8 overflow-hidden">
+    <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            @foreach (var entry in GetPathEntries()) {
+                _checkResults.TryGetValue(entry.Type, out MediaPathCheckResult? result);
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-xs font-semibold text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid @entry.Icon @entry.IconColor text-[11px]"></i>
+                        @entry.Label
+                    </label>
+                    <input type="text"
+                           @bind="entry.Value"
+                           @bind:after="() => TestPath(entry.Type)"
+                           placeholder="@entry.Placeholder"
+                           class="bg-slate-950/75 border @GetInputBorderClass(result?.Status) rounded-xl px-4 py-2.5 text-white font-mono text-xs placeholder:text-slate-600 focus:outline-none transition-colors" />
+                    @if (result is not null) {
+                        <div class="flex items-start gap-1.5 px-1 text-[11px] leading-snug @GetStatusClass(result.Status)"
+                             title="@result.ResolvedPath">
+                            <i class="fa-solid @GetStatusIcon(result.Status) mt-0.5 shrink-0"></i>
+                            <span class="break-words">@result.Message</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private readonly Dictionary<MediaType, MediaPathCheckResult> _checkResults = [];
+
+    protected override void OnInitialized() {
+        TestAllPaths();
+    }
+
+    private sealed class PathEntry(
+        MediaType type,
+        string label,
+        string icon,
+        string iconColor,
+        string placeholder,
+        Func<string> getter,
+        Action<string> setter) {
+        public MediaType Type { get; } = type;
+        public string Label { get; } = label;
+        public string Icon { get; } = icon;
+        public string IconColor { get; } = iconColor;
+        public string Placeholder { get; } = placeholder;
+
+        public string Value {
+            get => getter();
+            set => setter(value);
+        }
+    }
+
+    private PathEntry[] GetPathEntries() {
+        MediaPathsSettings paths = SettingsService.Settings.MediaPaths;
+        return [
+            new(MediaType.Movie, "Movies", "fa-film", "text-cyan-400", "./Data/Medias/Movies", () => paths.Movies, v => paths.Movies = v),
+            new(MediaType.Series, "Series", "fa-tv", "text-cyan-400", "./Data/Medias/Series", () => paths.Series, v => paths.Series = v),
+            new(MediaType.Anime, "Anime", "fa-dragon", "text-fuchsia-400", "./Data/Medias/Anime", () => paths.Anime, v => paths.Anime = v),
+            new(MediaType.Book, "Books", "fa-book", "text-emerald-400", "./Data/Medias/Books", () => paths.Books, v => paths.Books = v),
+            new(MediaType.Music, "Music", "fa-music", "text-amber-400", "./Data/Medias/Music", () => paths.Music, v => paths.Music = v),
+            new(MediaType.Software, "Software", "fa-microchip", "text-blue-400", "./Data/Medias/Software", () => paths.Software, v => paths.Software = v),
+            new(MediaType.Video, "Videos", "fa-video", "text-slate-400", "./Data/Medias/Videos", () => paths.Videos, v => paths.Videos = v)
+        ];
+    }
+
+    private void TestAllPaths() {
+        _checkResults.Clear();
+        foreach (var entry in GetPathEntries()) {
+            TestPath(entry.Type);
+        }
+    }
+
+    private void TestPath(MediaType type) {
+        MediaPathsSettings paths = SettingsService.Settings.MediaPaths;
+        try {
+            string resolvedPath = paths.GetPath(type);
+            _checkResults[type] = MediaPathValidator.Check(resolvedPath);
+        } catch (InvalidOperationException ex) {
+            _checkResults[type] = new MediaPathCheckResult(
+                MediaPathStatus.Error,
+                string.Empty,
+                ex.Message);
+        } catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) {
+            _checkResults[type] = new MediaPathCheckResult(
+                MediaPathStatus.Error,
+                string.Empty,
+                $"Invalid path: {ex.Message}");
+        }
+    }
+
+    private static string GetInputBorderClass(MediaPathStatus? status) => status switch {
+        MediaPathStatus.Ok => "border-emerald-500/45 focus:border-emerald-400/70",
+        MediaPathStatus.WillCreate => "border-amber-500/45 focus:border-amber-400/70",
+        MediaPathStatus.Error => "border-red-500/55 focus:border-red-400/80",
+        _ => "border-white/10 focus:border-cyan-400/60"
+    };
+
+    private static string GetStatusClass(MediaPathStatus status) => status switch {
+        MediaPathStatus.Ok => "text-emerald-400",
+        MediaPathStatus.WillCreate => "text-amber-400",
+        MediaPathStatus.Error => "text-red-400",
+        _ => "text-slate-400"
+    };
+
+    private static string GetStatusIcon(MediaPathStatus status) => status switch {
+        MediaPathStatus.Ok => "fa-circle-check",
+        MediaPathStatus.WillCreate => "fa-triangle-exclamation",
+        MediaPathStatus.Error => "fa-circle-xmark",
+        _ => "fa-circle-info"
+    };
+}

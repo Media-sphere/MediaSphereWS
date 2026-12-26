@@ -50,7 +50,7 @@ Tout tient dans **une seule image Alpine .NET 11 légère** à faible empreinte 
   - Support des **téléchargements simultanés**
   - Reprise automatique sur coupure réseau transitoire
 - **Suivi des téléchargements** : progression en temps réel avec possibilité d'annuler en supprimant le fichier partiel.
-- **Dossiers de téléchargement organisés** : classement direct par type de média (`Movie/`, `Series/`, `Anime/`, `Book/`).
+- **Dossiers de téléchargement organisés** : classement direct par type de média (`Movies/`, `Series/`, `Anime/`, `Books/`, etc.) avec chemins configurables (relatifs ou absolus) et vérification automatique des droits d'écriture.
 - **Installation, mises à jour et config des plugins dans l'interface web** : gestion des sondes directement depuis l'interface web.
 - **Interface web responsive** *(WIP, actuellement Blazor)* : utilisable sur ordinateur comme sur téléphone.
 
@@ -87,7 +87,6 @@ MediaSphere permet d'ajouter des **Observatoires**, dépôts distants de sondes/
 - **Tri / renommage automatique** des fichiers téléchargés
 - **Abonnements aux séries** pour récupérer automatiquement les nouveaux épisodes
 - **Refacto du service d'agrégation** & amélioration des règles de fusion *(WIP)*
-- **Chemins personnalisables** hors Docker (Docker reste fortement recommandé)
 - **Évolution du client web** *(WIP)*
 - **Projet de plugin d'exemple / template** pour les développeurs
 
@@ -108,19 +107,19 @@ services:
       - 6780:8080
     volumes:
       - ./Data:/app/Data
-      - /path/to/Movies:/app/Data/Medias/Movie:rw
+      - /path/to/Movies:/app/Data/Medias/Movies:rw
       - /path/to/Series:/app/Data/Medias/Series:rw
       - /path/to/Anime:/app/Data/Medias/Anime:rw
-      - /path/to/Books:/app/Data/Medias/Book:rw
+      - /path/to/Books:/app/Data/Medias/Books:rw
     restart: unless-stopped
     dns:
       - 1.1.1.1
 ```
 
 > **À noter :**
-> - Vous pouvez simplement bind `./Data:/app/Data`, mais il est pratique de bind séparément les sous-dossiers de médias (`Movie`, `Series`, `Anime`, `Book`) directement vers votre NAS ou médiathèque.
+> - Vous pouvez simplement bind `./Data:/app/Data`, mais il est pratique de bind séparément les sous-dossiers de médias (`Movies`, `Series`, `Anime`, `Books`) directement vers votre NAS ou médiathèque.
 > - `dns: 1.1.1.1` (Cloudflare) n'est pas obligatoire, mais utile si certains domaines sont bloqués par le DNS de votre FAI.
-> - Les chemins seront configurables plus tard si vous exécutez le serveur hors Docker (Docker reste néanmoins recommandé).
+> - Les chemins des médias sont configurables directement dans **Settings -> Media Paths** (pratique pour un montage Docker unique ou un déploiement LXC).
 
 Lancez le conteneur :
 
@@ -135,6 +134,7 @@ Ouvrez `http://localhost:6780`, allez dans **Observatory**, déployez et configu
 ## 📚 Documentation
 
 - **[Architecture Overview](architecture.md)** *(EN)* : `MediaSphereCore`, `MediaSphereWS`, structure de `Data/` et `observatory_sync.py`.
+- **[LXC Deployment Guide](lxc.md)** *(EN)* : déploiement natif dans un conteneur LXC (Proxmox / systemd) avec chemins médias personnalisés.
 - **[Creating a Plugin](plugins.md)** *(EN)* : interfaces, services injectables, `manifest.json`, types de liens et fixtures de test.
 
 ---

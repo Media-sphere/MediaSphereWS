@@ -4,7 +4,6 @@ using MediaSphereCore.Enums;
 using MediaSphereCore.Links;
 using MediaSphereWS.Infrastructure.Messaging;
 using MediaSphereWS.Models;
-using MediaSphereWS.Infrastructure;
 using MediaSphereWS.Interfaces.Services;
 
 namespace MediaSphereWS.Services;
@@ -14,10 +13,12 @@ public class DownloadService(
     DebridingChannel debridingChannel,
     DownloadChannel downloadChannel,
     IDownloadTrackingService trackingService,
+    ISettingsService settingsService,
     ILogger<DownloadService> logger) : IDownloadService {
    private readonly DebridingChannel _debridingChannel = debridingChannel;
    private readonly DownloadChannel _downloadChannel = downloadChannel;
    private readonly IDownloadTrackingService _trackingService = trackingService;
+   private readonly ISettingsService _settingsService = settingsService;
    private readonly ILogger<DownloadService> _logger = logger;
 
    public async Task DownloadMediaAsync(MediaBase media) {
@@ -84,8 +85,8 @@ public class DownloadService(
       return Task.CompletedTask;
    }
 
-   private static string EnsureDownloadDirectory(MediaType type) {
-      string typeDir = Path.Combine(AppPaths.MediasDir, type.ToString());
+   private string EnsureDownloadDirectory(MediaType type) {
+      string typeDir = _settingsService.Settings.MediaPaths.GetPath(type);
 
       if (!Directory.Exists(typeDir)) {
          Directory.CreateDirectory(typeDir);

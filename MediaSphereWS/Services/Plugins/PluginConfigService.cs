@@ -1,7 +1,7 @@
 using System.Text.Json;
 using MediaSphereCore.Plugins;
 using MediaSphereCore.Services;
-using MediaSphereWS.Infrastructure;
+using MediaSphereWS.Infrastructure.Storage;
 
 namespace MediaSphereWS.Services.Plugins;
 

@@ -57,6 +57,29 @@ html, body {
     transform: scale(0.98);
 }
 
+/* Secondary cyan action button */
+.ms-btn-secondary {
+    background: rgba(6, 182, 212, 0.14);
+    border: 1px solid rgba(34, 211, 238, 0.25);
+    color: #67e8f9;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.ms-btn-secondary:hover:not(:disabled) {
+    background: rgba(6, 182, 212, 0.24);
+    border-color: rgba(34, 211, 238, 0.42);
+    color: #cffafe;
+}
+
+.ms-btn-secondary:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.ms-btn-secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 /* Animations */
 .animate-in {
     animation-fill-mode: both;

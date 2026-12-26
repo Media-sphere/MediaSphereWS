@@ -13,8 +13,10 @@
     <div class="p-6 space-y-4">
         <div class="flex items-center justify-between">
             <label class="text-sm font-semibold text-slate-200">Observatory URLs</label>
-            <button class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/25 text-xs font-bold text-cyan-300 transition-colors" @onclick="AddObservatoryUrl">
-                <i class="fa-solid fa-plus mr-1"></i> Add URL
+            <button type="button"
+                    class="ms-btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shrink-0"
+                    @onclick="AddObservatoryUrl">
+                <i class="fa-solid fa-plus"></i> Add URL
             </button>
         </div>
 

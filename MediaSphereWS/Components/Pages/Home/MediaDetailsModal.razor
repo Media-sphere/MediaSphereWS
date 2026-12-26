@@ -6,6 +6,7 @@
 @inject ISourcePluginService SourceService
 @inject IDownloadService DownloadService
 @inject IMediaPreferencesService PreferencesService
+@inject ILogger<MediaDetailsModal> Logger
 
 @if (Show) {
     <div class="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200" @onclick="Close">
@@ -488,7 +489,7 @@
                 await SourceService.GetSeasonDetailsAsync(activeSeries, season.Number);
                 DetailedMedia = activeSeries;
             } catch (Exception ex) {
-                Console.WriteLine($"Error loading season {season.Number}: {ex.Message}");
+                Logger.LogError(ex, "Error loading season {SeasonNumber}", season.Number);
             } finally {
                 _isLoadingSeason = false;
                 StateHasChanged();
@@ -528,7 +529,7 @@
                         DetailedMedia = s;
                         SyncVariantsFromDetailed(s);
                     } catch (Exception ex) {
-                        Console.WriteLine($"Error loading season {_selectedSeasonNumber} for variant: {ex.Message}");
+                        Logger.LogError(ex, "Error loading season {SeasonNumber} for variant", _selectedSeasonNumber);
                     } finally {
                         _isLoadingVariant = false;
                         StateHasChanged();
@@ -578,7 +579,7 @@
 
             SyncVariantsFromDetailed(DetailedMedia);
         } catch (Exception ex) {
-            Console.WriteLine($"Error loading details for {mediaToLoad.SourceId}: {ex.Message}");
+            Logger.LogError(ex, "Error loading details for {SourceId}", mediaToLoad.SourceId);
         } finally {
             _isLoadingVariant = false;
             StateHasChanged();
@@ -643,7 +644,7 @@
             }
             await DownloadService.DownloadMediaAsync(ep);
         } catch (Exception ex) {
-            Console.WriteLine($"Error starting episode download: {ex.Message}");
+            Logger.LogError(ex, "Error starting episode download for {Title}", ep.Title);
         }
     }
 
@@ -659,7 +660,7 @@
             }
             Close();
         } catch (Exception ex) {
-            Console.WriteLine($"Error starting season download: {ex.Message}");
+            Logger.LogError(ex, "Error starting season download for season {SeasonNumber}", season.Number);
         }
     }
 
@@ -671,7 +672,7 @@
             await DownloadService.DownloadMediaAsync(mediaToDownload);
             Close();
         } catch (Exception ex) {
-            Console.WriteLine($"Error starting download: {ex.Message}");
+            Logger.LogError(ex, "Error starting download for {Title}", mediaToDownload.Title);
         }
     }
 
