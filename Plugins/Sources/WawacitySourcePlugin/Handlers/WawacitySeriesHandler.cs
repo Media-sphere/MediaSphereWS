@@ -43,6 +43,7 @@ internal sealed class WawacitySeriesHandler(IVideoMediaInfoParserService mediaIn
       series.SourceName = sourceName;
       series.Quality = mediaInfo.Quality;
       series.ReleaseType = mediaInfo.ReleaseType;
+      series.Codec = mediaInfo.Codec;
       series.AudioLanguages = [.. mediaInfo.AudioLanguages];
       series.Subtitles = [.. mediaInfo.Subtitles];
 
@@ -113,6 +114,7 @@ internal sealed class WawacitySeriesHandler(IVideoMediaInfoParserService mediaIn
                   EpisodeNumber = epNum,
                   Quality = seriesMedia.Quality,
                   ReleaseType = seriesMedia.ReleaseType,
+                  Codec = seriesMedia.Codec,
                   AudioLanguages = [.. seriesMedia.AudioLanguages],
                   Subtitles = [.. seriesMedia.Subtitles]
                };

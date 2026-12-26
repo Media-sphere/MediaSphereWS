@@ -94,6 +94,13 @@ public static partial class MediaFileOrganizer {
 
       if (video.IsMulti) {
          tags.Add("MULTi");
+      } else {
+         AudioLanguage singleAudio = video.AudioLanguages.FirstOrDefault(a => a != AudioLanguage.Unknown);
+         if (singleAudio == AudioLanguage.VO && video.Subtitles.Contains(SubtitleLanguage.French)) {
+            tags.Add("VOSTFR");
+         } else if (singleAudio != AudioLanguage.Unknown) {
+            tags.Add(singleAudio.ToString());
+         }
       }
 
       return tags.Count > 0 ? $" [{string.Join(' ', tags)}]" : string.Empty;

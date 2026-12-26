@@ -59,6 +59,40 @@ public class MediaFileOrganizerTests {
    }
 
    [Fact]
+   public void ResolveFileName_SingleLanguageEpisode_ShouldIncludeLanguageOrVostfrTag() {
+      var vostfr = new EpisodeMedia {
+         Title = "Frieren",
+         ParentType = MediaType.Anime,
+         SeasonNumber = 1,
+         EpisodeNumber = 4,
+         Quality = VideoQualityLevel.FHD,
+         Codec = VideoCodec.H264,
+         AudioLanguages = [AudioLanguage.VO],
+         Subtitles = [SubtitleLanguage.French]
+      };
+      var vf = new EpisodeMedia {
+         Title = "Severance",
+         ParentType = MediaType.Series,
+         SeasonNumber = 1,
+         EpisodeNumber = 2,
+         Quality = VideoQualityLevel.HD,
+         ReleaseType = VideoReleaseType.Rip,
+         AudioLanguages = [AudioLanguage.VF]
+      };
+      var settings = new MediaOrganizationSettings {
+         RenameEpisodes = true,
+         IncludeQualityTags = true
+      };
+
+      Assert.Equal(
+         "Frieren - S01E04 [1080p H264 VOSTFR].mkv",
+         MediaFileOrganizer.ResolveFileName("Frieren.S01E04.VOSTFR.1080p.mkv", vostfr, settings));
+      Assert.Equal(
+         "Severance - S01E02 [720p Rip VF].mkv",
+         MediaFileOrganizer.ResolveFileName("Severance.S01E02.FRENCH.720p.mkv", vf, settings));
+   }
+
+   [Fact]
    public void ResolveFileName_EpisodeZero_ShouldRenameAsE00() {
       var episode = new EpisodeMedia {
          Title = "Severance",
