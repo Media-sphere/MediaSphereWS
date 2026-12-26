@@ -59,11 +59,6 @@ public class AllDebrid : PluginBase, IDebriderPlugin, IConfigurablePlugin<AllDeb
          return false;
       }
 
-      // Un lien direct brut (Raw) n'a pas besoin de débrideur
-      if (link.IsDirect && link.DirectType == DirectLinkType.Raw) {
-         return false;
-      }
-
       // Support de tout type de torrent
       if (link.IsTorrent) {
          return true;
@@ -114,6 +109,8 @@ public class AllDebrid : PluginBase, IDebriderPlugin, IConfigurablePlugin<AllDeb
             } else {
                _logger.LogWarning("Failed to debride mirror {Url} for {Title}. Trying next mirror.", link.Url, title);
             }
+         } catch (OperationCanceledException) when (ct.IsCancellationRequested) {
+            throw;
          } catch (Exception ex) {
             _logger.LogError(ex, "Error debriding mirror {Url} for {Title}", link.Url, title);
          }
@@ -139,9 +136,9 @@ public class AllDebrid : PluginBase, IDebriderPlugin, IConfigurablePlugin<AllDeb
       if (IsLinkProtected(link)) {
          _logger.LogInformation("Unlocking protected link: {Url}", link.Url);
          // ICI : On veut faire la politique de retry, uniquement sur le redirectorAsync car c'est le seul qui peux causer des soucis
-         List<string> redirectorResult = await _retryPolicy.ExecuteAsync(async () => {
+         List<string> redirectorResult = await _retryPolicy.ExecuteAsync(async _ => {
             return await _client.Links.RedirectorAsync(link.Url);
-         });
+         }, ct);
 
          if (redirectorResult.Count > 1) {
             // ça veut dire que c'est un dossier, redirector est utilisé aussi pour les liens qui sont des dossiers de fichier
