@@ -4,9 +4,9 @@
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <AssemblyTitle>Wawacity</AssemblyTitle>
-    <Version>1.4.0</Version>
-    <Description>General source for various content via direct download using Wawacity.</Description>
+    <AssemblyTitle>Nyaa.si</AssemblyTitle>
+    <Version>1.2.1</Version>
+    <Description>Torrent source specialized in anime and Japanese media (Nyaa.si).</Description>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 
@@ -15,18 +15,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MediaSphereCore\MediaSphereCore.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <InternalsVisibleTo Include="WawacitySourcePlugin.Tests" />
+    <ProjectReference Include="..\..\..\MediaSphereCore\MediaSphereCore.csproj" />
   </ItemGroup>
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
     <ItemGroup>
       <PluginFiles Include="$(OutputPath)*.dll;$(OutputPath)*.deps.json" Exclude="$(OutputPath)MediaSphereCore.dll" />
     </ItemGroup>
-    <Copy SourceFiles="@(PluginFiles)" DestinationFolder="..\MediaSphereWS\bin\$(Configuration)\$(TargetFramework)\Data\Plugins\Sources\$(MSBuildProjectName)" />
+    <Copy SourceFiles="@(PluginFiles)" DestinationFolder="..\..\..\MediaSphereWS\bin\$(Configuration)\$(TargetFramework)\Data\Plugins\Sources\$(MSBuildProjectName)" />
   </Target>
 
 </Project>

@@ -17,14 +17,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MediaSphereCore\MediaSphereCore.csproj" />
+    <ProjectReference Include="..\..\..\MediaSphereCore\MediaSphereCore.csproj" />
   </ItemGroup>
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
     <ItemGroup>
       <PluginFiles Include="$(OutputPath)*.dll;$(OutputPath)*.deps.json" Exclude="$(OutputPath)MediaSphereCore.dll" />
     </ItemGroup>
-    <Copy SourceFiles="@(PluginFiles)" DestinationFolder="..\MediaSphereWS\bin\$(Configuration)\$(TargetFramework)\Data\Plugins\Debriders\$(MSBuildProjectName)" />
+    <Copy SourceFiles="@(PluginFiles)" DestinationFolder="..\..\..\MediaSphereWS\bin\$(Configuration)\$(TargetFramework)\Data\Plugins\Debriders\$(MSBuildProjectName)" />
   </Target>
 
 </Project>

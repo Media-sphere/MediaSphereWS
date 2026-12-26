@@ -7,27 +7,27 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaSphereWS", "MediaSpher
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaSphereCore", "MediaSphereCore\MediaSphereCore.csproj", "{61ADAC1C-BE52-40F1-9F70-5C4271CEEA5E}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "MediaSpherePlugins", "MediaSpherePlugins", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Plugins", "Plugins", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Sources", "Sources", "{C09DF90C-6B73-4EF4-99B8-C248CAB108EE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NyaaSourcePlugin", "NyaaSourcePlugin\NyaaSourcePlugin.csproj", "{EC3BCCB0-CCD0-4FD6-A127-D5DDF07A20AB}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NyaaSourcePlugin", "Plugins\Sources\NyaaSourcePlugin\NyaaSourcePlugin.csproj", "{EC3BCCB0-CCD0-4FD6-A127-D5DDF07A20AB}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Debriders", "Debriders", "{A54C4BD8-F1DC-4677-8690-5CE2D5C2377F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AllDebridPlugin", "AllDebridPlugin\AllDebridPlugin.csproj", "{253941AC-34AD-40F7-9FA4-C4986B40F006}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AllDebridPlugin", "Plugins\Debriders\AllDebridPlugin\AllDebridPlugin.csproj", "{253941AC-34AD-40F7-9FA4-C4986B40F006}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WawacitySourcePlugin", "WawacitySourcePlugin\WawacitySourcePlugin.csproj", "{97E5863B-3AA6-4A2B-ADAF-514679D34BD5}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WawacitySourcePlugin", "Plugins\Sources\WawacitySourcePlugin\WawacitySourcePlugin.csproj", "{97E5863B-3AA6-4A2B-ADAF-514679D34BD5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WawacitySourcePlugin.Tests", "WawacitySourcePluginTests\WawacitySourcePlugin.Tests.csproj", "{C3E9A1D4-5B7F-4E2A-9D81-3F6C2A8E5B14}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WawacitySourcePlugin.Tests", "Plugins\Sources\WawacitySourcePluginTests\WawacitySourcePlugin.Tests.csproj", "{C3E9A1D4-5B7F-4E2A-9D81-3F6C2A8E5B14}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MediaSphereWS.Tests", "MediaSphereWSTests\MediaSphereWS.Tests.csproj", "{9A7C6C6E-72CC-471B-9B8C-341ED6C9D170}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WarezSourcePlugin", "WarezSourcePlugin\WarezSourcePlugin.csproj", "{4A014CBC-85FE-1C93-33F4-F4CA0F331493}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WarezSourcePlugin", "Plugins\Sources\WarezSourcePlugin\WarezSourcePlugin.csproj", "{4A014CBC-85FE-1C93-33F4-F4CA0F331493}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LibGenSourcePlugin", "LibGenSourcePlugin\LibGenSourcePlugin.csproj", "{20F9D330-0F50-433E-9092-04BCB0BA31B6}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LibGenSourcePlugin", "Plugins\Sources\LibGenSourcePlugin\LibGenSourcePlugin.csproj", "{20F9D330-0F50-433E-9092-04BCB0BA31B6}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LibGenSourcePlugin.Tests", "LibGenSourcePluginTests\LibGenSourcePlugin.Tests.csproj", "{B4D8E2F1-9C3A-4F6B-8D12-5A7E9C0B3F41}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LibGenSourcePlugin.Tests", "Plugins\Sources\LibGenSourcePluginTests\LibGenSourcePlugin.Tests.csproj", "{B4D8E2F1-9C3A-4F6B-8D12-5A7E9C0B3F41}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
