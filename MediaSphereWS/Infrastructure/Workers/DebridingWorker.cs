@@ -26,7 +26,7 @@ public class DebridingWorker(
    protected override async Task ExecuteAsync(CancellationToken stoppingToken) {
       _logger.LogInformation("Debriding worker is starting.");
 
-      await foreach (DownloadRequest request in _debridingChannel.Reader.ReadAllAsync(stoppingToken).Select(item => item.Request).WithCancellation(stoppingToken)) {
+      await foreach (DebridRequest request in _debridingChannel.Reader.ReadAllAsync(stoppingToken).WithCancellation(stoppingToken)) {
          MediaBase? media = request.Media;
          if (media is null) {
             _logger.LogWarning("Debriding request with null media object.");
@@ -71,8 +71,8 @@ public class DebridingWorker(
             // Mettre en file d'attente chaque lien débridé
             foreach (MediaLink finalLink in debridedMedia.Links) {
                ct.ThrowIfCancellationRequested();
-               DownloadItem downloadItem = new DownloadItem(request.TrackingId, finalLink, request.TargetPath);
-               await _downloadChannel.Writer.WriteAsync(downloadItem, stoppingToken);
+               DownloadRequest downloadRequest = new DownloadRequest(request.TrackingId, finalLink, request.TargetPath, request.CustomFileName);
+               await _downloadChannel.Writer.WriteAsync(downloadRequest, stoppingToken);
                _logger.LogInformation("Successfully queued {Url} for download.", finalLink.Url);
             }
 

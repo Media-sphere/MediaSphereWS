@@ -106,7 +106,7 @@ public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParse
                   Subtitles = mediaInfo.Subtitles.ToList(),
                   ParentType = mediaType,
                   SeasonNumber = (mediaInfo.Season.HasValue && mediaInfo.Season.Value > 0) ? mediaInfo.Season.Value : 1,
-                  EpisodeNumber = mediaInfo.Episode ?? 0,
+                  EpisodeNumber = mediaInfo.Episode,
                   Size = sizeNode.InnerText.Trim(),
                   Links = [
                      MediaLink.CreateTorrent(magnetNode.GetAttributeValue("href", ""), TorrentLinkType.Magnet),

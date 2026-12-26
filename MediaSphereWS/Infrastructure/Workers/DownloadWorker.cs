@@ -69,7 +69,7 @@ public class DownloadWorker(
       }
    }
 
-   private async Task ProcessDownloadAsync(DownloadItem item, CancellationToken stoppingToken) {
+   private async Task ProcessDownloadAsync(DownloadRequest item, CancellationToken stoppingToken) {
       DownloadProgressInfo? progressInfo = _trackingService.GetDownload(item.Id);
       if (progressInfo is not null) {
          progressInfo.Status = DownloadStatus.Queued;
@@ -105,10 +105,15 @@ public class DownloadWorker(
             return;
          }
 
-         filePath = Path.Combine(item.TargetPath, fileName);
-
          // Snapshot settings so mid-download UI changes don't affect active transfers
          DownloaderSettings downloadSettings = FastCloner.FastCloner.DeepClone(_settingsService.Settings.Downloader)!;
+
+         string finalFileName = string.IsNullOrWhiteSpace(item.CustomFileName)
+            ? fileName
+            : $"{item.CustomFileName}{Path.GetExtension(fileName)}";
+         Directory.CreateDirectory(item.TargetPath);
+         filePath = Path.Combine(item.TargetPath, finalFileName);
+
          HttpClient downloaderHttpClient = _httpClientFactory.CreateClient("Downloader");
          using Downloader downloader = new(item.Link.Url, filePath, downloadSettings, downloaderHttpClient, _settingsService.Settings.UserAgent);
          DownloadEtaEstimator etaEstimator = new();

@@ -96,9 +96,7 @@ public sealed class SeriesAggregator(IMediaPreferencesService preferencesService
          var episodesBySeason = sigGroup.GroupBy(e => e.SeasonNumber);
          foreach (var seasonGroup in episodesBySeason.OrderBy(s => s.Key)) {
             var season = new SeasonInfo { Number = seasonGroup.Key };
-            var epDict = seasonGroup
-               .GroupBy(e => e.EpisodeNumber)
-               .ToDictionary(g => g.Key, g => g.First());
+            var epLookup = seasonGroup.ToLookup(e => e.EpisodeNumber);
 
             var seasonExpectedEps = allExpectedEpisodes
                .Where(x => x.SeasonNumber == seasonGroup.Key)
@@ -106,9 +104,8 @@ public sealed class SeriesAggregator(IMediaPreferencesService preferencesService
                .ToList();
 
             foreach (var epNum in seasonExpectedEps) {
-               EpisodeMedia? sourceEp = epDict.TryGetValue(epNum, out var ep)
-                  ? ep
-                  : _preferencesService
+               EpisodeMedia? sourceEp = epLookup[epNum].FirstOrDefault()
+                  ?? _preferencesService
                      .SortByPreferences(episodes.Where(e => e.SeasonNumber == seasonGroup.Key && e.EpisodeNumber == epNum))
                      .FirstOrDefault();
 

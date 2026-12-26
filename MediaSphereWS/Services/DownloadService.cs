@@ -3,6 +3,7 @@ using MediaSphereCore.Media.Video;
 using MediaSphereCore.Enums;
 using MediaSphereCore.Links;
 using MediaSphereWS.Infrastructure.Messaging;
+using MediaSphereWS.Infrastructure.Storage;
 using MediaSphereWS.Models;
 using MediaSphereWS.Interfaces.Services;
 
@@ -22,7 +23,10 @@ public class DownloadService(
    private readonly ILogger<DownloadService> _logger = logger;
 
    public async Task DownloadMediaAsync(MediaBase media) {
-      string targetPath = EnsureDownloadDirectory(media.Type);
+      string baseDir = EnsureDownloadDirectory(media.Type);
+      MediaOrganizationSettings orgSettings = _settingsService.Settings.Organization;
+      string targetPath = MediaFileOrganizer.ResolveDirectory(baseDir, media, orgSettings);
+      string? customFileName = MediaFileOrganizer.ResolveFileNameBase(media, orgSettings);
       Guid trackingId = Guid.NewGuid();
 
       // Initialiser le tracking avec un CTS dès le début
@@ -42,18 +46,14 @@ public class DownloadService(
       // Si le média dispose d'un lien direct prêt à télécharger (Raw), on bypass le débridage
       MediaLink? rawDirectLink = media.Links.FirstOrDefault(l => l.IsDirect && l.DirectType == DirectLinkType.Raw);
       if (rawDirectLink is not null) {
-         await _downloadChannel.Writer.WriteAsync(new DownloadItem(trackingId, rawDirectLink, targetPath));
+         await _downloadChannel.Writer.WriteAsync(new DownloadRequest(trackingId, rawDirectLink, targetPath, customFileName));
          _logger.LogInformation("Media {Title} added directly to download queue with ID {Id}", media.Title, trackingId);
          return;
       }
 
-      DownloadRequest request = new DownloadRequest {
-         Media = media,
-         TargetPath = targetPath,
-         TrackingId = trackingId
-      };
+      DebridRequest request = new(trackingId, media, targetPath, customFileName);
 
-      await _debridingChannel.Writer.WriteAsync(new DebridingItem(request));
+      await _debridingChannel.Writer.WriteAsync(request);
       _logger.LogInformation("Media {Title} added to debriding queue with ID {Id}", media.Title, trackingId);
    }
 

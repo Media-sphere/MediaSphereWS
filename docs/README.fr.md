@@ -50,7 +50,8 @@ Tout tient dans **une seule image Alpine .NET 11 légère** à faible empreinte 
   - Support des **téléchargements simultanés**
   - Reprise automatique sur coupure réseau transitoire
 - **Suivi des téléchargements** : progression en temps réel avec possibilité d'annuler en supprimant le fichier partiel.
-- **Dossiers de téléchargement organisés** : classement direct par type de média (`Movies/`, `Series/`, `Anime/`, `Books/`, etc.) avec chemins configurables (relatifs ou absolus) et vérification automatique des droits d'écriture.
+- **Dossiers de téléchargement organisés** : classement direct par type de média (`Movies/`, `Series/`, `Anime/`, `Books/`) avec chemins configurables (relatifs ou absolus) et vérification automatique des droits d'écriture.
+- **Organisation & renommage intelligents (compatible Jellyfin / Plex)** : création automatique des dossiers `Show/Season XX/` pour les séries et animés, et renommage optionnel propre des épisodes et des films.
 - **Installation, mises à jour et config des plugins dans l'interface web** : gestion des sondes directement depuis l'interface web.
 - **Interface web responsive** *(WIP, actuellement Blazor)* : utilisable sur ordinateur comme sur téléphone.
 
@@ -61,7 +62,7 @@ Tout tient dans **une seule image Alpine .NET 11 légère** à faible empreinte 
 Le gros point fort de MediaSphere est son système de plugins modulaire, qui permet d'ajouter rapidement le support d'un nouveau site.
 
 Les plugins (*probes*) sont divisés en **2 types aujourd'hui (et bientôt 3)** :
-1. **Sources** : récupèrent les nouveautés et permettent de chercher du contenu sur les sites (ex. `Wawacity`, `Nyaa.si`, `LibGen`).
+1. **Sources** : récupèrent les nouveautés et permettent de chercher du contenu sur les sites (ex. `Wawacity`, `Nyaa.si`, `LibGen`, `Torrent9`).
 2. **Débrideurs** : contournent les restrictions des hébergeurs, résolvent les liens protégés / redirecteurs et téléchargent rapidement torrents et liens classiques sans VPN (ex. `AllDebrid`).
 3. **Hosters** *(à venir)* : permettront d'utiliser directement un abonnement à un hébergeur de fichiers sans débrideur (ex. `1fichier`).
 
@@ -84,7 +85,7 @@ MediaSphere permet d'ajouter des **Observatoires**, dépôts distants de sondes/
 
 - **Plugins Hosters** (3ᵉ type de plugin pour utiliser directement un abonnement type `1fichier`)
 - **Nouveaux types de médias** : Musiques, Logiciels et Jeux
-- **Tri / renommage automatique** des fichiers téléchargés
+- **Mise à niveau automatique de qualité**
 - **Abonnements aux séries** pour récupérer automatiquement les nouveaux épisodes
 - **Refacto du service d'agrégation** & amélioration des règles de fusion *(WIP)*
 - **Évolution du client web** *(WIP)*

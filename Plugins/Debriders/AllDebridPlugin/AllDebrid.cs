@@ -78,17 +78,14 @@ public class AllDebrid : PluginBase, IDebriderPlugin, IConfigurablePlugin<AllDeb
          foreach (var season in series.Seasons) {
             foreach (var ep in season.Episodes) {
                if (ct.IsCancellationRequested) break;
-               ep.Links = await DebrideLinksAsync(ep.Links, $"{series.Title} S{season.Number:D2}E{ep.EpisodeNumber:D2}", ct);
+               ep.Links = await DebrideLinksAsync(ep.Links, series.Title, ct);
             }
          }
          return series;
       }
 
       // Logique de base pour les media uniques
-      string displayTitle = media is EpisodeMedia singleEp
-         ? $"{singleEp.Title} S{singleEp.SeasonNumber:D2}E{singleEp.EpisodeNumber:D2}"
-         : media.Title;
-      media.Links = await DebrideLinksAsync(media.Links, displayTitle, ct);
+      media.Links = await DebrideLinksAsync(media.Links, media.Title, ct);
       return media;
    }
 

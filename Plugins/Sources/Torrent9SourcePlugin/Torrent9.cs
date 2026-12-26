@@ -257,7 +257,7 @@ public class Torrent9(
          Subtitles = info.Subtitles?.ToList() ?? [],
          ParentType = MediaType.Series,
          SeasonNumber = info.Season is > 0 ? info.Season.Value : 1,
-         EpisodeNumber = info.Episode ?? 0,
+         EpisodeNumber = info.Episode,
          Size = size
       };
    }

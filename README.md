@@ -50,7 +50,8 @@ Everything lives in **one single lightweight Alpine .NET 11 container** with a l
   - Concurrent downloads support
   - Automatic retry on transient network drops
 - **Download tracking**: follow active and finished downloads in real time, with the ability to cancel and automatically remove partial files.
-- **Organized destination folders**: downloads are saved directly into configurable media-type folders (`Movies/`, `Series/`, `Anime/`, `Books/`, etc.), supporting relative and absolute paths with live writability checks.
+- **Organized destination folders**: downloads are saved directly into configurable media-type folders (`Movies/`, `Series/`, `Anime/`, `Books/`), supporting relative and absolute paths with live writability checks.
+- **Smart organization & renaming (Jellyfin / Plex ready)**: automatically creates `Show/Season XX/` folders for Series & Anime, with optional clean renaming for episodes and movies.
 - **In-UI plugin management & configuration**: install, update, uninstall, restart, and configure probes directly from the web UI.
 - **Responsive web interface** *(WIP, currently Blazor)*: works seamlessly on desktop and mobile.
 
@@ -61,7 +62,7 @@ Everything lives in **one single lightweight Alpine .NET 11 container** with a l
 MediaSphere's biggest strength is its modular plugin system, making it fast and straightforward to add support for any new site.
 
 Plugins (*probes*) are organized into **2 types today (and soon 3)**:
-1. **Sources**: fetch latest releases and search content across websites (e.g., `Wawacity`, `Nyaa.si`, `LibGen`).
+1. **Sources**: fetch latest releases and search content across websites (e.g., `Wawacity`, `Nyaa.si`, `LibGen`, `Torrent9`).
 2. **Debriders**: bypass hoster restrictions, resolve protected/redirector links, and quickly download torrents or classic links without a VPN (e.g., `AllDebrid`).
 3. **Hosters** *(coming soon)*: connect directly to a file-hosting subscription without going through a debrider (e.g., `1fichier`).
 
@@ -84,7 +85,7 @@ MediaSphere lets you subscribe to **Observatories**, which are remote plugin rep
 
 - **Hoster plugins** (3rd plugin type for direct file-hoster subscriptions like `1fichier`)
 - **Additional media types**: Music, Software, and Games
-- **Automatic file sorting & renaming** after download
+- **Automatic quality upgrades**
 - **Series subscriptions** to automatically grab newly released episodes
 - **Aggregation service refactoring** & improved matching rules *(WIP)*
 - **Web client evolution** *(WIP)*

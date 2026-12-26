@@ -11,9 +11,9 @@ public class MediaPathsSettings {
    public string Series { get; set; } = "./Data/Medias/Series";
    public string Anime { get; set; } = "./Data/Medias/Anime";
    public string Books { get; set; } = "./Data/Medias/Books";
-   public string Music { get; set; } = "./Data/Medias/Music";
-   public string Software { get; set; } = "./Data/Medias/Software";
-   public string Videos { get; set; } = "./Data/Medias/Videos";
+   // Not supported yet:
+   // public string Music { get; set; } = "./Data/Medias/Music";
+   // public string Software { get; set; } = "./Data/Medias/Software";
 
    public string GetPath(MediaType type) {
       string rawPath = type switch {
@@ -21,9 +21,8 @@ public class MediaPathsSettings {
          MediaType.Series or MediaType.Episode => Series,
          MediaType.Anime => Anime,
          MediaType.Book => Books,
-         MediaType.Music => Music,
-         MediaType.Software => Software,
-         MediaType.Video => Videos,
+         // MediaType.Music => Music,
+         // MediaType.Software => Software,
          _ => throw new NotSupportedException($"No download path mapping is defined for media type '{type}'.")
       };
 

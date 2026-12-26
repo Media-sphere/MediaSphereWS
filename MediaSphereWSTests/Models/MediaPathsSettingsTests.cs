@@ -11,13 +11,11 @@ public class MediaPathsSettingsTests {
       string expectedMovies = Path.GetFullPath("./Data/Medias/Movies", AppContext.BaseDirectory);
       string expectedSeries = Path.GetFullPath("./Data/Medias/Series", AppContext.BaseDirectory);
       string expectedBooks = Path.GetFullPath("./Data/Medias/Books", AppContext.BaseDirectory);
-      string expectedVideos = Path.GetFullPath("./Data/Medias/Videos", AppContext.BaseDirectory);
 
       Assert.Equal(expectedMovies, settings.GetPath(MediaType.Movie));
       Assert.Equal(expectedSeries, settings.GetPath(MediaType.Series));
       Assert.Equal(expectedSeries, settings.GetPath(MediaType.Episode));
       Assert.Equal(expectedBooks, settings.GetPath(MediaType.Book));
-      Assert.Equal(expectedVideos, settings.GetPath(MediaType.Video));
    }
 
    [Fact]

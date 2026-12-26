@@ -1,14 +1,8 @@
-using System.ComponentModel.DataAnnotations;
-using MediaSphereCore.Media;
+using MediaSphereCore.Links;
 
 namespace MediaSphereWS.Models;
 
-public class DownloadRequest {
-   [Required]
-   public required MediaBase Media { get; set; }
-
-   [Required]
-   public required string TargetPath { get; set; }
-
-   public Guid TrackingId { get; set; }
-}
+/// <summary>
+/// Représente une requête de téléchargement résolue dans la file DownloadChannel.
+/// </summary>
+public record DownloadRequest(Guid Id, MediaLink Link, string TargetPath, string? CustomFileName = null);

@@ -3,20 +3,17 @@ using MediaSphereWS.Models;
 
 namespace MediaSphereWS.Infrastructure.Messaging;
 
-// Record to represent an item in the debriding queue
-public record DebridingItem(DownloadRequest Request);
-
 /// <summary>
 /// A singleton service that encapsulates the debriding channel.
 /// </summary>
 [RegisterSingleton]
 public class DebridingChannel {
-   private readonly Channel<DebridingItem> _channel;
+   private readonly Channel<DebridRequest> _channel;
 
    public DebridingChannel() {
-      _channel = Channel.CreateUnbounded<DebridingItem>();
+      _channel = Channel.CreateUnbounded<DebridRequest>();
    }
 
-   public ChannelReader<DebridingItem> Reader => _channel.Reader;
-   public ChannelWriter<DebridingItem> Writer => _channel.Writer;
+   public ChannelReader<DebridRequest> Reader => _channel.Reader;
+   public ChannelWriter<DebridRequest> Writer => _channel.Writer;
 }

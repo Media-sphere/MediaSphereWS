@@ -21,7 +21,11 @@
 
         @if (Media is EpisodeMedia episode) {
             <div class="absolute top-2 right-2 bg-slate-950/80 backdrop-blur-md text-cyan-200 font-mono text-[10px] font-bold px-2 py-0.5 rounded-lg border border-cyan-400/25">
-                S@(episode.SeasonNumber.ToString("D2"))E@(episode.EpisodeNumber.ToString("D2"))
+                @if (episode.EpisodeNumber is null) {
+                    <span>S@(episode.SeasonNumber.ToString("D2"))</span>
+                } else {
+                    <span>S@(episode.SeasonNumber.ToString("D2"))E@(episode.EpisodeNumber.Value.ToString("D2"))</span>
+                }
             </div>
         }
 

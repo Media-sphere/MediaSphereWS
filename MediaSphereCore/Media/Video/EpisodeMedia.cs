@@ -17,7 +17,10 @@ public class EpisodeMedia : VideoMedia {
    };
 
    public int SeasonNumber { get; set; }
-   public int EpisodeNumber { get; set; }
+   /// <summary>
+   /// Numéro d'épisode (0 = épisode 0 / spécial, null = saison complète / pack sans épisode précis).
+   /// </summary>
+   public int? EpisodeNumber { get; set; }
 
    /// <summary>
    /// Titre spécifique de l'épisode si disponible (ex: nom de l'épisode hors nom de la série).

@@ -301,7 +301,13 @@
                                                         <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:border-cyan-400/30 hover:bg-white/[0.06] transition-all">
                                                             <div class="flex items-center gap-3 min-w-0">
                                                                 <span class="truncate text-xs font-medium text-slate-200">
-                                                                    @(!string.IsNullOrWhiteSpace(ep.EpisodeTitle) ? ep.EpisodeTitle : $"Episode {ep.EpisodeNumber}")
+                                                                    @if (!string.IsNullOrWhiteSpace(ep.EpisodeTitle)) {
+                                                                        @ep.EpisodeTitle
+                                                                    } else if (ep.EpisodeNumber is null) {
+                                                                        @("Full Season")
+                                                                    } else {
+                                                                        @($"Episode {ep.EpisodeNumber.Value}")
+                                                                    }
                                                                 </span>
                                                                 @if (!string.IsNullOrWhiteSpace(ep.Size)) {
                                                                     <span class="text-[10px] font-mono text-slate-500 flex-shrink-0">@ep.Size</span>
