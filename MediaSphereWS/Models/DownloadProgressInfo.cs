@@ -3,16 +3,6 @@ using System.Text.Json.Serialization;
 
 namespace MediaSphereWS.Models;
 
-public enum DownloadStatus {
-    Queued,
-    Debriding,
-    Downloading,
-    Paused,
-    Completed,
-    Error,
-    Canceled
-}
-
 public class DownloadProgressInfo {
     public Guid Id { get; set; }
     public string Title { get; set; } = string.Empty;
@@ -42,4 +32,10 @@ public class DownloadProgressInfo {
 
     [JsonIgnore]
     public CancellationTokenSource? Cts { get; set; }
+
+    [JsonIgnore]
+    public Func<Task>? PauseAction { get; set; }
+
+    [JsonIgnore]
+    public Func<Task>? ResumeAction { get; set; }
 }

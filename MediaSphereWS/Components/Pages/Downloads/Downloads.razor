@@ -1,0 +1,237 @@
+@page "/downloads"
+@using MediaSphereWS.Models
+@using MediaSphereWS.Interfaces.Services
+@inject IDownloadTrackingService TrackingService
+@inject IDownloadService DownloadService
+@implements IAsyncDisposable
+
+<PageTitle>Downloads - MediaSphere</PageTitle>
+
+<div class="space-y-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
+        <div>
+            <h2 class="text-2xl font-extrabold text-white flex items-center gap-3 tracking-tight">
+                <span class="w-1.5 h-7 rounded-full bg-gradient-to-b from-cyan-400 via-blue-500 to-fuchsia-500"></span>
+                Download Center
+            </h2>
+            <p class="text-slate-400 text-sm mt-1 pl-4">Monitor active transfers, speeds, and completed downloads.</p>
+        </div>
+    </div>
+
+    @if (_downloads == null) {
+        <div class="ms-glass rounded-3xl flex flex-col items-center justify-center py-20 gap-4">
+            <div class="w-10 h-10 border-4 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-slate-400 text-sm">Connecting to download service...</p>
+        </div>
+    } else if (!_downloads.Any()) {
+        <div class="ms-glass rounded-3xl py-20 text-center">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-cyan-500/10 border border-cyan-400/20 flex items-center justify-center text-cyan-400/70 mb-4">
+                <i class="fa-solid fa-cloud-arrow-down text-3xl"></i>
+            </div>
+            <p class="text-slate-200 text-lg font-semibold">No downloads yet</p>
+            <p class="text-slate-500 text-sm mt-1">Search for movies, series, anime, or books to start downloading.</p>
+        </div>
+    } else {
+        var entries = BuildEntries();
+        var activeEntries = entries
+            .Where(e => e.IsActive)
+            .OrderByDescending(e => e.Status == DownloadStatus.Downloading)
+            .ThenByDescending(e => e.Status == DownloadStatus.Debriding)
+            .ThenBy(e => e.Title)
+            .ToList();
+        var finishedEntries = entries
+            .Where(e => !e.IsActive)
+            .OrderByDescending(e => e.ErrorCount > 0)
+            .ThenBy(e => e.Title)
+            .ToList();
+
+        @if (activeEntries.Count > 0) {
+            <section class="space-y-4">
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2.5">
+                        <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-cyan-400 to-blue-500"></span>
+                        <span>In Progress</span>
+                        <span class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+                            @activeEntries.Count
+                        </span>
+                    </h3>
+                </div>
+
+                <div class="grid gap-3.5">
+                    @foreach (var entry in activeEntries) {
+                        @if (entry.IsGroup) {
+                            <DownloadSeasonGroupCard @key="entry.Key"
+                                                     Group="@entry"
+                                                     IsFinished="false"
+                                                     IsExpanded="@_expandedGroups.Contains(entry.Key)"
+                                                     OnToggleExpand="ToggleGroup"
+                                                     OnCancelGroup="CancelGroup"
+                                                     OnRemoveGroup="RemoveGroup"
+                                                     OnPauseEpisode="PauseDownload"
+                                                     OnResumeEpisode="ResumeDownload"
+                                                     OnCancelEpisode="CancelDownload"
+                                                     OnRemoveEpisode="RemoveDownload" />
+                        } else {
+                            <DownloadItemCard @key="entry.Key"
+                                              Download="@entry.Episodes[0]"
+                                              IsFinished="false"
+                                              OnPause="PauseDownload"
+                                              OnResume="ResumeDownload"
+                                              OnCancel="CancelDownload"
+                                              OnRemove="RemoveDownload" />
+                        }
+                    }
+                </div>
+            </section>
+        }
+
+        @if (finishedEntries.Count > 0) {
+            <section class="space-y-4">
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2.5">
+                        <span class="w-1.5 h-5 rounded-full bg-gradient-to-b from-blue-500 to-fuchsia-500"></span>
+                        <span>Finished</span>
+                        <span class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/[0.06] text-slate-300 border border-white/10">
+                            @finishedEntries.Count
+                        </span>
+                    </h3>
+                    <button @onclick="() => ClearFinishedEntries(finishedEntries)"
+                            class="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-300 hover:text-white text-xs font-semibold transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-broom text-[11px] text-slate-400"></i>
+                        <span>Clear All</span>
+                    </button>
+                </div>
+
+                <div class="grid gap-3">
+                    @foreach (var entry in finishedEntries) {
+                        @if (entry.IsGroup) {
+                            <DownloadSeasonGroupCard @key="entry.Key"
+                                                     Group="@entry"
+                                                     IsFinished="true"
+                                                     IsExpanded="@_expandedGroups.Contains(entry.Key)"
+                                                     OnToggleExpand="ToggleGroup"
+                                                     OnCancelGroup="CancelGroup"
+                                                     OnRemoveGroup="RemoveGroup"
+                                                     OnPauseEpisode="PauseDownload"
+                                                     OnResumeEpisode="ResumeDownload"
+                                                     OnCancelEpisode="CancelDownload"
+                                                     OnRemoveEpisode="RemoveDownload" />
+                        } else {
+                            <DownloadItemCard @key="entry.Key"
+                                              Download="@entry.Episodes[0]"
+                                              IsFinished="true"
+                                              OnPause="PauseDownload"
+                                              OnResume="ResumeDownload"
+                                              OnCancel="CancelDownload"
+                                              OnRemove="RemoveDownload" />
+                        }
+                    }
+                </div>
+            </section>
+        }
+    }
+</div>
+
+@code {
+    private List<DownloadProgressInfo>? _downloads;
+    private readonly HashSet<string> _expandedGroups = [];
+
+    protected override void OnInitialized() {
+        _downloads = TrackingService.GetAllDownloads().ToList();
+        TrackingService.OnDownloadUpdated += HandleDownloadUpdated;
+        TrackingService.OnDownloadRemoved += HandleDownloadRemoved;
+    }
+
+    private List<DownloadEntry> BuildEntries() {
+        if (_downloads == null || _downloads.Count == 0) return [];
+
+        List<DownloadEntry> entries = [];
+
+        var seasonGroups = _downloads
+            .Where(d => d.SeasonNumber.HasValue && d.EpisodeNumber.HasValue)
+            .GroupBy(d => $"{d.Title.Trim().ToLowerInvariant()}|{d.SourceName}|{d.MediaType}|S{d.SeasonNumber}");
+
+        foreach (var group in seasonGroups) {
+            var episodes = group.OrderBy(e => e.EpisodeNumber ?? 0).ToList();
+            var first = episodes[0];
+            entries.Add(new DownloadEntry {
+                Key = group.Key,
+                Title = first.Title,
+                SourceName = first.SourceName,
+                MediaType = first.MediaType,
+                Image = episodes.FirstOrDefault(e => !string.IsNullOrEmpty(e.Image))?.Image,
+                SeasonNumber = first.SeasonNumber,
+                Episodes = episodes
+            });
+        }
+
+        foreach (var single in _downloads.Where(d => !(d.SeasonNumber.HasValue && d.EpisodeNumber.HasValue))) {
+            entries.Add(new DownloadEntry {
+                Key = single.Id.ToString(),
+                Title = single.Title,
+                SourceName = single.SourceName,
+                MediaType = single.MediaType,
+                Image = single.Image,
+                Episodes = [single]
+            });
+        }
+
+        return entries;
+    }
+
+    private void ToggleGroup(string key) {
+        if (!_expandedGroups.Add(key)) {
+            _expandedGroups.Remove(key);
+        }
+    }
+
+    private void HandleDownloadUpdated(DownloadProgressInfo info) {
+        InvokeAsync(() => {
+            var existing = _downloads?.FirstOrDefault(d => d.Id == info.Id);
+            if (existing != null) {
+                _downloads![_downloads.IndexOf(existing)] = info;
+            } else {
+                _downloads?.Add(info);
+            }
+            StateHasChanged();
+        });
+    }
+
+    private void HandleDownloadRemoved(Guid id) {
+        InvokeAsync(() => {
+            _downloads?.RemoveAll(d => d.Id == id);
+            StateHasChanged();
+        });
+    }
+
+    private Task PauseDownload(Guid id) => DownloadService.PauseDownloadAsync(id);
+    private Task ResumeDownload(Guid id) => DownloadService.ResumeDownloadAsync(id);
+    private Task CancelDownload(Guid id) => DownloadService.CancelDownloadAsync(id);
+
+    private async Task CancelGroup(DownloadEntry group) {
+        foreach (var ep in group.Episodes.Where(DownloadDisplayHelpers.IsItemActive)) {
+            await DownloadService.CancelDownloadAsync(ep.Id);
+        }
+    }
+
+    private void RemoveDownload(Guid id) => TrackingService.RemoveDownload(id);
+
+    private void RemoveGroup(DownloadEntry group) {
+        _expandedGroups.Remove(group.Key);
+        foreach (var ep in group.Episodes) {
+            TrackingService.RemoveDownload(ep.Id);
+        }
+    }
+
+    private void ClearFinishedEntries(List<DownloadEntry> finishedEntries) {
+        foreach (var entry in finishedEntries) {
+            RemoveGroup(entry);
+        }
+    }
+
+    public ValueTask DisposeAsync() {
+        TrackingService.OnDownloadUpdated -= HandleDownloadUpdated;
+        TrackingService.OnDownloadRemoved -= HandleDownloadRemoved;
+        return ValueTask.CompletedTask;
+    }
+}

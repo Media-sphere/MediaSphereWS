@@ -96,18 +96,18 @@ public sealed class Downloader : IDisposable {
       if (!shouldPause) return;
 
       SetState(DownloadLifecycleState.Paused);
+      // Notifier immédiatement l'UI pour que la pause soit instantanée sans attendre le flush disque
+      OnPaused?.Invoke(new DownloadStateChangedEventArgs(DownloadLifecycleState.Paused, DownloadedBytes, TotalBytes));
 
-      if (_cache is not null) {
+      // Flush disque uniquement si la reprise persistante est activée (FlushAsync libère déjà la RAM bloc par bloc)
+      if (_settings.EnableResume && _cache is not null) {
          try {
             await _cache.FlushAsync(CancellationToken.None).ConfigureAwait(false);
             SaveResumeStateIfNeeded(force: true);
-            _cache.ClearMemory();
          } catch {
             // Best effort on pause
          }
       }
-
-      OnPaused?.Invoke(new DownloadStateChangedEventArgs(DownloadLifecycleState.Paused, DownloadedBytes, TotalBytes));
    }
 
    /// <summary>

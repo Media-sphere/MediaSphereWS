@@ -34,61 +34,57 @@ public class DebridingWorker(
          }
 
          DownloadProgressInfo? progress = _trackingService.GetDownload(request.TrackingId);
+         CancellationToken itemToken = progress?.Cts?.Token ?? CancellationToken.None;
+
+         if (itemToken.IsCancellationRequested) {
+            _logger.LogInformation("Debriding canceled for {Title}.", media.Title);
+            _trackingService.Cancel(request.TrackingId);
+            continue;
+         }
+
          if (progress is not null) {
             progress.Status = DownloadStatus.Debriding;
             _trackingService.AddOrUpdateDownload(progress);
          }
 
-         CancellationToken ct = progress?.Cts?.Token ?? stoppingToken;
-
-         if (ct.IsCancellationRequested) continue;
+         using CancellationTokenSource linkedCts = CancellationTokenSource.CreateLinkedTokenSource(itemToken, stoppingToken);
+         CancellationToken ct = linkedCts.Token;
 
          _logger.LogInformation("Processing debriding request for {Title}", media.Title);
 
          try {
-            // Trouver un débrideur qui peut gérer au moins un des liens du média
-            IDebriderPlugin? debrider = _debriderPlugins.FirstOrDefault(p => media.Links.Any(p.CanDebride));
+            // Trouver un débrideur prêt qui peut gérer au moins un des liens
+            IDebriderPlugin? debrider = _debriderPlugins.FirstOrDefault(p => p.IsReady && media.Links.Any(p.CanDebride));
             if (debrider is null) {
-               _logger.LogWarning("No debrider found for any links in {Title}", media.Title);
-               if (progress != null) {
-                  progress.Status = DownloadStatus.Error;
-                  progress.ErrorMessage = "No debrider found";
-                  _trackingService.AddOrUpdateDownload(progress);
-               }
-               continue;
-            }
-
-            if (!debrider.IsReady) {
-               _logger.LogWarning("Debrider {Name} is not ready.", debrider.Name);
+               _logger.LogWarning("No ready debrider found for any links in {Title}", media.Title);
+               _trackingService.Fail(request.TrackingId, "No debrider found");
                continue;
             }
 
             MediaBase debridedMedia = await debrider.DebrideAsync(media, ct);
             ct.ThrowIfCancellationRequested();
 
-            if (debridedMedia.Links.Count == 0 && progress is not null) {
-               progress.Status = DownloadStatus.Error;
-               progress.ErrorMessage = "All links are down";
-               _trackingService.AddOrUpdateDownload(progress);
+            if (debridedMedia.Links.Count == 0) {
+               _trackingService.Fail(request.TrackingId, "All links are down");
             }
 
             // Mettre en file d'attente chaque lien débridé
             foreach (MediaLink finalLink in debridedMedia.Links) {
+               ct.ThrowIfCancellationRequested();
                DownloadItem downloadItem = new DownloadItem(request.TrackingId, finalLink, request.TargetPath);
                await _downloadChannel.Writer.WriteAsync(downloadItem, stoppingToken);
                _logger.LogInformation("Successfully queued {Url} for download.", finalLink.Url);
             }
 
-         } catch (OperationCanceledException) {
+         } catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) {
             _logger.LogWarning("Debriding worker is stopping.");
             break;
+         } catch (OperationCanceledException) {
+            _logger.LogInformation("Debriding canceled for {Title}.", media.Title);
+            _trackingService.Cancel(request.TrackingId);
          } catch (Exception ex) {
             _logger.LogError(ex, "An error occurred during debriding of {Title}", media.Title);
-            if (progress != null) {
-               progress.Status = DownloadStatus.Error;
-               progress.ErrorMessage = ex.Message;
-               _trackingService.AddOrUpdateDownload(progress);
-            }
+            _trackingService.Fail(request.TrackingId, ex.Message);
          }
       }
    }

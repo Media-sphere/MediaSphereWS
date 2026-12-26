@@ -56,10 +56,30 @@ public class DownloadService(
       _logger.LogInformation("Media {Title} added to debriding queue with ID {Id}", media.Title, trackingId);
    }
 
+   public async Task PauseDownloadAsync(Guid trackingId) {
+      var progress = _trackingService.GetDownload(trackingId);
+      if (progress?.Status == DownloadStatus.Downloading && progress.PauseAction is not null) {
+         await progress.PauseAction();
+      }
+   }
+
+   public async Task ResumeDownloadAsync(Guid trackingId) {
+      var progress = _trackingService.GetDownload(trackingId);
+      if (progress?.Status == DownloadStatus.Paused && progress.ResumeAction is not null) {
+         await progress.ResumeAction();
+      }
+   }
+
    public Task CancelDownloadAsync(Guid trackingId) {
       var progress = _trackingService.GetDownload(trackingId);
-      if (progress?.Cts is not null) {
+      if (progress is null) return Task.CompletedTask;
+
+      if (progress.Cts is not null && !progress.Cts.IsCancellationRequested) {
          progress.Cts.Cancel();
+      }
+
+      if (progress.Status == DownloadStatus.Paused) {
+         _trackingService.Cancel(trackingId);
       }
       return Task.CompletedTask;
    }

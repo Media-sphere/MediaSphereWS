@@ -101,12 +101,7 @@ public class DownloadWorker(
          string? fileName = await GetFileNameFromServerAsync(item.Link.Url, ct);
 
          if (string.IsNullOrEmpty(fileName)) {
-            if (progressInfo is not null) {
-               progressInfo.Status = DownloadStatus.Error;
-               progressInfo.ErrorMessage = "Could not retrieve filename from server headers or URL.";
-               progressInfo.RemainingTime = null;
-               _trackingService.AddOrUpdateDownload(progressInfo);
-            }
+            _trackingService.Fail(item.Id, "Could not retrieve filename from server headers or URL.");
             return;
          }
 
@@ -118,6 +113,21 @@ public class DownloadWorker(
          using Downloader downloader = new(item.Link.Url, filePath, downloadSettings, downloaderHttpClient, _settingsService.Settings.UserAgent);
          DownloadEtaEstimator etaEstimator = new();
 
+         if (progressInfo is not null) {
+            progressInfo.PauseAction = downloader.PauseAsync;
+            progressInfo.ResumeAction = downloader.ResumeAsync;
+         }
+
+         downloader.OnPaused += _ => {
+            _logger.LogInformation("Download paused: {Url}", item.Link.Url);
+            _trackingService.Pause(item.Id);
+         };
+
+         downloader.OnResumed += _ => {
+            _logger.LogInformation("Download resumed: {Url}", item.Link.Url);
+            _trackingService.Resume(item.Id);
+         };
+
          downloader.OnStarted += args => {
             _logger.LogInformation(
                "Download started: {Path} ({TotalBytes} bytes, Ranges={SupportsRanges}, Resumed={Resumed}, Connections={Connections})",
@@ -125,7 +135,7 @@ public class DownloadWorker(
          };
 
          downloader.OnProgressChanged += args => {
-            if (progressInfo is not null) {
+            if (progressInfo is not null && progressInfo.Status != DownloadStatus.Paused) {
                progressInfo.Progress = args.Progress;
                progressInfo.DownloadedSize = args.DownloadedBytes;
                progressInfo.TotalSize = args.TotalBytes;
@@ -144,44 +154,27 @@ public class DownloadWorker(
                args.ChunkIndex, item.Link.Url, args.Attempt, args.Delay.TotalSeconds, args.Error.Message);
          };
 
-         downloader.OnCompleted += args => {
-            if (progressInfo is not null) {
-               progressInfo.Status = DownloadStatus.Completed;
-               progressInfo.Progress = 100;
-               progressInfo.TotalSize = args.TotalBytes;
-               progressInfo.DownloadedSize = args.TotalBytes;
-               progressInfo.Speed = 0;
-               progressInfo.RemainingTime = null;
-               _trackingService.AddOrUpdateDownload(progressInfo);
-            }
-         };
+         downloader.OnCompleted += args => _trackingService.Complete(item.Id, args.TotalBytes);
 
          await downloader.DownloadAsync(ct);
 
          _logger.LogInformation("Finished download of {Url}", item.Link.Url);
       } catch (OperationCanceledException) {
          _logger.LogWarning("Download of {Url} was canceled.", item.Link.Url);
-         if (progressInfo != null) {
-            progressInfo.Status = DownloadStatus.Canceled;
-            progressInfo.Speed = 0;
-            progressInfo.RemainingTime = null;
-            _trackingService.AddOrUpdateDownload(progressInfo);
-         }
+         _trackingService.Cancel(item.Id);
          // Conserver le fichier partiel + .msdl uniquement si la reprise est activée et qu'il s'agit d'un arrêt serveur
          if (!(_settingsService.Settings.Downloader.EnableResume && stoppingToken.IsCancellationRequested)) {
             CleanupFile(filePath);
          }
       } catch (Exception ex) {
          _logger.LogError(ex, "An error occurred during download of {Url}", item.Link.Url);
-         if (progressInfo != null) {
-            progressInfo.Status = DownloadStatus.Error;
-            progressInfo.ErrorMessage = ex.Message;
-            progressInfo.Speed = 0;
-            progressInfo.RemainingTime = null;
-            _trackingService.AddOrUpdateDownload(progressInfo);
-         }
+         _trackingService.Fail(item.Id, ex.Message);
          CleanupFile(filePath);
       } finally {
+         if (progressInfo is not null) {
+            progressInfo.PauseAction = null;
+            progressInfo.ResumeAction = null;
+         }
          if (slotAcquired) {
             ReleaseDownloadSlot();
          }

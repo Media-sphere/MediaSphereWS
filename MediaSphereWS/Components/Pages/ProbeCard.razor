@@ -81,7 +81,7 @@
     <div class="p-5 flex-grow flex flex-col">
         <div class="mb-4">
             <h3 class="text-white font-bold text-lg tracking-tight">@Probe.Name</h3>
-            <p class="text-slate-400 text-sm mt-1.5 line-clamp-2 leading-relaxed">@Probe.Description</p>
+            <p class="text-slate-400 text-sm mt-1.5 max-h-20 overflow-y-auto pr-1 scrollbar-thin leading-relaxed">@Probe.Description</p>
         </div>
 
         @if (Probe.LoadError) {

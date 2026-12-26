@@ -638,6 +638,9 @@
 
     private async Task DownloadEpisode(EpisodeMedia ep) {
         try {
+            if (string.IsNullOrEmpty(ep.Image)) {
+                ep.Image = GetFirstValidImage();
+            }
             await DownloadService.DownloadMediaAsync(ep);
         } catch (Exception ex) {
             Console.WriteLine($"Error starting episode download: {ex.Message}");
@@ -647,7 +650,11 @@
     private async Task DownloadSeason(SeasonInfo? season) {
         if (season == null) return;
         try {
+            string? fallbackImage = !string.IsNullOrEmpty(season.Image) ? season.Image : GetFirstValidImage();
             foreach (var ep in season.Episodes) {
+                if (string.IsNullOrEmpty(ep.Image)) {
+                    ep.Image = fallbackImage;
+                }
                 await DownloadService.DownloadMediaAsync(ep);
             }
             Close();

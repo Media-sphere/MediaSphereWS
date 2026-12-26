@@ -10,5 +10,10 @@ public interface IDownloadTrackingService {
    void AddOrUpdateDownload(DownloadProgressInfo info);
    DownloadProgressInfo? GetDownload(Guid id);
    IEnumerable<DownloadProgressInfo> GetAllDownloads();
+   void Complete(Guid id, long totalBytes);
+   void Pause(Guid id);
+   void Resume(Guid id);
+   void Cancel(Guid id);
+   void Fail(Guid id, string errorMessage);
    void RemoveDownload(Guid id);
 }

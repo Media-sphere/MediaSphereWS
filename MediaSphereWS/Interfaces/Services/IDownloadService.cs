@@ -12,5 +12,9 @@ public interface IDownloadService {
    /// <param name="media">Le média à télécharger.</param>
    Task DownloadMediaAsync(MediaBase media);
 
+   Task PauseDownloadAsync(Guid trackingId);
+
+   Task ResumeDownloadAsync(Guid trackingId);
+
    Task CancelDownloadAsync(Guid trackingId);
 }
