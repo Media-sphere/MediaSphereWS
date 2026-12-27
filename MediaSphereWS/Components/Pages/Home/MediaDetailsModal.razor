@@ -282,47 +282,79 @@
 
                                         @{
                                             var activeSeason = series.Seasons.FirstOrDefault(s => s.Number == GetActiveSeasonNumber(series)) ?? series.Seasons[0];
+                                            var regularEpisodes = activeSeason.Episodes.Where(e => e.EpisodeNumber is not null).ToList();
+                                            var seasonPacks = activeSeason.Episodes.Where(e => e.EpisodeNumber is null).ToList();
                                         }
                                         @if (_isLoadingSeason) {
                                             <div class="py-8 flex flex-col items-center justify-center text-slate-400 gap-2 bg-white/[0.02] rounded-2xl border border-white/[0.06]">
                                                 <div class="w-6 h-6 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
                                                 <p class="text-xs">Loading Season @activeSeason.Number episodes...</p>
                                             </div>
-                                        } else if (activeSeason.Episodes.Count > 0) {
-                                            <div class="space-y-2">
-                                                <div class="flex items-center justify-between">
-                                                    <h4 class="text-slate-400 uppercase tracking-wider text-[11px] font-bold flex items-center gap-2">
-                                                        <i class="fa-solid fa-list-ol text-cyan-400"></i>
-                                                        Season @activeSeason.Number Episodes (@activeSeason.Episodes.Count)
+                                        } else {
+                                            @if (seasonPacks.Count > 0) {
+                                                <div class="space-y-2">
+                                                    <h4 class="text-amber-300/90 uppercase tracking-wider text-[11px] font-bold flex items-center gap-2">
+                                                        <i class="fa-solid fa-box-archive"></i>
+                                                        Full Season Pack@(seasonPacks.Count > 1 ? "s" : "")
                                                     </h4>
-                                                </div>
-                                                <div class="max-h-56 overflow-y-auto space-y-1.5 pr-1 scrollbar-thin">
-                                                    @foreach (var ep in activeSeason.Episodes) {
-                                                        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:border-cyan-400/30 hover:bg-white/[0.06] transition-all">
-                                                            <div class="flex items-center gap-3 min-w-0">
-                                                                <span class="truncate text-xs font-medium text-slate-200">
-                                                                    @if (!string.IsNullOrWhiteSpace(ep.EpisodeTitle)) {
-                                                                        @ep.EpisodeTitle
-                                                                    } else if (ep.EpisodeNumber is null) {
-                                                                        @("Full Season")
-                                                                    } else {
-                                                                        @($"Episode {ep.EpisodeNumber.Value}")
+                                                    <div class="space-y-1.5">
+                                                        @foreach (var pack in seasonPacks) {
+                                                            <div class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-amber-500/[0.06] border border-amber-400/20 opacity-80">
+                                                                <div class="flex items-center gap-2.5 min-w-0 flex-wrap">
+                                                                    <span class="text-xs font-semibold text-amber-100">
+                                                                        @(!string.IsNullOrWhiteSpace(pack.EpisodeTitle) ? pack.EpisodeTitle : $"Season {activeSeason.Number} Pack")
+                                                                    </span>
+                                                                    @if (!string.IsNullOrWhiteSpace(pack.Size)) {
+                                                                        <span class="text-[10px] font-mono text-slate-400">@pack.Size</span>
                                                                     }
-                                                                </span>
-                                                                @if (!string.IsNullOrWhiteSpace(ep.Size)) {
-                                                                    <span class="text-[10px] font-mono text-slate-500 flex-shrink-0">@ep.Size</span>
-                                                                }
+                                                                </div>
+                                                                <button type="button"
+                                                                        disabled
+                                                                        title="Torrent season packs are not supported yet"
+                                                                        class="px-2.5 py-1 flex items-center gap-1.5 rounded-lg bg-white/[0.04] text-slate-500 border border-white/[0.08] text-[10px] font-semibold cursor-not-allowed shrink-0">
+                                                                    <i class="fa-solid fa-ban"></i>
+                                                                    <span>Not supported</span>
+                                                                </button>
                                                             </div>
-                                                            <button type="button"
-                                                                    title="Download episode"
-                                                                    @onclick="() => DownloadEpisode(ep)"
-                                                                    class="w-7 h-7 flex items-center justify-center rounded-lg bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 border border-cyan-400/25 transition-all flex-shrink-0 ml-2">
-                                                                <i class="fa-solid fa-cloud-arrow-down text-xs"></i>
-                                                            </button>
-                                                        </div>
-                                                    }
+                                                        }
+                                                    </div>
                                                 </div>
-                                            </div>
+                                            }
+
+                                            @if (regularEpisodes.Count > 0) {
+                                                <div class="space-y-2">
+                                                    <div class="flex items-center justify-between">
+                                                        <h4 class="text-slate-400 uppercase tracking-wider text-[11px] font-bold flex items-center gap-2">
+                                                            <i class="fa-solid fa-list-ol text-cyan-400"></i>
+                                                            Season @activeSeason.Number Episodes (@regularEpisodes.Count)
+                                                        </h4>
+                                                    </div>
+                                                    <div class="max-h-56 overflow-y-auto space-y-1.5 pr-1 scrollbar-thin">
+                                                        @foreach (var ep in regularEpisodes) {
+                                                            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:border-cyan-400/30 hover:bg-white/[0.06] transition-all">
+                                                                <div class="flex items-center gap-3 min-w-0">
+                                                                    <span class="truncate text-xs font-medium text-slate-200">
+                                                                        @if (!string.IsNullOrWhiteSpace(ep.EpisodeTitle)) {
+                                                                            @ep.EpisodeTitle
+                                                                        } else {
+                                                                            @($"Episode {ep.EpisodeNumber!.Value}")
+                                                                        }
+                                                                    </span>
+                                                                    @if (!string.IsNullOrWhiteSpace(ep.Size)) {
+                                                                        <span class="text-[10px] font-mono text-slate-500 flex-shrink-0">@ep.Size</span>
+                                                                    }
+                                                                </div>
+                                                                <button type="button"
+                                                                        title="Download episode"
+                                                                        @onclick="() => DownloadEpisode(ep)"
+                                                                        class="w-7 h-7 flex items-center justify-center rounded-lg bg-cyan-500/15 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 border border-cyan-400/25 transition-all flex-shrink-0 ml-2">
+                                                                    <i class="fa-solid fa-cloud-arrow-down text-xs"></i>
+                                                                </button>
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            }
                                         }
                                     </div>
                                 }
@@ -350,16 +382,21 @@
                             <div class="mt-auto pt-5 border-t border-white/[0.07] flex flex-col items-center">
                                 @if (CurrentMedia is SeriesMedia seriesMedia && seriesMedia.Seasons.Count > 0) {
                                     var currentSeason = seriesMedia.Seasons.FirstOrDefault(s => s.Number == GetActiveSeasonNumber(seriesMedia)) ?? seriesMedia.Seasons[0];
-                                    bool isSeasonDownloadDisabled = _isInitialLoading || _isLoadingVariant || _isLoadingSeason || currentSeason.Episodes.Count == 0;
+                                    int downloadableEpisodeCount = currentSeason.Episodes.Count(e => e.EpisodeNumber is not null);
+                                    bool hasOnlySeasonPack = downloadableEpisodeCount == 0 && currentSeason.Episodes.Any(e => e.EpisodeNumber is null);
+                                    bool isSeasonDownloadDisabled = _isInitialLoading || _isLoadingVariant || _isLoadingSeason || downloadableEpisodeCount == 0;
                                     <button @onclick="() => DownloadSeason(currentSeason)"
                                             disabled="@isSeasonDownloadDisabled"
                                             class="ms-btn-primary text-white font-bold py-3 px-8 rounded-2xl flex items-center gap-2.5 group text-sm md:text-base disabled:opacity-45 disabled:pointer-events-none">
                                         @if (_isLoadingSeason || _isLoadingVariant || _isInitialLoading) {
                                             <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                                             <span>Loading...</span>
+                                        } else if (hasOnlySeasonPack) {
+                                            <i class="fa-solid fa-box-archive"></i>
+                                            <span>Season packs not supported yet</span>
                                         } else {
                                             <i class="fa-solid fa-cloud-arrow-down group-hover:animate-bounce"></i>
-                                            <span>Download Season @(currentSeason.Number) (@(currentSeason.Episodes.Count) eps)</span>
+                                            <span>Download Season @(currentSeason.Number) (@downloadableEpisodeCount eps)</span>
                                         }
                                     </button>
                                 } else {
@@ -658,7 +695,7 @@
         if (season == null) return;
         try {
             string? fallbackImage = !string.IsNullOrEmpty(season.Image) ? season.Image : GetFirstValidImage();
-            foreach (var ep in season.Episodes) {
+            foreach (var ep in season.Episodes.Where(e => e.EpisodeNumber is not null)) {
                 if (string.IsNullOrEmpty(ep.Image)) {
                     ep.Image = fallbackImage;
                 }
