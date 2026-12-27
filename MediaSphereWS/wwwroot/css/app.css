@@ -1,3 +1,40 @@
+/* Self-hosted fonts (Inter & JetBrains Mono) */
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('/fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 100 800;
+    font-display: swap;
+    src: url('/fonts/jetbrains-mono-latin-ext-wght-normal.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 100 800;
+    font-display: swap;
+    src: url('/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
     --ms-bg: #070b14;
     --ms-surface: rgba(15, 22, 41, 0.78);
@@ -133,4 +170,72 @@ html, body {
 
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
     background-color: rgba(56, 189, 248, 0.65);
+}
+
+/* Custom Blazor reconnect UI */
+#components-reconnect-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+}
+
+#components-reconnect-modal.components-reconnect-show,
+#components-reconnect-modal.components-reconnect-retrying,
+#components-reconnect-modal.components-reconnect-failed,
+#components-reconnect-modal.components-reconnect-rejected,
+#components-reconnect-modal.components-reconnect-paused,
+#components-reconnect-modal.components-reconnect-resume-failed {
+    display: flex;
+}
+
+#components-reconnect-modal.ms-reconnect-toast {
+    left: 50%;
+    bottom: 1.25rem;
+    transform: translateX(-50%);
+    width: calc(100% - 2rem);
+    max-width: 28rem;
+    justify-content: center;
+}
+
+#components-reconnect-modal.ms-reconnect-centered {
+    inset: 0;
+    padding: 1rem;
+    align-items: center;
+    justify-content: center;
+    background: rgba(2, 6, 23, 0.72);
+    backdrop-filter: blur(8px);
+}
+
+#components-reconnect-modal .ms-reconnect-card {
+    width: 100%;
+    max-width: 26rem;
+    padding: 0.9rem 1.1rem;
+    border-radius: 1rem;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(56, 189, 248, 0.08);
+    backdrop-filter: blur(18px);
+    animation: zoomIn95 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+#components-reconnect-modal .ms-reconnect-state {
+    display: none;
+}
+
+#components-reconnect-modal.components-reconnect-show .ms-state-reconnecting,
+#components-reconnect-modal.components-reconnect-retrying .ms-state-reconnecting {
+    display: block;
+}
+
+#components-reconnect-modal.components-reconnect-paused .ms-state-paused {
+    display: block;
+}
+
+#components-reconnect-modal.components-reconnect-failed .ms-state-failed,
+#components-reconnect-modal.components-reconnect-resume-failed .ms-state-failed {
+    display: block;
+}
+
+#components-reconnect-modal.components-reconnect-rejected .ms-state-rejected {
+    display: block;
 }

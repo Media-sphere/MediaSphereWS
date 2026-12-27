@@ -1,0 +1,70 @@
+<!-- Custom Blazor Interactive Server reconnect UI.
+     Layout mode: use "ms-reconnect-toast" (discreet bottom pill) or "ms-reconnect-centered" (blurred centered modal). -->
+<div id="components-reconnect-modal" class="components-reconnect-hide ms-reconnect-centered" role="status" aria-live="polite">
+    <div class="ms-reconnect-card">
+        <!-- Reconnecting -->
+        <div class="ms-reconnect-state ms-state-reconnecting">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-circle-notch animate-spin text-cyan-400 text-base shrink-0"></i>
+                <div class="min-w-0">
+                    <p class="text-sm font-bold text-white leading-tight">Reconnecting...</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Trying to restore connection to MediaSphere.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paused -->
+        <div class="ms-reconnect-state ms-state-paused">
+            <div class="flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <i class="fa-solid fa-pause text-amber-400 text-base shrink-0"></i>
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-white leading-tight">Connection paused</p>
+                        <p class="text-xs text-slate-400 mt-0.5">The session was paused while idle.</p>
+                    </div>
+                </div>
+                <button type="button"
+                        onclick="window.Blazor?.resumeCircuit?.()"
+                        class="ms-btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">
+                    Resume
+                </button>
+            </div>
+        </div>
+
+        <!-- Failed / Resume failed -->
+        <div class="ms-reconnect-state ms-state-failed">
+            <div class="flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <i class="fa-solid fa-triangle-exclamation text-red-400 text-base shrink-0"></i>
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-white leading-tight">Connection lost</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Unable to reach the server.</p>
+                    </div>
+                </div>
+                <button type="button"
+                        onclick="window.Blazor?.reconnect?.()"
+                        class="ms-btn-secondary px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">
+                    Retry
+                </button>
+            </div>
+        </div>
+
+        <!-- Rejected (server restarted / session expired) -->
+        <div class="ms-reconnect-state ms-state-rejected">
+            <div class="flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <i class="fa-solid fa-rotate-right text-cyan-400 text-base shrink-0"></i>
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-white leading-tight">Session expired</p>
+                        <p class="text-xs text-slate-400 mt-0.5">The server was restarted. Reload to continue.</p>
+                    </div>
+                </div>
+                <button type="button"
+                        onclick="location.reload()"
+                        class="ms-btn-primary px-3.5 py-2 rounded-xl text-xs font-bold text-white shrink-0">
+                    Reload
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
