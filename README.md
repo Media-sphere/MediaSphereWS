@@ -101,10 +101,16 @@ The official image (`derfire/mediasphere:latest`) runs on **Alpine .NET 11** for
 services:
   mediasphere:
     container_name: "mediasphere"
+    image: derfire/mediasphere:latest
     security_opt:
       - no-new-privileges:true
-    image: derfire/mediasphere:latest
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
     ports:
+      # Use 127.0.0.1:6780:8080 if exposed behind a local reverse proxy
       - 6780:8080
     volumes:
       - ./Data:/app/Data

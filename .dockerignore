@@ -14,12 +14,15 @@
 **/azds.yaml
 **/bin
 **/charts
+**/Data
 **/docker-compose*
 **/Dockerfile*
+docs
 **/node_modules
 **/npm-debug.log
 **/obj
 **/secrets.dev.yaml
+**/*Tests
 **/values.dev.yaml
 LICENSE
 README.md
