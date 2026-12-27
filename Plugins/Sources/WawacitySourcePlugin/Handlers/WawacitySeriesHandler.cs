@@ -41,7 +41,7 @@ internal sealed class WawacitySeriesHandler(IVideoMediaInfoParserService mediaIn
       series.SourceId = sourceId;
       series.Image = imageUrl;
       series.SourceName = sourceName;
-      series.Quality = mediaInfo.Quality;
+      series.Quality = ResolveWawacityQuality(type, mediaInfo.Quality);
       series.ReleaseType = mediaInfo.ReleaseType;
       series.Codec = mediaInfo.Codec;
       series.AudioLanguages = [.. mediaInfo.AudioLanguages];

@@ -22,6 +22,17 @@ internal abstract class WawacityVideoHandlerBase(IVideoMediaInfoParserService me
       return null;
    }
 
+   protected static VideoQualityLevel ResolveWawacityQuality(MediaType type, VideoQualityLevel parsedQuality) => type switch {
+      // Wawacity anime releases without an explicit resolution default to 1080p.
+      MediaType.Anime when parsedQuality == VideoQualityLevel.Unknown => VideoQualityLevel.FHD,
+
+      // On Wawacity series, the quality labels are fixed: VF/VOSTFR = 720p, VF HD/VOSTFR HD = 1080p (UHD/4K stays UHD).
+      MediaType.Series when parsedQuality == VideoQualityLevel.HD => VideoQualityLevel.FHD,
+      MediaType.Series when parsedQuality == VideoQualityLevel.Unknown => VideoQualityLevel.HD,
+
+      _ => parsedQuality
+   };
+
    protected void EnrichVideoTitleMetadata(HtmlDocument doc, VideoMedia vMedia) {
       HtmlNode? pageTitleNode = doc.DocumentNode.SelectSingleNode("//h1[contains(@class,'wa-block-title')]");
       if (pageTitleNode == null) return;
@@ -33,7 +44,10 @@ internal abstract class WawacityVideoHandlerBase(IVideoMediaInfoParserService me
       }
 
       VideoMediaInfo pageInfo = MediaInfoParserService.ParseMediaTitle(rawH1, vMedia.Type);
-      if (pageInfo.Quality != VideoQualityLevel.Unknown) vMedia.Quality = pageInfo.Quality;
+      VideoQualityLevel resolvedQuality = ResolveWawacityQuality(vMedia.Type, pageInfo.Quality);
+      if (resolvedQuality != VideoQualityLevel.Unknown) {
+         vMedia.Quality = resolvedQuality;
+      }
       if (pageInfo.ReleaseType != VideoReleaseType.Unknown) vMedia.ReleaseType = pageInfo.ReleaseType;
       if (pageInfo.Codec != VideoCodec.Unknown) vMedia.Codec = pageInfo.Codec;
       if (pageInfo.AudioLanguages.Count > 0) vMedia.AudioLanguages = [.. pageInfo.AudioLanguages];
@@ -69,6 +83,7 @@ internal abstract class WawacityVideoHandlerBase(IVideoMediaInfoParserService me
          }
 
          VideoMediaInfo vInfo = MediaInfoParserService.ParseMediaTitle($"{media.Title} {rawVariantText}", media.Type);
+         vInfo.Quality = ResolveWawacityQuality(media.Type, vInfo.Quality);
 
          if (media.Variants.OfType<VideoMedia>().Any(existing =>
              existing.Quality == vInfo.Quality &&
