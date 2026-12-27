@@ -29,4 +29,9 @@ public abstract class VideoMedia : MediaBase {
    /// Indique si la release est Multi (plus d’une langue audio).
    /// </summary>
    public bool IsMulti => AudioLanguages.Count > 1;
+
+   /// <summary>
+   /// Indique si la release contient une piste d'audiodescription (AD).
+   /// </summary>
+   public bool HasAudioDescription { get; set; }
 }

@@ -6,6 +6,7 @@ public struct VideoMediaInfo {
    public string Title { get; set; }
    public int? Year { get; set; }
    public bool IsMulti { get; set; }
+   public bool HasAudioDescription { get; set; }
    public IList<AudioLanguage> AudioLanguages { get; set; }
    public VideoQualityLevel Quality { get; set; }
    public VideoReleaseType ReleaseType { get; set; }

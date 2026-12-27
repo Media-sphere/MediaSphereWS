@@ -72,6 +72,9 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
    [GeneratedRegex(@"\b(Episode|Part)\s*\d+\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex EpisodePartWordRegex();
 
+   [GeneratedRegex(@"\bAD\b", RegexOptions.Compiled)]
+   private static partial Regex AudioDescriptionRegex();
+
    [GeneratedRegex(@"\b(Slay3R|TyHD|Tsundere[-_ ]?Raws)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
    private static partial Regex SpecificReleaseGroupRegex();
 
@@ -104,6 +107,7 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
       VostfrRegex(),
       VoRegex(),
       MultiRegex(),
+      AudioDescriptionRegex(),
       SubFrenchRegex(),
       SubEngRegex(),
       SubtitleTagRegex(),
@@ -204,6 +208,9 @@ public partial class VideoMediaInfoParserService : IVideoMediaInfoParserService 
          if (!mediaInfo.Subtitles.Contains(SubtitleLanguage.English))
             mediaInfo.Subtitles.Add(SubtitleLanguage.English);
       }
+
+      // --- Parse Audio Description ---
+      mediaInfo.HasAudioDescription = AudioDescriptionRegex().IsMatch(title.Replace('.', ' '));
 
       // --- Parse Subtitles (beyond VOSTFR) ---
       if (SubFrenchRegex().IsMatch(normalizedTitle) && !mediaInfo.Subtitles.Contains(SubtitleLanguage.French)) {

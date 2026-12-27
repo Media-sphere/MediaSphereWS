@@ -70,4 +70,25 @@ public class VideoMediaInfoParserServiceTests {
       Assert.Equal(expectedQuality, result.Quality);
       Assert.Equal(expectedMulti, result.IsMulti);
    }
+
+   [Theory]
+   [InlineData("Meurtres.a.Are.S02.AD.MULTi.VFF.1080p.WEB.EAC3.5.1.x264-FRQC", "Meurtres a Are", 2, true, VideoQualityLevel.FHD, VideoCodec.H264, true)]
+   [InlineData("Lost S03 1080p MULTI", "Lost", 3, false, VideoQualityLevel.FHD, VideoCodec.Unknown, true)]
+   public void ParseSeriesMediaTitle_ShouldDetectAudioDescription(
+      string rawTitle,
+      string expectedTitle,
+      int expectedSeason,
+      bool expectedAd,
+      VideoQualityLevel expectedQuality,
+      VideoCodec expectedCodec,
+      bool expectedMulti) {
+      var result = _parser.ParseMediaTitle(rawTitle, MediaType.Series);
+
+      Assert.Equal(expectedTitle, result.Title);
+      Assert.Equal(expectedSeason, result.Season);
+      Assert.Equal(expectedAd, result.HasAudioDescription);
+      Assert.Equal(expectedQuality, result.Quality);
+      Assert.Equal(expectedCodec, result.Codec);
+      Assert.Equal(expectedMulti, result.IsMulti);
+   }
 }
