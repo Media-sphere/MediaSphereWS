@@ -14,7 +14,7 @@
             <!-- Subtle blurred poster backdrop -->
             @if (!string.IsNullOrEmpty(GetFirstValidImage())) {
                 <div class="absolute inset-x-0 top-0 h-56 overflow-hidden pointer-events-none select-none">
-                    <img src="@GetFirstValidImage()" class="w-full h-full object-cover scale-110 blur-2xl opacity-20" />
+                    <img src="@GetFirstValidImage()" alt="" class="w-full h-full object-cover scale-110 blur-2xl opacity-20" onerror="this.style.display='none'" />
                     <div class="absolute inset-0 bg-gradient-to-b from-[#0c1324]/40 via-[#0c1324]/80 to-[#0c1324]"></div>
                 </div>
             }
@@ -44,13 +44,11 @@
                         <div class="flex flex-row md:flex-col gap-4 md:w-1/4 flex-shrink-0">
                             <!-- Poster -->
                             <div class="w-1/3 md:w-full">
-                                @if (!string.IsNullOrEmpty(GetFirstValidImage())) {
-                                    <img src="@GetFirstValidImage()" class="w-full rounded-2xl shadow-2xl shadow-black/60 border border-white/15 object-cover" />
-                                } else {
-                                    <div class="w-full aspect-[2/3] bg-slate-800/80 rounded-2xl flex items-center justify-center text-slate-600 border border-white/10">
-                                        <i class="fa-solid @GetPlaceholderIcon(CurrentMedia.Type) text-4xl"></i>
-                                    </div>
-                                }
+                                <div class="w-full aspect-[2/3] rounded-2xl shadow-2xl shadow-black/60 border border-white/15 overflow-hidden bg-slate-800/80">
+                                    <MediaPoster Src="@GetFirstValidImage()"
+                                                 MediaType="@CurrentMedia.Type"
+                                                 IconClass="text-4xl" />
+                                </div>
                             </div>
 
                             <!-- Meta Mobile Only -->
@@ -827,14 +825,4 @@
 
     private static bool IsSameVariant(MediaBase? a, MediaBase? b) =>
         MediaAggregationService.IsSameVariant(a, b);
-
-    private static string GetPlaceholderIcon(MediaType type) => type switch {
-        MediaType.Movie or MediaType.Video => "fa-film",
-        MediaType.Series or MediaType.Episode => "fa-tv",
-        MediaType.Anime => "fa-dragon",
-        MediaType.Book => "fa-book",
-        MediaType.Music => "fa-music",
-        MediaType.Software => "fa-microchip",
-        _ => "fa-layer-group"
-    };
 }
