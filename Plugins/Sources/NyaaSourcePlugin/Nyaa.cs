@@ -12,6 +12,9 @@ using System.Net;
 namespace NyaaSourcePlugin;
 
 public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParserService) : PluginBase, ISourcePlugin, IConfigurablePlugin<NyaaConfig> {
+   private const int NyaaPageSize = 75;
+   private const int MaxSearchPages = 5;
+
    private readonly IHttpService _http = http;
    private readonly IVideoMediaInfoParserService _mediaInfoParserService = mediaInfoParserService;
    public NyaaConfig Config { get; set; } = new NyaaConfig();
@@ -33,29 +36,75 @@ public class Nyaa(IHttpService http, IVideoMediaInfoParserService mediaInfoParse
    }
 
    public async Task<IEnumerable<MediaBase>> SearchAsync(string query, MediaType type, int limit = 20) {
-      // Récupération de la page
+      if (string.IsNullOrWhiteSpace(query)) return [];
+
       // TODO : Mapping des type de media sur le filtre de recherche
-      string url = string.IsNullOrWhiteSpace(Config.User) ?
-       $"https://nyaa.si/?f=0&c=1_3&q={Uri.EscapeDataString(query)}" : $"https://nyaa.si/user/{Config.User}?f=0&c=1_3&q={Uri.EscapeDataString(query)}";
-      string html = await _http.GetStringAsync(url);
-      return ProcessResult(html, type, limit);
+      string baseUrl = string.IsNullOrWhiteSpace(Config.User)
+         ? "https://nyaa.si/"
+         : $"https://nyaa.si/user/{Config.User}";
+      string encodedQuery = Uri.EscapeDataString(query.Trim());
+      int effectiveLimit = limit == 20 ? NyaaPageSize * MaxSearchPages : limit;
+      List<MediaBase> allResults = [];
+
+      int totalPages = 1;
+
+      for (int page = 1; page <= totalPages && allResults.Count < effectiveLimit; page++) {
+         string url = $"{baseUrl}?f=0&c=1_3&q={encodedQuery}&p={page}";
+         try {
+            string html = await _http.GetStringAsync(url);
+            HtmlDocument doc = HtmlHelper.LoadDocument(html);
+
+            if (page == 1) {
+               totalPages = Math.Min(GetTotalPages(doc), MaxSearchPages);
+            }
+
+            List<MediaBase> pageResults = ProcessResult(doc, type, effectiveLimit - allResults.Count);
+            if (pageResults.Count == 0) {
+               break;
+            }
+
+            allResults.AddRange(pageResults);
+         } catch {
+            break;
+         }
+      }
+
+      return allResults;
+   }
+
+   private static int GetTotalPages(HtmlDocument doc) {
+      HtmlNodeCollection? pageLinks = doc.DocumentNode.SelectNodes(
+         "//ul[contains(@class,'pagination')]/li[not(contains(@class,'previous')) and not(contains(@class,'next'))]/a");
+      if (pageLinks is null || pageLinks.Count == 0) {
+         return 1;
+      }
+
+      int maxPage = 1;
+      foreach (HtmlNode link in pageLinks) {
+         if (int.TryParse(link.InnerText.Trim(), out int pageNum) && pageNum > maxPage) {
+            maxPage = pageNum;
+         }
+      }
+
+      return maxPage;
    }
 
    private bool IsVideoType(MediaType mediaType) {
       return mediaType == MediaType.Anime || mediaType == MediaType.Video || mediaType == MediaType.Episode;
    }
 
-   private List<MediaBase> ProcessResult(string htmlPage, MediaType mediaType, int limit = 20) {
-      HtmlDocument doc = HtmlHelper.LoadDocument(htmlPage);
+   private List<MediaBase> ProcessResult(string htmlPage, MediaType mediaType, int limit = 100) =>
+      ProcessResult(HtmlHelper.LoadDocument(htmlPage), mediaType, limit);
+
+   private List<MediaBase> ProcessResult(HtmlDocument doc, MediaType mediaType, int limit = 100) {
       HtmlNodeCollection? rows = doc.DocumentNode.SelectNodes("//table[contains(@class,'torrent-list')]/tbody/tr");
 
-      if (rows is null)
+      if (rows is null || rows.Count == 0)
          return [];
 
-      limit = 100;
-
       List<MediaBase> results = [];
-      foreach (var row in rows.Take(limit)) {
+      foreach (var row in rows) {
+         if (results.Count >= limit) break;
          // Title is in the 2nd td, in an 'a' tag that is not for comments
          HtmlNode? titleNode = row.SelectSingleNode(".//td[2]/a[not(contains(@class, 'comments'))]");
 
